@@ -7,6 +7,7 @@
 #include <stddef.h>     // for size_t
 
 #include <string>
+#include <string_view>
 
 #include <gio/gio.h>
 #include <glib-object.h>
@@ -519,6 +520,18 @@ static bool canonicalize_specifier(JSContext* cx,
     return true;
 }
 
+static std::string_view module_type_to_string(JS::ModuleType type) {
+    switch (type) {
+        case JS::ModuleType::Unknown:
+            return "unknown";
+        case JS::ModuleType::JavaScript:
+            return "javascript";
+        case JS::ModuleType::JSON:
+            return "json";
+    }
+    g_assert_not_reached();
+}
+
 /**
  * gjs_module_resolve:
  * @cx: the current JSContext
@@ -550,9 +563,17 @@ JSObject* gjs_module_resolve(JSContext* cx,
     if (!canonicalize_specifier(cx, &specifier))
         return nullptr;
 
-    JS::RootedValueArray<2> args(cx);
+    JS::ModuleType type = JS::GetModuleRequestType(cx, module_request);
+    const std::string_view type_str = module_type_to_string(type);
+    JS::RootedString type_string{
+        cx, JS_NewStringCopyN(cx, type_str.data(), type_str.size())};
+    if (!type_string)
+        return nullptr;
+
+    JS::RootedValueArray<3> args{cx};
     args[0].set(importing_module_priv);
     args[1].setString(specifier);
+    args[2].setString(type_string);
 
     gjs_debug(GJS_DEBUG_IMPORTER,
               "Module resolve hook for module {} (relative to {}), global {:?}",
@@ -692,9 +713,17 @@ bool gjs_dynamic_module_resolve(JSContext* cx,
                   specifier, global);
     }
 
-    JS::RootedValueArray<2> args(cx);
+    JS::ModuleType type = JS::GetModuleRequestType(cx, module_request);
+    const std::string_view type_str = module_type_to_string(type);
+    JS::RootedString type_string{
+        cx, JS_NewStringCopyN(cx, type_str.data(), type_str.size())};
+    if (!type_string)
+        return false;
+
+    JS::RootedValueArray<3> args{cx};
     args[0].set(importing_module_priv);
     args[1].setString(specifier);
+    args[2].setString(type_string);
 
     JS::RootedValue result(cx);
     if (!JS::Call(cx, loader, "moduleResolveAsyncHook", args, &result))
@@ -725,4 +754,16 @@ bool gjs_dynamic_module_resolve(JSContext* cx,
     // already have been resolved, but that is how SpiderMonkey obtains the
     // module object.
     return JS::AddPromiseReactions(cx, promise, resolved, rejected);
+}
+
+JS::PropertyKey gjs_module_registry_key(JSContext* cx, std::string_view uri,
+                                        JS::ModuleType type) {
+    std::string key;
+    const std::string_view type_str = module_type_to_string(type);
+    key.reserve(type_str.size() + 1 + uri.size());
+    key.append(type_str);
+    key.push_back('\0');
+    key.append(uri);
+
+    return gjs_intern_string_to_id(cx, key);
 }

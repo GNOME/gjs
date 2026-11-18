@@ -11,6 +11,7 @@ import {exit} from 'system';
 import $ from 'resource:///org/gjs/jsunit/modules/exports.js';
 import {NamedExport, data} from 'resource:///org/gjs/jsunit/modules/exports.js';
 import metaProperties from 'resource:///org/gjs/jsunit/modules/importmeta.js';
+import {jsonNamespace, jsNamespace} from 'resource:///org/gjs/jsunit/modules/importAttributesStatic.js';
 
 // These imports should all refer to the same module and import it only once
 import 'resource:///org/gjs/jsunit/modules/sideEffect.js';
@@ -81,6 +82,13 @@ describe('ES module imports', function () {
     it('does not expose internal import.meta properties to userland modules', function () {
         expect(metaProperties).toEqual(['url']);
     });
+});
+
+describe('Static import URLs', function () {
+    it('rejects an unknown import attribute', async function () {
+        await expectAsync(import('resource:///org/gjs/jsunit/modules/importAttributeUnknownStatic.js'))
+            .toBeRejectedWithError(TypeError);
+    });
 
     it('treats equivalent URIs as equal and does not load the module again', function () {
         expect(globalThis.leakyState).toEqual(1);
@@ -103,6 +111,15 @@ describe('ES module imports', function () {
     it('rejects imports from a real but unsupported URI scheme', async function () {
         await expectAsync(import('resource:///org/gjs/jsunit/modules/networkURI.js'))
             .toBeRejectedWith(jasmine.objectContaining({name: 'ImportError'}));
+    });
+
+    it('loads the module twice if imported with a different module type', function () {
+        expect(jsonNamespace.default).toEqual([1, 2]);
+        expect(Object.keys(jsonNamespace)).toEqual(['default']);
+
+        expect(jsNamespace.default).not.toBeDefined();
+        expect(Object.keys(jsNamespace)).toEqual([]);
+        expect(Object.is(jsonNamespace, jsNamespace)).toBeFalse();
     });
 });
 
@@ -162,6 +179,18 @@ describe('Dynamic imports', function () {
 
     it('named import', function () {
         expect(module.say('hi')).toEqual('<( hi )');
+    });
+});
+
+describe('Dynamic import URLs', function () {
+    it('JSON import', async function () {
+        const encodingsTable = (await import('resource:///org/gjs/jsunit/modules/encodings.json', {with: {type: 'json'}})).default;
+        expect(encodingsTable[0].encodings[0].name).toBe('UTF-8');
+    });
+
+    it('rejects an unknown import attribute', async function () {
+        await expectAsync(import('resource:///org/gjs/jsunit/modules/encodings.json', {with: {type: 'jarson'}}))
+            .toBeRejectedWithError(TypeError);
     });
 
     it('dynamic gi import matches static', async function () {
@@ -227,5 +256,16 @@ describe('Dynamic imports', function () {
     it('rejects imports from a real but unsupported URI scheme', async function () {
         await expectAsync(import('https://gitlab.gnome.org/GNOME/gjs/-/raw/ce4411f5d9b6fc00ab8d949890037bd351634d5f/installed-tests/js/modules/say.js'))
             .toBeRejectedWith(jasmine.objectContaining({name: 'ImportError'}));
+    });
+
+    it('loads the module twice if imported with different module type', async function () {
+        const url = 'resource:///org/gjs/jsunit/modules/small.json?dynamic=1';
+
+        const jsonModule = await import(url, {with: {type: 'json'}});
+        expect(jsonModule.default).toEqual([1, 2]);
+
+        const jsModule = await import(url);
+        expect(Object.keys(jsModule)).toEqual([]);
+        expect(Object.is(jsonModule, jsModule)).toBeFalse();
     });
 });

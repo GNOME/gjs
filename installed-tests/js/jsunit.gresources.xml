@@ -29,6 +29,8 @@
     <file>modules/foobar.js</file>
     <file>modules/greet.js</file>
     <file>modules/importer.js</file>
+    <file>modules/importAttributesStatic.js</file>
+    <file>modules/importAttributeUnknownStatic.js</file>
     <file>modules/importMapFileScope.js</file>
     <file>modules/importMapSlash.js</file>
     <file>modules/importmeta.js</file>
@@ -48,6 +50,7 @@
     <file>modules/sideEffect3.js</file>
     <file>modules/sideEffect4.js</file>
     <file>modules/sloppy.js</file>
+    <file>modules/small.json</file>
     <file>modules/sub/x.js</file>
     <file>modules/subA/subB/__init__.js</file>
     <file>modules/subA/subB/baz.js</file>

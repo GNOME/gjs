@@ -3,11 +3,12 @@
 
 #include <config.h>
 
-#include <stddef.h>  // for size_t
+#include <string.h>  // for strcmp
 
 #include <format>
 #include <memory>  // for unique_ptr
 #include <string>
+#include <utility>  // for move
 
 #include <gio/gio.h>
 #include <glib-object.h>
@@ -98,7 +99,8 @@ bool gjs_load_internal_module(JSContext* cx, const char* identifier) {
 
     JS::RootedObject registry{cx, gjs_get_module_registry(internal_global)};
 
-    JS::RootedId key{cx, gjs_intern_string_to_id(cx, full_path)};
+    JS::RootedId key{
+        cx, gjs_module_registry_key(cx, full_path, JS::ModuleType::JavaScript)};
     if (key.isVoid())
         return false;
 
@@ -147,6 +149,7 @@ bool gjs_internal_set_global_module_loader(JSContext* cx, unsigned argc,
  * @cx: the current JSContext
  * @uri: The URI of the module
  * @source: The source text of the module
+ * @type: The type of the module, given by import attributes
  * @v_module_out: (out): Return location for the module as a JS value
  *
  * Compiles the a module source text into an internal #Module object given the
@@ -155,7 +158,7 @@ bool gjs_internal_set_global_module_loader(JSContext* cx, unsigned argc,
  * Returns: whether an error occurred while compiling the module.
  */
 static bool compile_module(JSContext* cx, const JS::UniqueChars& uri,
-                           JS::HandleString source,
+                           JS::HandleString source, JS::ModuleType type,
                            JS::MutableHandleValue v_module_out) {
     JS::CompileOptions options(cx);
     options.setFileAndLine(uri.get(), 1).setSourceIsLazy(false);
@@ -169,12 +172,33 @@ static bool compile_module(JSContext* cx, const JS::UniqueChars& uri,
     if (!buf.init(cx, text, text_len, JS::SourceOwnership::TakeOwnership))
         return false;
 
-    JS::RootedObject new_module(cx, JS::CompileModule(cx, options, buf));
+    JS::RootedObject new_module{cx};
+    switch (type) {
+        case JS::ModuleType::JavaScript:
+            new_module = JS::CompileModule(cx, options, buf);
+            break;
+        case JS::ModuleType::JSON:
+            new_module = JS::CompileJsonModule(cx, options, buf);
+            break;
+        case JS::ModuleType::Unknown:
+            gjs_throw_custom(cx, JSEXN_TYPEERR, "TypeError",
+                             "Unknown module type in import attribute");
+            return false;
+    }
+
     if (!new_module)
         return false;
 
     v_module_out.setObject(*new_module);
     return true;
+}
+
+static JS::ModuleType string_to_module_type(JS::UniqueChars&& str) {
+    if (strcmp(str.get(), "javascript") == 0)
+        return JS::ModuleType::JavaScript;
+    if (strcmp(str.get(), "json") == 0)
+        return JS::ModuleType::JSON;
+    return JS::ModuleType::Unknown;
 }
 
 /**
@@ -199,11 +223,14 @@ bool gjs_internal_compile_internal_module(JSContext* cx, unsigned argc,
 
     JS::UniqueChars uri;
     JS::RootedString source(cx);
-    if (!gjs_parse_call_args(cx, "compileInternalModule", args, "sS", "uri",
-                             &uri, "source", &source))
+    JS::UniqueChars type;
+    if (!gjs_parse_call_args(cx, "compileInternalModule", args, "sSs", "uri",
+                             &uri, "source", &source, "type", &type))
         return handle_wrong_args(cx);
 
-    return compile_module(cx, uri, source, args.rval());
+    JS::ModuleType module_type = string_to_module_type(std::move(type));
+
+    return compile_module(cx, uri, source, module_type, args.rval());
 }
 
 /**
@@ -227,11 +254,14 @@ bool gjs_internal_compile_module(JSContext* cx, unsigned argc, JS::Value* vp) {
 
     JS::UniqueChars uri;
     JS::RootedString source(cx);
-    if (!gjs_parse_call_args(cx, "compileModule", args, "sS", "uri", &uri,
-                             "source", &source))
+    JS::UniqueChars type;
+    if (!gjs_parse_call_args(cx, "compileModule", args, "sSs", "uri", &uri,
+                             "source", &source, "type", &type))
         return handle_wrong_args(cx);
 
-    return compile_module(cx, uri, source, args.rval());
+    JS::ModuleType module_type = string_to_module_type(std::move(type));
+
+    return compile_module(cx, uri, source, module_type, args.rval());
 }
 
 /**
@@ -653,5 +683,22 @@ bool gjs_internal_load_resource_or_file_async(JSContext* cx, unsigned argc,
         return false;
 
     args.rval().setObject(*promise);
+    return true;
+}
+
+bool gjs_internal_module_key(JSContext* cx, unsigned argc, JS::Value* vp) {
+    JS::CallArgs args = JS::CallArgsFromVp(argc, vp);
+    JS::UniqueChars uri, type_str;
+    if (!gjs_parse_call_args(cx, "moduleKey", args, "ss", "uri", &uri, "type",
+                             &type_str))
+        return handle_wrong_args(cx);
+
+    JS::ModuleType type = string_to_module_type(std::move(type_str));
+
+    JS::RootedId key{cx, gjs_module_registry_key(cx, uri.get(), type)};
+    if (key.isVoid())
+        return false;
+
+    args.rval().setString(key.toString());
     return true;
 }

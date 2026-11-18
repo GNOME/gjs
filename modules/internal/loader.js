@@ -120,12 +120,13 @@ class ModuleLoader extends InternalModuleLoader {
      *
      * @param {string} specifier - the import specifier
      * @param {Uri | null} parentURI - the URI of the importing module
+     * @param {ModuleType} type - the module type, given by import attributes
      */
-    #lookupUnresolvedModule(specifier, parentURI) {
+    #lookupUnresolvedModule(specifier, parentURI, type) {
         if (this.#importMap && this.isUserImport(parentURI) &&
             !this.#registeredIdentifiers.has(specifier))
             return undefined;
-        return getRegistry(this.global).get(specifier);
+        return getRegistry(this.global).get(moduleKey(specifier, type));
     }
 
     /**
@@ -248,22 +249,24 @@ class ModuleLoader extends InternalModuleLoader {
      *   the module initiating the import, null if the import is not coming from
      *   a file that can resolve relative imports
      * @param {string} specifier the module specifier to resolve for an import
+     * @param {ModuleType} type - the module type, given by import attributes
      * @returns {Module}
      */
-    moduleResolveHook(importingModulePriv, specifier) {
+    moduleResolveHook(importingModulePriv, specifier, type) {
         const importingModuleURI = importingModulePriv ? parseURI(importingModulePriv.uri) : null;
         const isUserImport = this.isUserImport(importingModuleURI);
 
         if (isUserImport)
             this.#specifiersResolved = true;
 
-        const registered = this.#lookupUnresolvedModule(specifier, importingModuleURI);
+        const registered = this.#lookupUnresolvedModule(specifier, importingModuleURI, type);
         if (registered)
             return registered;
 
-        const [module, text, uri] = this.resolveModule(specifier, importingModuleURI);
+        const [module, text, uri] = this.resolveModule(specifier, importingModuleURI, type);
 
-        this.populateSourceMap(text, uri);
+        if (type === 'javascript')
+            this.populateSourceMap(text, uri);
 
         return module;
     }
@@ -293,9 +296,10 @@ class ModuleLoader extends InternalModuleLoader {
      *   a file that can resolve relative imports
      * @param {string} specifier - the specifier (e.g. relative path, root
      *   package) to resolve
+     * @param {ModuleType} type - the module type, given by import attributes
      * @returns {Promise<Module>}
      */
-    async moduleResolveAsyncHook(importingModulePriv, specifier) {
+    async moduleResolveAsyncHook(importingModulePriv, specifier, type) {
         const registry = getRegistry(this.global);
 
         const importingModuleURI = importingModulePriv ? parseURI(importingModulePriv.uri) : null;
@@ -304,14 +308,14 @@ class ModuleLoader extends InternalModuleLoader {
             this.#specifiersResolved = true;
 
         // Check if the module has already been loaded
-        let module = this.#lookupUnresolvedModule(specifier, importingModuleURI);
+        let module = this.#lookupUnresolvedModule(specifier, importingModuleURI, type);
         if (module)
             return module;
 
         // 1) Resolve path and URI-based imports.
         const uri = this.resolveSpecifier(specifier, importingModuleURI);
 
-        module = registry.get(uri.uriWithQuery);
+        module = registry.get(moduleKey(uri.uriWithQuery, type));
 
         // Check if module is already loaded (relative handling)
         if (module)
@@ -320,17 +324,18 @@ class ModuleLoader extends InternalModuleLoader {
         const text = await this.loadURIAsync(uri);
 
         // Check if module loaded while awaiting.
-        module = registry.get(uri.uriWithQuery);
+        module = registry.get(moduleKey(uri.uriWithQuery, type));
         if (module)
             return module;
 
         const internal = this.isInternal(uri);
         const priv = new ModulePrivate(uri.uriWithQuery, uri.uri, internal);
-        const compiled = this.compileModule(priv, text);
+        const compiled = this.compileModule(priv, text, type);
 
-        registry.set(uri.uriWithQuery, compiled);
+        registry.set(moduleKey(uri.uriWithQuery, type), compiled);
 
-        this.populateSourceMap(text, uri.uri);
+        if (type === 'javascript')
+            this.populateSourceMap(text, uri.uri);
         return compiled;
     }
 

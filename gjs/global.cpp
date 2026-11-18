@@ -285,6 +285,7 @@ class GjsInternalGlobal : GjsBaseGlobal {
         JS_FN("loadResourceOrFile", gjs_internal_load_resource_or_file, 1, 0),
         JS_FN("loadResourceOrFileAsync",
               gjs_internal_load_resource_or_file_async, 1, 0),
+        JS_FN("moduleKey", gjs_internal_module_key, 2, 0),
         JS_FN("parseURI", gjs_internal_parse_uri, 1, 0),
         JS_FN("resolveRelativeResourceOrFile",
               gjs_internal_resolve_relative_resource_or_file, 2, 0),

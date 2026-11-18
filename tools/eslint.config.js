@@ -10,6 +10,7 @@ export default defineConfig([
     gnome.configs.jsdoc,
     {
         languageOptions: {
+            ecmaVersion: 2025,
             // Needed until eslint-config-gnome gains WebAssembly
             globals: {
                 WebAssembly: 'readonly',
@@ -148,6 +149,7 @@ export default defineConfig([
                 loadResourceOrFile: 'readonly',
                 loadResourceOrFileAsync: 'readonly',
                 moduleGlobalThis: 'readonly',
+                moduleKey: 'readonly',
                 parseURI: 'readonly',
                 resolveRelativeResourceOrFile: 'readonly',
                 setGlobalModuleLoader: 'readonly',
