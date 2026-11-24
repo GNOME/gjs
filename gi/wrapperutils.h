@@ -1000,6 +1000,7 @@ class GIWrapperPrototype : public Base {
         // might be traced and we would end up dereferencing a null pointer.
         Prototype* proto = priv.release();
         Prototype::init_private(prototype, proto);
+        add_prototype_associated_memory(gtype, prototype);
 
         if (!gjs_wrapper_define_gtype_prop(cx, constructor, gtype))
             return nullptr;
@@ -1016,8 +1017,6 @@ class GIWrapperPrototype : public Base {
 
         if (!proto->define_static_methods(cx, constructor))
             return nullptr;
-
-        add_prototype_associated_memory(gtype, prototype);
 
         return proto;
     }
@@ -1049,6 +1048,7 @@ class GIWrapperPrototype : public Base {
 
         Prototype* proto = priv.release();
         Prototype::init_private(prototype, proto);
+        add_prototype_associated_memory(gtype, prototype);
 
         if (!proto->define_static_methods(cx, constructor))
             return nullptr;
@@ -1056,8 +1056,6 @@ class GIWrapperPrototype : public Base {
         if (!JS_DefineProperty(cx, in_object, proto->name(), constructor,
                                GJS_MODULE_PROP_FLAGS))
             return nullptr;
-
-        add_prototype_associated_memory(gtype, prototype);
 
         return proto;
     }
