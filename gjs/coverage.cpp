@@ -273,6 +273,12 @@ GErrorResult<Gjs::AutoUnref<GFile>> write_statistics_internal(GjsCoverage* self,
             Gjs::AutoUnref<GFile> source_file{
                 g_file_new_for_commandline_arg(filename)};
 
+            /* Various SpiderMonkey built-in functions */
+            if (strcmp(filename, "self-hosted") == 0) {
+                ignoring_file = true;
+                continue;
+            }
+
             ignoring_file = std::none_of(
                 prefixes.begin(), prefixes.end(),
                 [&source_file](GFile* prefix) {
