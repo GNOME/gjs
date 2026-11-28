@@ -3,7 +3,7 @@
 
 # === Build Spidermonkey stage ===
 
-FROM registry.fedoraproject.org/fedora:44 AS mozjs-build
+FROM registry.fedoraproject.org/fedora:45 AS mozjs-build
 ARG MOZJS_BRANCH=mozjs140
 ARG MOZJS_BUILDDEPS=${MOZJS_BRANCH}
 ARG BUILD_OPTS=
@@ -19,8 +19,7 @@ RUN dnf -y install 'dnf-command(builddep)' \
     make \
     python3-packaging \
     rust \
-    which \
-    xz
+    which
 RUN dnf -y builddep ${MOZJS_BUILDDEPS}
 
 WORKDIR /root
@@ -38,7 +37,7 @@ RUN rm -f /root/mozjs-install/usr/lib64/libjs_static.ajs
 
 # === Actual Docker image ===
 
-FROM registry.fedoraproject.org/fedora:44
+FROM registry.fedoraproject.org/fedora:45
 
 ARG LOCALES=ar_EG en_CA fa_IR tr_TR
 ENV SHELL=/bin/bash
@@ -95,7 +94,6 @@ RUN dnf -y install --enablerepo=fedora-debuginfo,updates-debuginfo \
     wabt \
     which \
     Xvfb \
-    xz \
     && \
     dnf clean all && rm -rf /var/cache/dnf
 
