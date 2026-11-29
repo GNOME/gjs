@@ -282,7 +282,7 @@ static std::string format_exception_stack(JSContext* cx, JS::HandleObject exc) {
     auto Ok = JS::SavedFrameResult::Ok;
     JS::AutoSaveExceptionState saved_exc(cx);
     auto restore =
-        mozilla::MakeScopeExit([&saved_exc]() { saved_exc.restore(); });
+        mozilla::MakeScopeExit([&saved_exc] { saved_exc.restore(); });
 
     const GjsAtoms& atoms = GjsContextPrivate::atoms(cx);
     std::ostringstream out;

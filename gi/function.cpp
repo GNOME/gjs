@@ -327,7 +327,7 @@ void GjsCallbackTrampoline::callback_closure(GIArgument** args, void* result) {
 
     unsigned n_args = m_info.n_args();
 
-    auto cleanup = mozilla::MakeScopeExit([this, gjs]() {
+    auto cleanup = mozilla::MakeScopeExit([this, gjs] {
         if (this->m_scope == GI_SCOPE_TYPE_ASYNC) {
             // We don't release the trampoline here as we've an extra ref that
             // has been set in gjs_marshal_callback_in()

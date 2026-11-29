@@ -254,7 +254,7 @@ static bool gjs_value_from_constant_info(JSContext* cx,
     GIArgument garg;
     info.load_value(&garg);
     auto guard =
-        mozilla::MakeScopeExit([&info, &garg]() { info.free_value(&garg); });
+        mozilla::MakeScopeExit([&info, &garg] { info.free_value(&garg); });
 
     return gjs_value_from_gi_argument(cx, value, info.type_info(), &garg, true);
 }
@@ -376,7 +376,7 @@ static bool is_import_error(JSContext* cx, JS::HandleValue thrown_value) {
     JS::RootedValue exc_name(cx);
     const GjsAtoms& atoms = GjsContextPrivate::atoms(cx);
     auto cleanup =
-        mozilla::MakeScopeExit([&saved_exc]() { saved_exc.restore(); });
+        mozilla::MakeScopeExit([&saved_exc] { saved_exc.restore(); });
     bool eq;
     return JS_GetPropertyById(cx, exc, atoms.name(), &exc_name) &&
            JS_StringEqualsLiteral(cx, exc_name.toString(), "ImportError",

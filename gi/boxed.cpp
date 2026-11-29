@@ -732,7 +732,7 @@ bool BoxedInstance<Base, Prototype, Instance>::field_setter_impl(
             GjsArgumentFlags::MAY_BE_NULL, field_info.name()))
         return false;
 
-    auto cleanup = mozilla::MakeScopeExit([cx, &arg, &type_info]() {
+    auto cleanup = mozilla::MakeScopeExit([cx, &arg, &type_info] {
         JS::AutoSaveExceptionState saved_exc{cx};
         if (!gjs_gi_argument_release(cx, GI_TRANSFER_NOTHING, type_info, &arg,
                                      GjsArgumentFlags::ARG_IN))

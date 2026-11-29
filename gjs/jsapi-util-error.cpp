@@ -96,7 +96,7 @@ static bool append_new_cause(JSContext* cx, JS::HandleValue thrown,
 
 void gjs_throw_full(JSContext* cx, JSExnType error_kind, const char* error_name,
                     std::string_view msg) {
-    auto fallback = mozilla::MakeScopeExit([cx, msg]() {
+    auto fallback = mozilla::MakeScopeExit([cx, msg] {
         // Try just reporting it to error handler? Should not happen though
         // pretty much. Avoid allocation by using %.*s
         JS_ReportErrorUTF8(cx, "Failed to throw exception '%.*s'",
