@@ -342,7 +342,7 @@ static bool gjs_console_interact(JSContext* cx, unsigned argc, JS::Value* vp) {
                 break;
             }
             buffer += temp_buf;
-            buffer += "\n";
+            buffer += '\n';
             lineno = lineno + 1;
         } while (!JS_Utf8BufferIsCompilableUnit(cx, global, buffer.c_str(),
                                                 buffer.size()));
