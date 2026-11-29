@@ -514,7 +514,7 @@ class InfoOperations<Wrapper, InfoTag::BASE> {
     // What "{:?}" appends after the qualified name. Overridden by callables,
     // which summarize their return value and arguments.
     [[nodiscard]]
-    std::string debug_details() const {
+    std::string_view debug_details() const {
         return {};
     }
 
