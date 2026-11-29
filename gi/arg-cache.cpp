@@ -2431,11 +2431,10 @@ bool CArrayInOut::release(JSContext* cx, GjsFunctionCallState* state,
     // Due to https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/192
     // Here we've to guess what to do, but in general is "better" to leak than
     // crash, so let's assume that in/out transfer is matching.
-    if (gjs_arg_get<void*>(original_out_arg) != gjs_arg_get<void*>(out_arg)) {
-        if (!gjs_gi_argument_release_in_array(cx, transfer, m_type_info, length,
-                                              original_out_arg))
-            return false;
-    }
+    if (gjs_arg_get<void*>(original_out_arg) != gjs_arg_get<void*>(out_arg) &&
+        !gjs_gi_argument_release_in_array(cx, transfer, m_type_info, length,
+                                          original_out_arg))
+        return false;
 
     return gjs_gi_argument_release_out_array(cx, transfer, m_type_info, length,
                                              out_arg);
@@ -2948,17 +2947,16 @@ void ArgsCache::build_return(const GI::CallableInfo& callable,
         return;
     }
 
-    if (tag == GI_TYPE_TAG_GLIST || tag == GI_TYPE_TAG_GSLIST) {
-        if (type_info.element_type().is_basic()) {
-            set_return(new Arg::BasicGListReturn(type_info), transfer, flags);
-            return;
-        }
-    } else if (tag == GI_TYPE_TAG_GHASH) {
-        if (type_info.key_type().is_basic() &&
-            type_info.value_type().is_basic()) {
-            set_return(new Arg::BasicGHashReturn(type_info), transfer, flags);
-            return;
-        }
+    if ((tag == GI_TYPE_TAG_GLIST || tag == GI_TYPE_TAG_GSLIST) &&
+        type_info.element_type().is_basic()) {
+        set_return(new Arg::BasicGListReturn(type_info), transfer, flags);
+        return;
+    }
+
+    if (tag == GI_TYPE_TAG_GHASH && type_info.key_type().is_basic() &&
+        type_info.value_type().is_basic()) {
+        set_return(new Arg::BasicGHashReturn(type_info), transfer, flags);
+        return;
     }
 
     // in() is ignored for the return value, but skip_in is not (it is used

@@ -430,25 +430,22 @@ static std::string format_syntax_error_location(JSContext* cx,
 
     JS::RootedValue property(cx);
     int32_t line = 0;
-    if (JS_GetPropertyById(cx, exc, atoms.line_number(), &property)) {
-        if (property.isInt32())
-            line = property.toInt32();
-    }
+    if (JS_GetPropertyById(cx, exc, atoms.line_number(), &property) &&
+        property.isInt32())
+        line = property.toInt32();
     log_exception_brief(cx);
 
     int32_t column = 0;
-    if (JS_GetPropertyById(cx, exc, atoms.column_number(), &property)) {
-        if (property.isInt32())
-            column = property.toInt32();
-    }
+    if (JS_GetPropertyById(cx, exc, atoms.column_number(), &property) &&
+        property.isInt32())
+        column = property.toInt32();
     log_exception_brief(cx);
 
     JS::UniqueChars utf8_filename;
-    if (JS_GetPropertyById(cx, exc, atoms.file_name(), &property)) {
-        if (property.isString()) {
-            JS::RootedString str(cx, property.toString());
-            utf8_filename = JS_EncodeStringToUTF8(cx, str);
-        }
+    if (JS_GetPropertyById(cx, exc, atoms.file_name(), &property) &&
+        property.isString()) {
+        JS::RootedString str{cx, property.toString()};
+        utf8_filename = JS_EncodeStringToUTF8(cx, str);
     }
     log_exception_brief(cx);
 

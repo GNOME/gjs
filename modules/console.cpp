@@ -251,10 +251,9 @@ static bool gjs_console_eval_and_print(JSContext* cx, JS::HandleObject global,
     options.setFileAndLine("typein", lineno);
 
     JS::RootedValue result(cx);
-    if (!JS::Evaluate(cx, options, source, &result)) {
-        if (!JS_IsExceptionPending(cx))
-            return false;
-    }
+    if (!JS::Evaluate(cx, options, source, &result) &&
+        !JS_IsExceptionPending(cx))
+        return false;
 
     GjsContextPrivate* gjs = GjsContextPrivate::from_cx(cx);
     gjs->schedule_gc_if_needed();

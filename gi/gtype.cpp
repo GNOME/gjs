@@ -132,12 +132,11 @@ class GTypeObj : public CWrapper<GTypeObj, void> {
         // property on that and hope it's a GType wrapper object
         if (!JS_GetPropertyById(cx, object, atoms.gtype(), &v_gtype))
             return false;
-        if (!v_gtype.isObject()) {
+        if (!v_gtype.isObject() &&
             // OK, so we're not a class. But maybe we're an instance. Check for
             // "constructor" and recurse on that.
-            if (!JS_GetPropertyById(cx, object, atoms.constructor(), &v_gtype))
-                return false;
-        }
+            !JS_GetPropertyById(cx, object, atoms.constructor(), &v_gtype))
+            return false;
 
         if (recurse > 0 && v_gtype.isObject()) {
             JS::RootedObject gtype_obj(cx, &v_gtype.toObject());

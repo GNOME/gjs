@@ -1180,13 +1180,11 @@ bool GjsContextPrivate::run_jobs_fallible() {
 
     m_draining_job_queue = true;  // Ignore reentrant calls
 
-    if (m_job_queue.empty()) {
-        // Check FinalizationRegistry cleanup tasks at least once if there are
-        // no microtasks queued. This may enqueue more microtasks, which will be
-        // appended to m_job_queue.
-        if (!run_finalization_registry_cleanup())
-            retval = false;
-    }
+    // Check FinalizationRegistry cleanup tasks at least once if there are no
+    // microtasks queued. This may enqueue more microtasks, which will be
+    // appended to m_job_queue.
+    if (m_job_queue.empty() && !run_finalization_registry_cleanup())
+        retval = false;
 
     if (!drain_promise_jobs())
         retval = false;

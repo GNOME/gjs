@@ -301,10 +301,9 @@ bool gjs_js_define_system_stuff(JSContext* cx, JS::MutableHandleObject module) {
 
     JS::RootedValue v_program_invocation_name{cx};
     JS::RootedValue v_program_path{cx, JS::NullValue()};
-    if (program_path) {
-        if (!gjs_string_from_utf8(cx, program_path, &v_program_path))
-            return false;
-    }
+    if (program_path &&
+        !gjs_string_from_utf8(cx, program_path, &v_program_path))
+        return false;
 
     JS::RootedObject program_args_getter{
         cx, JS_GetFunctionObject(js::NewFunctionByIdWithReserved(

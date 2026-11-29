@@ -754,27 +754,25 @@ Result<Ok, std::string> GjsCallbackTrampoline::initialize() {
                                 "parameter. This is not supported",
                                 m_info.kind_string(), m_info));
             }
-        } else if (type_tag == GI_TYPE_TAG_ARRAY) {
-            if (type_info.array_type() == GI_ARRAY_TYPE_C) {
-                Maybe<unsigned> array_length_pos =
-                    type_info.array_length_index();
-                if (!array_length_pos)
-                    continue;
+        } else if (type_tag == GI_TYPE_TAG_ARRAY &&
+                   type_info.array_type() == GI_ARRAY_TYPE_C) {
+            Maybe<unsigned> array_length_pos = type_info.array_length_index();
+            if (!array_length_pos)
+                continue;
 
-                if (*array_length_pos < n_param_types) {
-                    GI::StackArgInfo length_arg_info;
-                    m_info.load_arg(*array_length_pos, &length_arg_info);
+            if (*array_length_pos < n_param_types) {
+                GI::StackArgInfo length_arg_info;
+                m_info.load_arg(*array_length_pos, &length_arg_info);
 
-                    if (length_arg_info.direction() != direction) {
-                        return Err(std::format(
-                            "The {} {} has an array with different-direction "
-                            "length argument. This is not supported",
-                            m_info.kind_string(), m_info));
-                    }
-
-                    m_param_types[*array_length_pos] = PARAM_SKIPPED;
-                    m_param_types[i] = PARAM_ARRAY;
+                if (length_arg_info.direction() != direction) {
+                    return Err(std::format(
+                        "The {} {} has an array with different-direction "
+                        "length argument. This is not supported",
+                        m_info.kind_string(), m_info));
                 }
+
+                m_param_types[*array_length_pos] = PARAM_SKIPPED;
+                m_param_types[i] = PARAM_ARRAY;
             }
         }
     }
@@ -1039,12 +1037,10 @@ bool Function::invoke(JSContext* cx, const JS::CallArgs& args,
         }
 
         if (gjs_arg && !(*gjs_arg)->skip_out()) {
-            if (!r_value) {
-                if (!state.return_values.append(js_out_arg)) {
-                    JS_ReportOutOfMemory(cx);
-                    state.failed = true;
-                    break;
-                }
+            if (!r_value && !state.return_values.append(js_out_arg)) {
+                JS_ReportOutOfMemory(cx);
+                state.failed = true;
+                break;
             }
             js_arg_pos++;
         }
