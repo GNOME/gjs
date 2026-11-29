@@ -1,4 +1,4 @@
-# coding: utf8
+#!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR LGPL-2.0-or-later
 # SPDX-FileCopyrightText: 2020 Philip Chimento <philip.chimento@gmail.com>
 
@@ -124,14 +124,13 @@ FALSE_POSITIVES = (
 
 
 def output():
-    global file, state, add_fwd_header, there_were_errors
+    global add_fwd_header, there_were_errors
 
-    if add_fwd_header:
-        if FWD_HEADER not in all_includes:
-            if FWD_HEADER in remove:
-                remove.pop(FWD_HEADER, None)
-            else:
-                add[FWD_HEADER] = ''
+    if add_fwd_header and FWD_HEADER not in all_includes:
+        if FWD_HEADER in remove:
+            remove.pop(FWD_HEADER, None)
+        else:
+            add[FWD_HEADER] = ''
 
     # https://github.com/include-what-you-use/include-what-you-use/issues/1791
     if add.pop(CPP20_VERSION, None) is not None and CSTDDEF not in all_includes:
@@ -209,8 +208,7 @@ for line in sys.stdin:
             continue
         add[line] = why
     elif state == REMOVE:
-        if line.startswith('- '):
-            line = line[2:]
+        line = line.removeprefix('- ')
         remove[line] = why
     elif state == FULL:
         all_includes[line] = why
