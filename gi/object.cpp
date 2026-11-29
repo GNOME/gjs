@@ -1846,7 +1846,7 @@ bool ObjectPrototype::uncached_resolve(JSContext* cx, JS::HandleObject obj,
          * their parent, and let prototype chaining do the rest.
          */
 
-        const char* name_without_vfunc_ = &(name[6]);  // lifetime tied to name
+        const char* name_without_vfunc_ = &name[6];  // lifetime tied to name
         bool defined_by_parent;
         Maybe<GI::AutoVFuncInfo> vfunc{find_vfunc_on_parents(
             m_info.ref(), name_without_vfunc_, &defined_by_parent)};

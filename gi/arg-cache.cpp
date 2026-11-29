@@ -697,8 +697,7 @@ struct BasicTypeInOut : BasicTypeOut {
     bool release(JSContext*, GjsFunctionCallState* state,
                  GIArgument* in_arg [[maybe_unused]],
                  GIArgument* out_arg [[maybe_unused]]) override {
-        GIArgument* original_out_arg =
-            &(state->inout_original_cvalue(m_arg_pos));
+        GIArgument* original_out_arg = &state->inout_original_cvalue(m_arg_pos);
         gjs_gi_argument_release_basic(GI_TRANSFER_NOTHING, m_tag, flags(),
                                       original_out_arg);
         return true;
@@ -865,7 +864,7 @@ struct BasicTypeContainer : Marshaller, Container {
                 transfer = GI_TRANSFER_NOTHING;
 
             GIArgument* original_out_arg =
-                &(state->inout_original_cvalue(Marshaller::m_arg_pos));
+                &state->inout_original_cvalue(Marshaller::m_arg_pos);
             void* original_out_ptr = gjs_arg_get<void*>(original_out_arg);
             if (original_out_ptr &&
                 original_out_ptr != gjs_arg_get<void*>(out_arg) &&
@@ -1032,8 +1031,7 @@ struct BasicGHashInOut : BasicGHashOut {
     bool release(JSContext*, GjsFunctionCallState* state,
                  GIArgument* in_arg [[maybe_unused]],
                  GIArgument* out_arg) override {
-        GIArgument* original_out_arg =
-            &(state->inout_original_cvalue(m_arg_pos));
+        GIArgument* original_out_arg = &state->inout_original_cvalue(m_arg_pos);
         gjs_gi_argument_release_basic_ghash(GI_TRANSFER_NOTHING, m_tag,
                                             m_value_tag, original_out_arg);
         if (m_transfer != GI_TRANSFER_NOTHING)
@@ -1102,8 +1100,7 @@ struct ByteArrayInOut : ByteArrayOut {
     bool release(JSContext*, GjsFunctionCallState* state,
                  GIArgument* in_arg [[maybe_unused]],
                  GIArgument* out_arg) override {
-        GIArgument* original_out_arg =
-            &(state->inout_original_cvalue(m_arg_pos));
+        GIArgument* original_out_arg = &state->inout_original_cvalue(m_arg_pos);
         if (m_transfer != GI_TRANSFER_EVERYTHING)
             gjs_gi_argument_release_byte_array(original_out_arg);
         if (m_transfer != GI_TRANSFER_NOTHING)
@@ -1540,7 +1537,7 @@ struct BasicExplicitCArrayOut : ExplicitArrayBase, BasicCArray, Positioned {
     };
     bool out(JSContext* cx, GjsFunctionCallState* state, GIArgument* arg,
              JS::MutableHandleValue value) override {
-        GIArgument* length_arg = &(state->out_cvalue(m_length_pos));
+        GIArgument* length_arg = &state->out_cvalue(m_length_pos);
         size_t length = gjs_gi_argument_get_array_length(m_tag, length_arg);
 
         return gjs_value_from_basic_explicit_array(cx, value, m_element_tag,
@@ -1629,7 +1626,7 @@ struct BasicExplicitCArrayInOut : BasicExplicitCArrayIn {
     }
     bool out(JSContext* cx, GjsFunctionCallState* state, GIArgument* arg,
              JS::MutableHandleValue value) override {
-        GIArgument* length_arg = &(state->out_cvalue(m_length_pos));
+        GIArgument* length_arg = &state->out_cvalue(m_length_pos);
         size_t length = gjs_gi_argument_get_array_length(m_tag, length_arg);
 
         return gjs_value_from_basic_explicit_array(cx, value, m_element_tag,
@@ -2350,9 +2347,9 @@ bool CArrayInOut::out(JSContext* cx, GjsFunctionCallState* state,
     GIArgument* length_arg;
 
     if (m_length_direction != GI_DIRECTION_IN)
-        length_arg = &(state->out_cvalue(m_length_pos));
+        length_arg = &state->out_cvalue(m_length_pos);
     else
-        length_arg = &(state->in_cvalue(m_length_pos));
+        length_arg = &state->in_cvalue(m_length_pos);
 
     size_t length = gjs_gi_argument_get_array_length(m_tag, length_arg);
 

@@ -1067,7 +1067,7 @@ bool Function::finish_invoke(JSContext* cx, const JS::CallArgs& args,
     unsigned ffi_arg_pos = state->first_arg_offset() - 1;
     unsigned ffi_arg_max = state->last_processed_index();
     bool postinvoke_release_failed = false;
-    for (int gi_arg_pos = -(state->first_arg_offset());
+    for (int gi_arg_pos = -state->first_arg_offset();
          std::cmp_less(gi_arg_pos, state->gi_argc) && ffi_arg_pos < ffi_arg_max;
          gi_arg_pos++, ffi_arg_pos++) {
         Maybe<Argument*> gjs_arg;

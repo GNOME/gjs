@@ -252,7 +252,7 @@ class GjsContextPrivate : public JS::JobQueue {
     }
     [[nodiscard]]
     static const GjsAtoms& atoms(JSContext* cx) {
-        return *(from_cx(cx)->m_atoms);
+        return *from_cx(cx)->m_atoms;
     }
     [[nodiscard]]
     static JSObject* global(JSContext* cx) {

@@ -231,7 +231,7 @@ template <typename BigT>
 [[nodiscard]]
 constexpr BigT min_safe_big_number() {
     if constexpr (std::is_signed_v<BigT>)
-        return -(max_safe_big_number<BigT>());
+        return -max_safe_big_number<BigT>();
 
     return std::numeric_limits<BigT>::lowest();
 }
