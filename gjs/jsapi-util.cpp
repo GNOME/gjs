@@ -590,6 +590,8 @@ bool gjs_log_exception(JSContext* cx) {
  */
 bool gjs_log_exception_uncaught(JSContext* cx) {
     JS::RootedValue exc(cx);
+    // False positive https://github.com/llvm/llvm-project/issues/195557
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
     if (!JS_GetPendingException(cx, &exc))
         return false;
 

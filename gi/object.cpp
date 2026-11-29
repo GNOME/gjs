@@ -3299,13 +3299,13 @@ bool ObjectInstance::signals_action_impl(JSContext* cx,
 }
 
 bool ObjectBase::to_string(JSContext* cx, unsigned argc, JS::Value* vp) {
+    // False positive https://github.com/llvm/llvm-project/issues/195557
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
     GJS_CHECK_WRAPPER_PRIV(cx, argc, vp, args, obj, ObjectBase, priv);
     const char* kind = ObjectBase::DEBUG_TAG;
     if (!priv->is_prototype())
         kind = priv->to_instance()->to_string_kind();
     return gjs_wrapper_to_string_func(
-        // False positive https://github.com/llvm/llvm-project/issues/195557
-        // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
         cx, obj, kind, priv->info(), priv->gtype(),
         priv->is_prototype() ? nullptr : priv->to_instance()->ptr(),
         args.rval());
