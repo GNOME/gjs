@@ -1045,20 +1045,21 @@ bool GjsContextPrivate::dispatch_wasm_job(WasmJob&& d) {
     gjs_debug(GJS_DEBUG_MAINLOOP, "Enqueue Wasm Dispatchable {}",
               static_cast<void*>(d.get()));
 
-    bool success = false;
+    WasmJob rejected;
     {
         std::scoped_lock lock(m_wasm_job_queue_mutex);
-        if (!m_wasm_job_queue_closed) {
+        if (m_wasm_job_queue_closed) {
+            rejected = std::move(d);
+        } else {
             m_wasm_job_queue.push_back(std::move(d));
-            success = true;
         }
     }
 
-    if (!success) {
+    if (rejected) {
         // This job cannot be run, so hand it back to the JS engine
         gjs_debug(GJS_DEBUG_MAINLOOP, "Reject Wasm Dispatchable {}",
-                  static_cast<void*>(d.get()));
-        JS::Dispatchable::ReleaseFailedTask(std::move(d));
+                  static_cast<void*>(rejected.get()));
+        JS::Dispatchable::ReleaseFailedTask(std::move(rejected));
         return false;
     }
 
