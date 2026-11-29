@@ -1123,10 +1123,9 @@ static JSNative get_getter_for_type(const GI::TypeInfo& type_info,
             if (transfer == GI_TRANSFER_NOTHING) {
                 return ObjectBase::prop_getter_simple_type_func<
                     const char*, GI_TRANSFER_NOTHING>;
-            } else {
-                return ObjectBase::prop_getter_simple_type_func<
-                    char*, GI_TRANSFER_EVERYTHING>;
             }
+            return ObjectBase::prop_getter_simple_type_func<
+                char*, GI_TRANSFER_EVERYTHING>;
         default:
             return nullptr;
     }
@@ -1167,10 +1166,9 @@ static JSNative get_setter_for_type(const GI::TypeInfo& type_info,
             if (transfer == GI_TRANSFER_NOTHING) {
                 return ObjectBase::prop_setter_simple_type_func<
                     char*, GI_TRANSFER_NOTHING>;
-            } else {
-                return ObjectBase::prop_setter_simple_type_func<
-                    char*, GI_TRANSFER_EVERYTHING>;
             }
+            return ObjectBase::prop_setter_simple_type_func<
+                char*, GI_TRANSFER_EVERYTHING>;
         default:
             return nullptr;
     }

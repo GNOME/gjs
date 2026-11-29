@@ -2883,11 +2883,10 @@ void ArgsCache::build_return(const GI::CallableInfo& callable,
                 set_return(new Arg::StringReturn<GI_TRANSFER_NOTHING>(),
                            transfer, flags);
                 return;
-            } else {
-                set_return(new Arg::StringReturn<GI_TRANSFER_EVERYTHING>(),
-                           transfer, flags);
-                return;
             }
+            set_return(new Arg::StringReturn<GI_TRANSFER_EVERYTHING>(),
+                       transfer, flags);
+            return;
 
         case GI_TYPE_TAG_ARRAY: {
             Maybe<unsigned> length_pos = type_info.array_length_index();
