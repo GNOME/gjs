@@ -203,6 +203,7 @@ static void gjs_dbus_implementation_set_property(GObject* object,
                                                  GParamSpec* pspec) {
     GjsDBusImplementation* self = GJS_DBUS_IMPLEMENTATION(object);
 
+    // NOLINTNEXTLINE(readability-trivial-switch)
     switch ((GjsDBusImplementationProps)property_id) {
         case PROP_G_INTERFACE_INFO:
             self->ifaceinfo = (GDBusInterfaceInfo*)g_value_dup_boxed(value);

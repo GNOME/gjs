@@ -3695,21 +3695,14 @@ void ArgsCache::build_arg(uint8_t gi_index, GIDirection direction,
         (flags & GjsArgumentFlags::CALLER_ALLOCATES)) {
         size_t size = 0;
 
-        if (type_tag == GI_TYPE_TAG_ARRAY) {
-            switch (type_info.array_type()) {
-                case GI_ARRAY_TYPE_C: {
-                    Maybe<size_t> n_elements = type_info.array_fixed_size();
-                    if (!n_elements || *n_elements == 0)
-                        break;
-
-                    GI::AutoTypeInfo element_type{type_info.element_type()};
-                    size = gjs_type_get_element_size(element_type.tag(),
-                                                     element_type);
-                    size *= *n_elements;
-                    break;
-                }
-                default:
-                    break;
+        if (type_tag == GI_TYPE_TAG_ARRAY &&
+            type_info.array_type() == GI_ARRAY_TYPE_C) {
+            Maybe<size_t> n_elements = type_info.array_fixed_size();
+            if (n_elements && *n_elements != 0) {
+                GI::AutoTypeInfo element_type{type_info.element_type()};
+                size =
+                    gjs_type_get_element_size(element_type.tag(), element_type);
+                size *= *n_elements;
             }
         } else if (!type_tag_is_scalar(type_tag) && !type_info.is_pointer()) {
             // Scalar out parameters should not be annotated with
