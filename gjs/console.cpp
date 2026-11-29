@@ -119,93 +119,11 @@ static Gjs::AutoStrv strndupv(int n, char* const* strv) {
     return g_strv_builder_end(builder);
 }
 
-[[nodiscard]]
-static Gjs::AutoStrv strcatv(char** strv1, char** strv2) {
-    if (strv1 == nullptr && strv2 == nullptr)
-        return nullptr;
-    if (strv1 == nullptr)
-        return g_strdupv(strv2);
-    if (strv2 == nullptr)
-        return g_strdupv(strv1);
-
-    Gjs::AutoPointer<GStrvBuilder, GStrvBuilder, g_strv_builder_unref> builder{
-        g_strv_builder_new()};
-
-    g_strv_builder_addv(builder, const_cast<const char**>(strv1));
-    g_strv_builder_addv(builder, const_cast<const char**>(strv2));
-
-    return g_strv_builder_end(builder);
-}
-
 static gboolean parse_profile_arg(const char* option_name [[maybe_unused]],
                                   const char* value, void*, GError**) {
     enable_profiler = true;
     profile_output_path = Gjs::AutoChar{value, Gjs::TakeOwnership{}};
     return true;
-}
-
-static void check_script_args_for_stray_gjs_args(int argc, char* const* argv) {
-    Gjs::AutoError error;
-    Gjs::AutoStrv new_coverage_prefixes;
-    Gjs::AutoChar new_coverage_output_path;
-    Gjs::AutoStrv new_include_paths;
-    // Don't add new entries here. This is only for arguments that were
-    // previously accepted after the script name on the command line, for
-    // backwards compatibility.
-    GOptionEntry script_check_entries[] = {
-        {.long_name = "coverage-prefix",
-         .short_name = 'C',
-         .arg = G_OPTION_ARG_STRING_ARRAY,
-         .arg_data = new_coverage_prefixes.out()},
-        {.long_name = "coverage-output",
-         .arg = G_OPTION_ARG_STRING,
-         .arg_data = new_coverage_output_path.out()},
-        {.long_name = "include-path",
-         .short_name = 'I',
-         .arg = G_OPTION_ARG_STRING_ARRAY,
-         .arg_data = new_include_paths.out()},
-        {.long_name = nullptr}};
-
-    Gjs::AutoStrv argv_copy{g_new(char*, argc + 2)};
-    argv_copy[0] = g_strdup("dummy");  // Fake argv[0] for GOptionContext
-    for (int ix = 0; ix < argc; ix++)
-        argv_copy[ix + 1] = g_strdup(argv[ix]);
-    argv_copy[argc + 1] = nullptr;
-
-    GjsAutoGOptionContext script_options = g_option_context_new(nullptr);
-    g_option_context_set_ignore_unknown_options(script_options, true);
-    g_option_context_set_help_enabled(script_options, false);
-    g_option_context_add_main_entries(script_options, script_check_entries,
-                                      nullptr);
-    if (!g_option_context_parse_strv(script_options, argv_copy.out(), &error)) {
-        gjs_warning("Scanning script arguments failed: {}", error);
-        return;
-    }
-
-    if (new_coverage_prefixes) {
-        gjs_warning(
-            "You used the --coverage-prefix option after the script on the GJS "
-            "command line. Support for this will be removed in a future "
-            "version. Place the option before the script or use the "
-            "GJS_COVERAGE_PREFIXES environment variable");
-        coverage_prefixes = strcatv(coverage_prefixes, new_coverage_prefixes);
-    }
-    if (new_include_paths) {
-        gjs_warning(
-            "You used the --include-path option after the script on the GJS "
-            "command line. Support for this will be removed in a future "
-            "version. Place the option before the script or use the GJS_PATH "
-            "environment variable");
-        include_path = strcatv(include_path, new_include_paths);
-    }
-    if (new_coverage_output_path) {
-        gjs_warning(
-            "You used the --coverage-output option after the script on "
-            "the GJS command line. Support for this will be removed in a "
-            "future version. Place the option before the script or use "
-            "the GJS_COVERAGE_OUTPUT environment variable");
-        coverage_output_path = new_coverage_output_path;
-    }
 }
 
 int define_argv_and_eval_script(GjsContext* gjs_context, int argc,
@@ -314,16 +232,18 @@ int main(int argc, char** argv) {
     char* const* script_argv = argv + gjs_argc;
 
     // Parse again, only the GJS options this time
-    include_path.release();
-    coverage_prefixes.release();
-    coverage_output_path.release();
-    import_map.release();
-    command.release();
+    include_path.reset();
+    coverage_prefixes.reset();
+    coverage_output_path.reset();
+    import_map.reset();
+    command.reset();
     print_version = false;
     print_js_version = false;
     debugging = false;
     inspecting = false;
     exec_as_module = false;
+    context.reset(g_option_context_new(nullptr));
+    g_option_context_add_main_entries(context, entries, nullptr);
     g_option_context_set_ignore_unknown_options(context, false);
     g_option_context_set_help_enabled(context, true);
     if (!g_option_context_parse_strv(context, &gjs_argv, &error)) {
@@ -386,9 +306,6 @@ int main(int argc, char** argv) {
         filename = gjs_argv[1];
         program_name = gjs_argv[1];
     }
-
-    // This should be removed after a suitable time has passed
-    check_script_args_for_stray_gjs_args(script_argc, script_argv);
 
     // Check for GJS_TRACE_FD for sysprof profiling
     const char* env_tracefd = g_getenv("GJS_TRACE_FD");
