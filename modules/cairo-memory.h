@@ -6,9 +6,10 @@
 
 #include <config.h>
 
-#include <stddef.h>
+#include <stdint.h>
 
 #include <cairo.h>
+#include <cairo-features.h>  // for CAIRO_HAS_IMAGE_SURFACE, ...
 
 #include <js/TypeDecls.h>
 

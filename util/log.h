@@ -10,7 +10,6 @@
 
 #include <format>
 #include <string>
-#include <type_traits>  // for type_identity
 #include <utility>      // for forward
 
 #include <glib.h>

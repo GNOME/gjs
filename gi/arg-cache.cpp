@@ -5,7 +5,6 @@
 
 #include <config.h>
 
-#include <stddef.h>  // for size_t
 #include <stdint.h>
 #include <string.h>
 

@@ -23,6 +23,10 @@
 #include <utility>  // for move, pair
 #include <vector>
 
+#ifndef G_DISABLE_ASSERT
+#    include <ranges>
+#endif
+
 #include <girepository/girepository.h>
 #include <girepository/girffi.h>
 #include <glib-object.h>

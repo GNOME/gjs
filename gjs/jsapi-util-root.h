@@ -9,7 +9,7 @@
 
 #include <cstddef>
 #include <memory>
-#include <new>  // IWYU pragma: keep (actually for clangd)
+#include <new>
 
 #include <glib.h>
 

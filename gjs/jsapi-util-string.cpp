@@ -4,8 +4,8 @@
 
 #include <config.h>
 
+#include <stddef.h>  // for size_t
 #include <stdint.h>
-#include <string.h>     // for size_t, strlen
 #include <sys/types.h>  // for ssize_t
 
 #include <algorithm>  // for copy, replace

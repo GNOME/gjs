@@ -9,7 +9,6 @@
 #include <string.h>  // for strcmp, strlen
 
 #include <algorithm>
-#include <iterator>  // for size
 #include <ranges>
 #include <string>
 #include <string_view>

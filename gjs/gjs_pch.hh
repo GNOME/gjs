@@ -153,7 +153,6 @@
 #include <string.h>
 #include <sys/types.h>
 #ifdef ENABLE_PROFILER
-#include <alloca.h>
 #include <sys/syscall.h>
 #include <sysprof-capture.h>
 #endif

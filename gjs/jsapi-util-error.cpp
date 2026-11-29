@@ -4,9 +4,9 @@
 
 #include <config.h>
 
+#include <stddef.h>  // for size_t
 #include <limits.h>  // for INT_MAX
 #include <stdint.h>
-#include <string.h>
 
 #include <algorithm>  // for min
 #include <string_view>

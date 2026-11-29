@@ -12,7 +12,6 @@
 #include <iterator>  // for size
 #include <string>
 #include <string_view>
-#include <type_traits>
 #include <utility>  // for forward
 
 struct JSContext;

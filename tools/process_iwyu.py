@@ -88,17 +88,13 @@ FALSE_POSITIVES = (
     ('gjs/mem-private.h', 'namespace Gjs { namespace Memory { struct Counter; } }', ''),
 
     # https://github.com/include-what-you-use/include-what-you-use/issues/1685
-    # False positive when constructing JS::GCHashMap
+    # False positive when constructing JS::GCHashMap/Set
     ('gi/object.h', '#include <utility>', 'for move'),
-    ('gjs/jsapi-util-error.cpp', '#include <utility>', 'for forward, move'),
+    ('gjs/jsapi-util-error.cpp', '#include <utility>', 'for forward'),
     # False positive when using JS::WeakCache::put
     ('gi/fundamental.cpp', '#include <utility>', 'for forward'),
     ('gi/gtype.cpp', '#include <utility>', 'for forward'),
-    # Same underlying problem, false positive due to inlined methods from
-    # gi/info.h and gi/auto.h
-    ('gi/enumeration.cpp', '#include <girepository/girepository.h>', 'for gi_enum_info_get_value'),
-    ('gi/interface.cpp', '#include <girepository/girepository.h>', 'for gi_base_info_ref'),
-    ('gjs/byteArray.cpp', '#include <girepository/girepository.h>', 'for gi_base_info_get_name, gi_bas...'),
+    # Same underlying problem, false positive due to inlined methods from auto.h
     ('modules/console.cpp', '#include <glib-object.h>', 'for g_object_unref'),
 
     # For some reason IWYU wants these with angle brackets when they are
@@ -106,19 +102,10 @@ FALSE_POSITIVES = (
     # https://github.com/include-what-you-use/include-what-you-use/issues/1087
     ('gjs/profiler.cpp', '#include <gjs/profiler.h>', ''),
 
-    # IWYU is not sure whether <utility> or <iterator> is for pair
-    # https://github.com/include-what-you-use/include-what-you-use/issues/1616
-    ('gi/gi-utils.h', '#include <iterator>', 'for pair'),
-    ('gi/object.cpp', '#include <iterator>', 'for pair'),
-    ('gi/toggle.h', '#include <iterator>', 'for pair'),
-    ('test/gjs-test-utils.h', '#include <iterator>', 'for pair'),
-    ('test/gjs-test-toggle-queue.cpp', '#include <iterator>', 'for pair'),
-
-    # https://github.com/include-what-you-use/include-what-you-use/issues/1808
-    ('gi/value.h', 'class ObjectBox;', ''),
-
-    # IWYU flip-flops between wanting this and not wanting it
-    # TODO(ptomato): Investigate and file a bug
+    # IWYU flip-flops between wanting these and not wanting them
+    # https://github.com/include-what-you-use/include-what-you-use/issues/2191
+    ('gi/js-value-inl.h', '#include <math.h>', 'for trunc'),
+    # https://github.com/include-what-you-use/include-what-you-use/issues/2192
     ('gjs/profiler.cpp', 'namespace mozilla { namespace detail { template <typename T, bool TriviallyDestructibleAndCopyable = IsTriviallyDestructibleAndCopyable<T>> struct MaybeStorage; } }', ''),
 )
 
