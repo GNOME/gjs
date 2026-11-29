@@ -816,7 +816,7 @@ GjsContextPrivate::GjsContextPrivate(JSContext* cx, GjsContext* public_context)
 }
 
 void GjsContextPrivate::set_args(std::vector<std::string>&& args) {
-    m_args = args;
+    m_args = std::move(args);
 }
 
 JSObject* GjsContextPrivate::build_args_array() {

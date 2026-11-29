@@ -125,7 +125,7 @@ find_boxed_constructor_indices(const UnownedInfo<TAG>& info) {
     if (!default_constructor && zero_args_constructor)
         default_constructor = zero_args_constructor;
     if (!default_constructor && first_constructor)
-        default_constructor = first_constructor;
+        default_constructor = std::move(first_constructor);
 
     return {zero_args_constructor, default_constructor};
 }
