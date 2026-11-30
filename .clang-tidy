@@ -4,6 +4,7 @@
 Checks:
   - -*
   - bugprone-argument-comment
+  - bugprone-assignment-in-selection-statement
   - bugprone-branch-clone
   - bugprone-dangling-handle
   - bugprone-implicit-widening-of-multiplication-result

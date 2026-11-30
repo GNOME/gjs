@@ -331,7 +331,8 @@ bool BoxedInstance<Base, Prototype, Instance>::constructor_impl(
     // Short-circuit copy-construction in the case where we can use copy_boxed()
     // or copy_memory()
     Base* source_priv;
-    if (args.length() == 1 && (source_priv = get_copy_source(cx, args[0]))) {
+    if (args.length() == 1 &&
+        (source_priv = get_copy_source(cx, args[0])) != nullptr) {
         if (!source_priv->check_is_instance(cx, "construct boxed object"))
             return false;
 
