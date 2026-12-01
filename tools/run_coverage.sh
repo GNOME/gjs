@@ -14,7 +14,7 @@ IGNORE=(*/gjs/test/* gjs-enums.c *-resources.c *minijasmine.cpp
 rm -rf "$BUILDDIR"
 meson setup "$BUILDDIR" -Db_coverage=true
 
-VERSION=$(meson introspect "$BUILDDIR" --projectinfo | python -c 'import json, sys; print(json.load(sys.stdin)["version"])')
+VERSION=$(meson introspect "$BUILDDIR" --projectinfo | python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])')
 
 mkdir -p _coverage
 meson test -C "$BUILDDIR" --num-processes 1 --suite=gjs
