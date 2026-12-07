@@ -56,13 +56,12 @@ if [[ -z "$IWYU_SCRIPT" ]]; then
     exit 1
 fi
 IWYU=(python3 "$IWYU_SCRIPT" -p .)
-IWYU_FEDORA_BUG_ARGS=(-I/usr/lib/clang/20/include)
-IWYU_TOOL_ARGS=(-I../gjs "${IWYU_FEDORA_BUG_ARGS[@]}")
+IWYU_TOOL_ARGS=(-I../gjs -Xiwyu --use_c_headers)
 IWYU_ARGS=(-Wno-pragma-once-outside-header)
 IWYU_RAW=(include-what-you-use -xc++ -std=c++20 -Xiwyu --keep=config.h
-    "${IWYU_ARGS[@]}")
+    -Xiwyu --use_c_headers "${IWYU_ARGS[@]}")
 IFS=' ' read -r -a DEPS_CFLAGS <<< "$(pkg-config --cflags cairo girepository-2.0 mozjs-140)"
-IWYU_RAW_INC=(-I. -I.. "${DEPS_CFLAGS[@]}" "${IWYU_FEDORA_BUG_ARGS[@]}")
+IWYU_RAW_INC=(-I. -I.. "${DEPS_CFLAGS[@]}")
 PRIVATE_MAPPING=(-Xiwyu --mapping_file="$SRCDIR/tools/gjs-private-iwyu.imp"
     -Xiwyu --keep=config.h)
 PUBLIC_MAPPING=(-Xiwyu --mapping_file="$SRCDIR/tools/gjs-public-iwyu.imp")

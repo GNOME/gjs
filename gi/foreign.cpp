@@ -72,10 +72,9 @@ static GjsForeignInfo* gjs_struct_foreign_lookup(JSContext* cx,
                                                  const GI::StructInfo& info) {
     StructID key{info.ns(), info.name()};
     auto entry = foreign_structs_table.find(key);
-    if (entry == foreign_structs_table.end()) {
-        if (gjs_foreign_load_foreign_module(cx, info.ns()))
-            entry = foreign_structs_table.find(key);
-    }
+    if (entry == foreign_structs_table.end() &&
+        gjs_foreign_load_foreign_module(cx, info.ns()))
+        entry = foreign_structs_table.find(key);
 
     if (entry == foreign_structs_table.end()) {
         gjs_throw(cx, "Unable to find module implementing foreign type {}.{}",

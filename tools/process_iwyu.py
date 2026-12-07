@@ -1,4 +1,4 @@
-# coding: utf8
+#!/usr/bin/env python3
 # SPDX-License-Identifier: MIT OR LGPL-2.0-or-later
 # SPDX-FileCopyrightText: 2020 Philip Chimento <philip.chimento@gmail.com>
 
@@ -88,17 +88,13 @@ FALSE_POSITIVES = (
     ('gjs/mem-private.h', 'namespace Gjs { namespace Memory { struct Counter; } }', ''),
 
     # https://github.com/include-what-you-use/include-what-you-use/issues/1685
-    # False positive when constructing JS::GCHashMap
+    # False positive when constructing JS::GCHashMap/Set
     ('gi/object.h', '#include <utility>', 'for move'),
-    ('gjs/jsapi-util-error.cpp', '#include <utility>', 'for forward, move'),
+    ('gjs/jsapi-util-error.cpp', '#include <utility>', 'for forward'),
     # False positive when using JS::WeakCache::put
     ('gi/fundamental.cpp', '#include <utility>', 'for forward'),
     ('gi/gtype.cpp', '#include <utility>', 'for forward'),
-    # Same underlying problem, false positive due to inlined methods from
-    # gi/info.h and gi/auto.h
-    ('gi/enumeration.cpp', '#include <girepository/girepository.h>', 'for gi_enum_info_get_value'),
-    ('gi/interface.cpp', '#include <girepository/girepository.h>', 'for gi_base_info_ref'),
-    ('gjs/byteArray.cpp', '#include <girepository/girepository.h>', 'for gi_base_info_get_name, gi_bas...'),
+    # Same underlying problem, false positive due to inlined methods from auto.h
     ('modules/console.cpp', '#include <glib-object.h>', 'for g_object_unref'),
 
     # For some reason IWYU wants these with angle brackets when they are
@@ -106,32 +102,22 @@ FALSE_POSITIVES = (
     # https://github.com/include-what-you-use/include-what-you-use/issues/1087
     ('gjs/profiler.cpp', '#include <gjs/profiler.h>', ''),
 
-    # IWYU is not sure whether <utility> or <iterator> is for pair
-    # https://github.com/include-what-you-use/include-what-you-use/issues/1616
-    ('gi/gi-utils.h', '#include <iterator>', 'for pair'),
-    ('gi/object.cpp', '#include <iterator>', 'for pair'),
-    ('gi/toggle.h', '#include <iterator>', 'for pair'),
-    ('test/gjs-test-utils.h', '#include <iterator>', 'for pair'),
-    ('test/gjs-test-toggle-queue.cpp', '#include <iterator>', 'for pair'),
-
-    # https://github.com/include-what-you-use/include-what-you-use/issues/1808
-    ('gi/value.h', 'class ObjectBox;', ''),
-
-    # IWYU flip-flops between wanting this and not wanting it
-    # TODO(ptomato): Investigate and file a bug
+    # IWYU flip-flops between wanting these and not wanting them
+    # https://github.com/include-what-you-use/include-what-you-use/issues/2191
+    ('gi/js-value-inl.h', '#include <math.h>', 'for trunc'),
+    # https://github.com/include-what-you-use/include-what-you-use/issues/2192
     ('gjs/profiler.cpp', 'namespace mozilla { namespace detail { template <typename T, bool TriviallyDestructibleAndCopyable = IsTriviallyDestructibleAndCopyable<T>> struct MaybeStorage; } }', ''),
 )
 
 
 def output():
-    global file, state, add_fwd_header, there_were_errors
+    global add_fwd_header, there_were_errors
 
-    if add_fwd_header:
-        if FWD_HEADER not in all_includes:
-            if FWD_HEADER in remove:
-                remove.pop(FWD_HEADER, None)
-            else:
-                add[FWD_HEADER] = ''
+    if add_fwd_header and FWD_HEADER not in all_includes:
+        if FWD_HEADER in remove:
+            remove.pop(FWD_HEADER, None)
+        else:
+            add[FWD_HEADER] = ''
 
     # https://github.com/include-what-you-use/include-what-you-use/issues/1791
     if add.pop(CPP20_VERSION, None) is not None and CSTDDEF not in all_includes:
@@ -209,8 +195,7 @@ for line in sys.stdin:
             continue
         add[line] = why
     elif state == REMOVE:
-        if line.startswith('- '):
-            line = line[2:]
+        line = line.removeprefix('- ')
         remove[line] = why
     elif state == FULL:
         all_includes[line] = why

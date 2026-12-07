@@ -40,7 +40,6 @@
 #include <js/Value.h>
 #include <jsapi.h>    // for JS_GetClassObject
 #include <jspubtd.h>  // for JSProto_Number
-#include <mozilla/Span.h>
 
 #include "gi/arg-inl.h"
 #include "gi/js-value-inl.h"

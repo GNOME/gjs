@@ -17,7 +17,6 @@
 
 #include <glib-object.h>
 #include <glib.h>    // for FALSE, g_clear_pointer, g_free, g_variant_...
-// IWYU pragma: no_forward_declare _GHashTable
 
 #include <js/TypeDecls.h>
 

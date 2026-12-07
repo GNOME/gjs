@@ -5,7 +5,6 @@
 
 #include <config.h>
 
-#include <stddef.h>  // for size_t
 #include <stdint.h>
 #include <string.h>
 
@@ -697,8 +696,7 @@ struct BasicTypeInOut : BasicTypeOut {
     bool release(JSContext*, GjsFunctionCallState* state,
                  GIArgument* in_arg [[maybe_unused]],
                  GIArgument* out_arg [[maybe_unused]]) override {
-        GIArgument* original_out_arg =
-            &(state->inout_original_cvalue(m_arg_pos));
+        GIArgument* original_out_arg = &state->inout_original_cvalue(m_arg_pos);
         gjs_gi_argument_release_basic(GI_TRANSFER_NOTHING, m_tag, flags(),
                                       original_out_arg);
         return true;
@@ -865,7 +863,7 @@ struct BasicTypeContainer : Marshaller, Container {
                 transfer = GI_TRANSFER_NOTHING;
 
             GIArgument* original_out_arg =
-                &(state->inout_original_cvalue(Marshaller::m_arg_pos));
+                &state->inout_original_cvalue(Marshaller::m_arg_pos);
             void* original_out_ptr = gjs_arg_get<void*>(original_out_arg);
             if (original_out_ptr &&
                 original_out_ptr != gjs_arg_get<void*>(out_arg) &&
@@ -1032,8 +1030,7 @@ struct BasicGHashInOut : BasicGHashOut {
     bool release(JSContext*, GjsFunctionCallState* state,
                  GIArgument* in_arg [[maybe_unused]],
                  GIArgument* out_arg) override {
-        GIArgument* original_out_arg =
-            &(state->inout_original_cvalue(m_arg_pos));
+        GIArgument* original_out_arg = &state->inout_original_cvalue(m_arg_pos);
         gjs_gi_argument_release_basic_ghash(GI_TRANSFER_NOTHING, m_tag,
                                             m_value_tag, original_out_arg);
         if (m_transfer != GI_TRANSFER_NOTHING)
@@ -1102,8 +1099,7 @@ struct ByteArrayInOut : ByteArrayOut {
     bool release(JSContext*, GjsFunctionCallState* state,
                  GIArgument* in_arg [[maybe_unused]],
                  GIArgument* out_arg) override {
-        GIArgument* original_out_arg =
-            &(state->inout_original_cvalue(m_arg_pos));
+        GIArgument* original_out_arg = &state->inout_original_cvalue(m_arg_pos);
         if (m_transfer != GI_TRANSFER_EVERYTHING)
             gjs_gi_argument_release_byte_array(original_out_arg);
         if (m_transfer != GI_TRANSFER_NOTHING)
@@ -1540,7 +1536,7 @@ struct BasicExplicitCArrayOut : ExplicitArrayBase, BasicCArray, Positioned {
     };
     bool out(JSContext* cx, GjsFunctionCallState* state, GIArgument* arg,
              JS::MutableHandleValue value) override {
-        GIArgument* length_arg = &(state->out_cvalue(m_length_pos));
+        GIArgument* length_arg = &state->out_cvalue(m_length_pos);
         size_t length = gjs_gi_argument_get_array_length(m_tag, length_arg);
 
         return gjs_value_from_basic_explicit_array(cx, value, m_element_tag,
@@ -1629,7 +1625,7 @@ struct BasicExplicitCArrayInOut : BasicExplicitCArrayIn {
     }
     bool out(JSContext* cx, GjsFunctionCallState* state, GIArgument* arg,
              JS::MutableHandleValue value) override {
-        GIArgument* length_arg = &(state->out_cvalue(m_length_pos));
+        GIArgument* length_arg = &state->out_cvalue(m_length_pos);
         size_t length = gjs_gi_argument_get_array_length(m_tag, length_arg);
 
         return gjs_value_from_basic_explicit_array(cx, value, m_element_tag,
@@ -2350,9 +2346,9 @@ bool CArrayInOut::out(JSContext* cx, GjsFunctionCallState* state,
     GIArgument* length_arg;
 
     if (m_length_direction != GI_DIRECTION_IN)
-        length_arg = &(state->out_cvalue(m_length_pos));
+        length_arg = &state->out_cvalue(m_length_pos);
     else
-        length_arg = &(state->in_cvalue(m_length_pos));
+        length_arg = &state->in_cvalue(m_length_pos);
 
     size_t length = gjs_gi_argument_get_array_length(m_tag, length_arg);
 
@@ -2431,11 +2427,10 @@ bool CArrayInOut::release(JSContext* cx, GjsFunctionCallState* state,
     // Due to https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/192
     // Here we've to guess what to do, but in general is "better" to leak than
     // crash, so let's assume that in/out transfer is matching.
-    if (gjs_arg_get<void*>(original_out_arg) != gjs_arg_get<void*>(out_arg)) {
-        if (!gjs_gi_argument_release_in_array(cx, transfer, m_type_info, length,
-                                              original_out_arg))
-            return false;
-    }
+    if (gjs_arg_get<void*>(original_out_arg) != gjs_arg_get<void*>(out_arg) &&
+        !gjs_gi_argument_release_in_array(cx, transfer, m_type_info, length,
+                                          original_out_arg))
+        return false;
 
     return gjs_gi_argument_release_out_array(cx, transfer, m_type_info, length,
                                              out_arg);
@@ -2887,11 +2882,10 @@ void ArgsCache::build_return(const GI::CallableInfo& callable,
                 set_return(new Arg::StringReturn<GI_TRANSFER_NOTHING>(),
                            transfer, flags);
                 return;
-            } else {
-                set_return(new Arg::StringReturn<GI_TRANSFER_EVERYTHING>(),
-                           transfer, flags);
-                return;
             }
+            set_return(new Arg::StringReturn<GI_TRANSFER_EVERYTHING>(),
+                       transfer, flags);
+            return;
 
         case GI_TYPE_TAG_ARRAY: {
             Maybe<unsigned> length_pos = type_info.array_length_index();
@@ -2948,17 +2942,16 @@ void ArgsCache::build_return(const GI::CallableInfo& callable,
         return;
     }
 
-    if (tag == GI_TYPE_TAG_GLIST || tag == GI_TYPE_TAG_GSLIST) {
-        if (type_info.element_type().is_basic()) {
-            set_return(new Arg::BasicGListReturn(type_info), transfer, flags);
-            return;
-        }
-    } else if (tag == GI_TYPE_TAG_GHASH) {
-        if (type_info.key_type().is_basic() &&
-            type_info.value_type().is_basic()) {
-            set_return(new Arg::BasicGHashReturn(type_info), transfer, flags);
-            return;
-        }
+    if ((tag == GI_TYPE_TAG_GLIST || tag == GI_TYPE_TAG_GSLIST) &&
+        type_info.element_type().is_basic()) {
+        set_return(new Arg::BasicGListReturn(type_info), transfer, flags);
+        return;
+    }
+
+    if (tag == GI_TYPE_TAG_GHASH && type_info.key_type().is_basic() &&
+        type_info.value_type().is_basic()) {
+        set_return(new Arg::BasicGHashReturn(type_info), transfer, flags);
+        return;
     }
 
     // in() is ignored for the return value, but skip_in is not (it is used
@@ -3697,21 +3690,14 @@ void ArgsCache::build_arg(uint8_t gi_index, GIDirection direction,
         (flags & GjsArgumentFlags::CALLER_ALLOCATES)) {
         size_t size = 0;
 
-        if (type_tag == GI_TYPE_TAG_ARRAY) {
-            switch (type_info.array_type()) {
-                case GI_ARRAY_TYPE_C: {
-                    Maybe<size_t> n_elements = type_info.array_fixed_size();
-                    if (!n_elements || *n_elements == 0)
-                        break;
-
-                    GI::AutoTypeInfo element_type{type_info.element_type()};
-                    size = gjs_type_get_element_size(element_type.tag(),
-                                                     element_type);
-                    size *= *n_elements;
-                    break;
-                }
-                default:
-                    break;
+        if (type_tag == GI_TYPE_TAG_ARRAY &&
+            type_info.array_type() == GI_ARRAY_TYPE_C) {
+            Maybe<size_t> n_elements = type_info.array_fixed_size();
+            if (n_elements && *n_elements != 0) {
+                GI::AutoTypeInfo element_type{type_info.element_type()};
+                size =
+                    gjs_type_get_element_size(element_type.tag(), element_type);
+                size *= *n_elements;
             }
         } else if (!type_tag_is_scalar(type_tag) && !type_info.is_pointer()) {
             // Scalar out parameters should not be annotated with

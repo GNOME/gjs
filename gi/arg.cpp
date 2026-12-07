@@ -38,7 +38,6 @@
 #include <js/experimental/TypedData.h>
 #include <jsapi.h>  // for InformalValueTypeName, IdVector
 #include <mozilla/Maybe.h>
-#include <mozilla/Result.h>
 
 #include "gi/arg-inl.h"
 #include "gi/arg-types-inl.h"

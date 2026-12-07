@@ -243,7 +243,7 @@ JSContext* gjs_create_js_context(GjsContextPrivate* uninitialized_gjs) {
             "extra warnings");
     }
 
-    bool enable_jit = !(g_getenv("GJS_DISABLE_JIT"));
+    bool enable_jit = !g_getenv("GJS_DISABLE_JIT");
     if (enable_jit) {
         gjs_debug(GJS_DEBUG_CONTEXT, "Enabling JIT");
     }

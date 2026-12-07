@@ -327,7 +327,7 @@ void GjsCallbackTrampoline::callback_closure(GIArgument** args, void* result) {
 
     unsigned n_args = m_info.n_args();
 
-    auto cleanup = mozilla::MakeScopeExit([this, gjs]() {
+    auto cleanup = mozilla::MakeScopeExit([this, gjs] {
         if (this->m_scope == GI_SCOPE_TYPE_ASYNC) {
             // We don't release the trampoline here as we've an extra ref that
             // has been set in gjs_marshal_callback_in()
@@ -754,27 +754,25 @@ Result<Ok, std::string> GjsCallbackTrampoline::initialize() {
                                 "parameter. This is not supported",
                                 m_info.kind_string(), m_info));
             }
-        } else if (type_tag == GI_TYPE_TAG_ARRAY) {
-            if (type_info.array_type() == GI_ARRAY_TYPE_C) {
-                Maybe<unsigned> array_length_pos =
-                    type_info.array_length_index();
-                if (!array_length_pos)
-                    continue;
+        } else if (type_tag == GI_TYPE_TAG_ARRAY &&
+                   type_info.array_type() == GI_ARRAY_TYPE_C) {
+            Maybe<unsigned> array_length_pos = type_info.array_length_index();
+            if (!array_length_pos)
+                continue;
 
-                if (*array_length_pos < n_param_types) {
-                    GI::StackArgInfo length_arg_info;
-                    m_info.load_arg(*array_length_pos, &length_arg_info);
+            if (*array_length_pos < n_param_types) {
+                GI::StackArgInfo length_arg_info;
+                m_info.load_arg(*array_length_pos, &length_arg_info);
 
-                    if (length_arg_info.direction() != direction) {
-                        return Err(std::format(
-                            "The {} {} has an array with different-direction "
-                            "length argument. This is not supported",
-                            m_info.kind_string(), m_info));
-                    }
-
-                    m_param_types[*array_length_pos] = PARAM_SKIPPED;
-                    m_param_types[i] = PARAM_ARRAY;
+                if (length_arg_info.direction() != direction) {
+                    return Err(std::format(
+                        "The {} {} has an array with different-direction "
+                        "length argument. This is not supported",
+                        m_info.kind_string(), m_info));
                 }
+
+                m_param_types[*array_length_pos] = PARAM_SKIPPED;
+                m_param_types[i] = PARAM_ARRAY;
             }
         }
     }
@@ -1039,12 +1037,10 @@ bool Function::invoke(JSContext* cx, const JS::CallArgs& args,
         }
 
         if (gjs_arg && !(*gjs_arg)->skip_out()) {
-            if (!r_value) {
-                if (!state.return_values.append(js_out_arg)) {
-                    JS_ReportOutOfMemory(cx);
-                    state.failed = true;
-                    break;
-                }
+            if (!r_value && !state.return_values.append(js_out_arg)) {
+                JS_ReportOutOfMemory(cx);
+                state.failed = true;
+                break;
             }
             js_arg_pos++;
         }
@@ -1071,7 +1067,7 @@ bool Function::finish_invoke(JSContext* cx, const JS::CallArgs& args,
     unsigned ffi_arg_pos = state->first_arg_offset() - 1;
     unsigned ffi_arg_max = state->last_processed_index();
     bool postinvoke_release_failed = false;
-    for (int gi_arg_pos = -(state->first_arg_offset());
+    for (int gi_arg_pos = -state->first_arg_offset();
          std::cmp_less(gi_arg_pos, state->gi_argc) && ffi_arg_pos < ffi_arg_max;
          gi_arg_pos++, ffi_arg_pos++) {
         Maybe<Argument*> gjs_arg;

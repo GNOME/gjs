@@ -7,8 +7,8 @@
 
 #include <config.h>
 
+#include <stddef.h>  // for size_t
 #include <stdint.h>
-#include <stdlib.h>     // for free
 #include <sys/types.h>  // for ssize_t
 
 #include <concepts>  // for semiregular

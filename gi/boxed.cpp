@@ -34,7 +34,6 @@
 #include <js/ValueArray.h>
 #include <jsapi.h>  // for IdVector
 #include <mozilla/HashTable.h>
-#include <mozilla/Result.h>
 #include <mozilla/ScopeExit.h>
 
 #include "gi/arg-inl.h"
@@ -331,7 +330,8 @@ bool BoxedInstance<Base, Prototype, Instance>::constructor_impl(
     // Short-circuit copy-construction in the case where we can use copy_boxed()
     // or copy_memory()
     Base* source_priv;
-    if (args.length() == 1 && (source_priv = get_copy_source(cx, args[0]))) {
+    if (args.length() == 1 &&
+        (source_priv = get_copy_source(cx, args[0])) != nullptr) {
         if (!source_priv->check_is_instance(cx, "construct boxed object"))
             return false;
 
@@ -732,7 +732,7 @@ bool BoxedInstance<Base, Prototype, Instance>::field_setter_impl(
             GjsArgumentFlags::MAY_BE_NULL, field_info.name()))
         return false;
 
-    auto cleanup = mozilla::MakeScopeExit([cx, &arg, &type_info]() {
+    auto cleanup = mozilla::MakeScopeExit([cx, &arg, &type_info] {
         JS::AutoSaveExceptionState saved_exc{cx};
         if (!gjs_gi_argument_release(cx, GI_TRANSFER_NOTHING, type_info, &arg,
                                      GjsArgumentFlags::ARG_IN))

@@ -222,17 +222,11 @@ class GjsGlobal : GjsBaseGlobal {
         JS::RootedObject root_importer(cx, &v_importer.toObject());
 
         // Wrapping is a no-op if the importer is already in the same realm.
-        if (!JS_WrapObject(cx, &root_importer) ||
-            !JS_DefinePropertyById(cx, global, atoms.imports(), root_importer,
-                                   GJS_MODULE_PROP_FLAGS))
-            return false;
-
-        if (bootstrap_script) {
-            if (!run_bootstrap(cx, bootstrap_script, global))
-                return false;
-        }
-
-        return true;
+        return JS_WrapObject(cx, &root_importer) &&
+               JS_DefinePropertyById(cx, global, atoms.imports(), root_importer,
+                                     GJS_MODULE_PROP_FLAGS) &&
+               (!bootstrap_script ||
+                run_bootstrap(cx, bootstrap_script, global));
     }
 };
 
@@ -275,12 +269,7 @@ class GjsDebuggerGlobal : GjsBaseGlobal {
         // const_cast is allowed here if we never free the realm data
         JS::SetRealmPrivate(realm, const_cast<char*>(realm_name));
 
-        if (bootstrap_script) {
-            if (!run_bootstrap(cx, bootstrap_script, global))
-                return false;
-        }
-
-        return true;
+        return !bootstrap_script || run_bootstrap(cx, bootstrap_script, global);
     }
 };
 

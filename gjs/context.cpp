@@ -816,7 +816,7 @@ GjsContextPrivate::GjsContextPrivate(JSContext* cx, GjsContext* public_context)
 }
 
 void GjsContextPrivate::set_args(std::vector<std::string>&& args) {
-    m_args = args;
+    m_args = std::move(args);
 }
 
 JSObject* GjsContextPrivate::build_args_array() {
@@ -1045,20 +1045,21 @@ bool GjsContextPrivate::dispatch_wasm_job(WasmJob&& d) {
     gjs_debug(GJS_DEBUG_MAINLOOP, "Enqueue Wasm Dispatchable {}",
               static_cast<void*>(d.get()));
 
-    bool success = false;
+    WasmJob rejected;
     {
         std::scoped_lock lock(m_wasm_job_queue_mutex);
-        if (!m_wasm_job_queue_closed) {
+        if (m_wasm_job_queue_closed) {
+            rejected = std::move(d);
+        } else {
             m_wasm_job_queue.push_back(std::move(d));
-            success = true;
         }
     }
 
-    if (!success) {
+    if (rejected) {
         // This job cannot be run, so hand it back to the JS engine
         gjs_debug(GJS_DEBUG_MAINLOOP, "Reject Wasm Dispatchable {}",
-                  static_cast<void*>(d.get()));
-        JS::Dispatchable::ReleaseFailedTask(std::move(d));
+                  static_cast<void*>(rejected.get()));
+        JS::Dispatchable::ReleaseFailedTask(std::move(rejected));
         return false;
     }
 
@@ -1180,13 +1181,11 @@ bool GjsContextPrivate::run_jobs_fallible() {
 
     m_draining_job_queue = true;  // Ignore reentrant calls
 
-    if (m_job_queue.empty()) {
-        // Check FinalizationRegistry cleanup tasks at least once if there are
-        // no microtasks queued. This may enqueue more microtasks, which will be
-        // appended to m_job_queue.
-        if (!run_finalization_registry_cleanup())
-            retval = false;
-    }
+    // Check FinalizationRegistry cleanup tasks at least once if there are no
+    // microtasks queued. This may enqueue more microtasks, which will be
+    // appended to m_job_queue.
+    if (m_job_queue.empty() && !run_finalization_registry_cleanup())
+        retval = false;
 
     if (!drain_promise_jobs())
         retval = false;

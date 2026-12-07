@@ -282,7 +282,7 @@ static std::string format_exception_stack(JSContext* cx, JS::HandleObject exc) {
     auto Ok = JS::SavedFrameResult::Ok;
     JS::AutoSaveExceptionState saved_exc(cx);
     auto restore =
-        mozilla::MakeScopeExit([&saved_exc]() { saved_exc.restore(); });
+        mozilla::MakeScopeExit([&saved_exc] { saved_exc.restore(); });
 
     const GjsAtoms& atoms = GjsContextPrivate::atoms(cx);
     std::ostringstream out;
@@ -430,25 +430,22 @@ static std::string format_syntax_error_location(JSContext* cx,
 
     JS::RootedValue property(cx);
     int32_t line = 0;
-    if (JS_GetPropertyById(cx, exc, atoms.line_number(), &property)) {
-        if (property.isInt32())
-            line = property.toInt32();
-    }
+    if (JS_GetPropertyById(cx, exc, atoms.line_number(), &property) &&
+        property.isInt32())
+        line = property.toInt32();
     log_exception_brief(cx);
 
     int32_t column = 0;
-    if (JS_GetPropertyById(cx, exc, atoms.column_number(), &property)) {
-        if (property.isInt32())
-            column = property.toInt32();
-    }
+    if (JS_GetPropertyById(cx, exc, atoms.column_number(), &property) &&
+        property.isInt32())
+        column = property.toInt32();
     log_exception_brief(cx);
 
     JS::UniqueChars utf8_filename;
-    if (JS_GetPropertyById(cx, exc, atoms.file_name(), &property)) {
-        if (property.isString()) {
-            JS::RootedString str(cx, property.toString());
-            utf8_filename = JS_EncodeStringToUTF8(cx, str);
-        }
+    if (JS_GetPropertyById(cx, exc, atoms.file_name(), &property) &&
+        property.isString()) {
+        JS::RootedString str{cx, property.toString()};
+        utf8_filename = JS_EncodeStringToUTF8(cx, str);
     }
     log_exception_brief(cx);
 
@@ -593,6 +590,8 @@ bool gjs_log_exception(JSContext* cx) {
  */
 bool gjs_log_exception_uncaught(JSContext* cx) {
     JS::RootedValue exc(cx);
+    // False positive https://github.com/llvm/llvm-project/issues/195557
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
     if (!JS_GetPendingException(cx, &exc))
         return false;
 

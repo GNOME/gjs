@@ -23,6 +23,10 @@
 #include <utility>  // for move, pair
 #include <vector>
 
+#ifndef G_DISABLE_ASSERT
+#    include <ranges>
+#endif
+
 #include <girepository/girepository.h>
 #include <girepository/girffi.h>
 #include <glib-object.h>
@@ -1123,10 +1127,9 @@ static JSNative get_getter_for_type(const GI::TypeInfo& type_info,
             if (transfer == GI_TRANSFER_NOTHING) {
                 return ObjectBase::prop_getter_simple_type_func<
                     const char*, GI_TRANSFER_NOTHING>;
-            } else {
-                return ObjectBase::prop_getter_simple_type_func<
-                    char*, GI_TRANSFER_EVERYTHING>;
             }
+            return ObjectBase::prop_getter_simple_type_func<
+                char*, GI_TRANSFER_EVERYTHING>;
         default:
             return nullptr;
     }
@@ -1167,10 +1170,9 @@ static JSNative get_setter_for_type(const GI::TypeInfo& type_info,
             if (transfer == GI_TRANSFER_NOTHING) {
                 return ObjectBase::prop_setter_simple_type_func<
                     char*, GI_TRANSFER_NOTHING>;
-            } else {
-                return ObjectBase::prop_setter_simple_type_func<
-                    char*, GI_TRANSFER_EVERYTHING>;
             }
+            return ObjectBase::prop_setter_simple_type_func<
+                char*, GI_TRANSFER_EVERYTHING>;
         default:
             return nullptr;
     }
@@ -1846,7 +1848,7 @@ bool ObjectPrototype::uncached_resolve(JSContext* cx, JS::HandleObject obj,
          * their parent, and let prototype chaining do the rest.
          */
 
-        const char* name_without_vfunc_ = &(name[6]);  // lifetime tied to name
+        const char* name_without_vfunc_ = &name[6];  // lifetime tied to name
         bool defined_by_parent;
         Maybe<GI::AutoVFuncInfo> vfunc{find_vfunc_on_parents(
             m_info.ref(), name_without_vfunc_, &defined_by_parent)};
@@ -3301,13 +3303,13 @@ bool ObjectInstance::signals_action_impl(JSContext* cx,
 }
 
 bool ObjectBase::to_string(JSContext* cx, unsigned argc, JS::Value* vp) {
+    // False positive https://github.com/llvm/llvm-project/issues/195557
+    // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
     GJS_CHECK_WRAPPER_PRIV(cx, argc, vp, args, obj, ObjectBase, priv);
     const char* kind = ObjectBase::DEBUG_TAG;
     if (!priv->is_prototype())
         kind = priv->to_instance()->to_string_kind();
     return gjs_wrapper_to_string_func(
-        // False positive https://github.com/llvm/llvm-project/issues/195557
-        // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDeleteLeaks)
         cx, obj, kind, priv->info(), priv->gtype(),
         priv->is_prototype() ? nullptr : priv->to_instance()->ptr(),
         args.rval());

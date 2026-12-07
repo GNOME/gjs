@@ -149,8 +149,8 @@ class GjsScriptModule {
         Gjs::AutoChar script;
         size_t script_len = 0;
 
-        if (!(g_file_load_contents(file, nullptr, script.out(), &script_len,
-                                   nullptr, &error)))
+        if (!g_file_load_contents(file, /*cancellable=*/nullptr, script.out(),
+                                  &script_len, /*etag_out=*/nullptr, &error))
             return gjs_throw_gerror_message(cx, error);
         g_assert(script);
 

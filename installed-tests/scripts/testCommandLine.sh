@@ -111,19 +111,12 @@ test -z "$output"
 report "--help after -c should not print anything"
 
 # -I after a program is not consumed by GJS
-# Temporary behaviour: still consume the argument, but give a warning
-# "$gjs" help.js --help -I sentinel
-# report_xfail "-I after script file should not be added to search path"
-# fi
-G_DEBUG=$(echo "$G_DEBUG" | sed -e 's/fatal-warnings,\{0,1\}//')
-$gjs "$fixtures/help.js" --help -I sentinel 2>&1 | grep -q 'Gjs-WARNING.*--include-path'
-report "-I after script should succeed but give a warning"
-output=$($gjs -c 'imports.system.exit(0)' --coverage-prefix=foo --coverage-output=foo 2>&1)
-printf '%s' "$output" | grep -q 'Gjs-WARNING.*--coverage-prefix'
-report "--coverage-prefix after script should succeed but give a warning"
-printf '%s' "$output" | grep -q 'Gjs-WARNING.*--coverage-output'
-report "--coverage-output after script should succeed but give a warning"
-G_DEBUG="$OLD_G_DEBUG"
+$gjs "$fixtures/help.js" --help -I sentinel
+report_xfail "-I after script file should not be added to search path"
+$gjs -I sentinel "$fixtures/help.js" --help --coverage-prefix=foo
+report_xfail "--coverage-prefix after script should be passed to script"
+$gjs -I sentinel "$fixtures/help.js" --help --coverage-output=foo
+report_xfail "--coverage-output after script should be passed to script"
 
 for version_arg in --version --jsversion; do
     # --version and --jsversion work

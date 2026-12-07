@@ -47,9 +47,10 @@ else
         /usr/share/clang/clang-tidy-diff.py -clang-tidy-binary tools/ctx.sh \
             -p1 -path "${BUILD}" "${CHECKS_OVERRIDE[@]}"
 fi
+STATUS=$?
 
-pushd "${BUILD}" > /dev/null || return
 # Regenerate the full compilation database including custom commands
-ninja -t compdb > compile_commands.json || \
+(cd "${BUILD}" && ninja -t compdb > compile_commands.json) || \
     echo 'Restoring compile_commands.json failed.'
-popd > /dev/null || return
+
+exit "${STATUS}"

@@ -4,6 +4,8 @@
 
 #include <config.h>
 
+#include <glib.h>
+
 #include "test/gjs-test-no-introspection-object.h"
 
 struct _GjsTestNoIntrospectionObject {
@@ -26,35 +28,25 @@ static void gjstest_no_introspection_object_init(
 static void gjstest_no_introspection_object_set_property(GObject* object,
                                                          unsigned prop_id,
                                                          const GValue* value,
-                                                         GParamSpec* pspec) {
+                                                         GParamSpec* pspec
+                                                         [[maybe_unused]]) {
     GjsTestNoIntrospectionObject* self =
         GJSTEST_NO_INTROSPECTION_OBJECT(object);
 
-    switch (prop_id) {
-        case 1:
-            self->a_int = g_value_get_int(value);
-            break;
-        default:
-            G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
-            break;
-    }
+    g_assert_cmpuint(prop_id, ==, 1);
+    self->a_int = g_value_get_int(value);
 }
 
 static void gjstest_no_introspection_object_get_property(GObject* object,
                                                          unsigned prop_id,
                                                          GValue* value,
-                                                         GParamSpec* pspec) {
+                                                         GParamSpec* pspec
+                                                         [[maybe_unused]]) {
     GjsTestNoIntrospectionObject* self =
         GJSTEST_NO_INTROSPECTION_OBJECT(object);
 
-    switch (prop_id) {
-        case 1:
-            g_value_set_int(value, self->a_int);
-            break;
-        default:
-            G_OBJECT_WARN_INVALID_PROPERTY_ID(object, prop_id, pspec);
-            break;
-    }
+    g_assert_cmpuint(prop_id, ==, 1);
+    g_value_set_int(value, self->a_int);
 }
 
 static void gjstest_no_introspection_object_class_init(

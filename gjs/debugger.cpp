@@ -32,7 +32,6 @@
 #include <js/Utility.h>  // for UniqueChars
 #include <js/Value.h>
 #include <jsapi.h>           // for JS_WrapObject
-#include <mozilla/Result.h>  // for Ok
 
 #include "gjs/atoms.h"
 #include "gjs/auto.h"

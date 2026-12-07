@@ -166,7 +166,7 @@ static void write_to_stream(FILE* logfp, const char* topic_prefix,
 
     fprintf(logfp, "%*s: %s%s%s", PREFIX_LENGTH, topic_prefix,
             thread_prefix.c_str(), timer_prefix.c_str(), s.c_str());
-    if (!s.ends_with("\n"))
+    if (!s.ends_with('\n'))
         fputs("\n", logfp);
     fflush(logfp);
 }
