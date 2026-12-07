@@ -1720,7 +1720,12 @@ GErrorResult<> GjsContextPrivate::eval_module(const char* identifier,
     Gjs::AutoMainRealm ar{this};
 
     JS::RootedObject registry(m_cx, gjs_get_module_registry(m_global));
-    JS::RootedId key(m_cx, gjs_intern_string_to_id(m_cx, identifier));
+
+    JS::RootedId key{m_cx, gjs_module_registry_key(m_cx, identifier,
+                                                   JS::ModuleType::JavaScript)};
+    if (key.isVoid())
+        return Err(gjs_gerror_make_from_thrown_value(m_cx).release());
+
     JS::RootedObject obj(m_cx);
     if (!gjs_global_registry_get(m_cx, registry, key, &obj) || !obj) {
         Gjs::AutoError error{GJS_ERROR, GJS_ERROR_FAILED,

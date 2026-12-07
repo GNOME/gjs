@@ -5,26 +5,9 @@
 // Data originally from https://encoding.spec.whatwg.org/encodings.json
 
 import GLib from 'gi://GLib';
-import Gio from 'gi://Gio';
 
 import {arrayLikeWithExactContents} from './matchers.js';
-
-/**
- * Loads a JSON file from a URI and parses it.
- *
- * @param {string} src the URI to load from
- * @returns {any}
- */
-function loadJSONFromResource(src) {
-    const file = Gio.File.new_for_uri(src);
-    const [, bytes] = file.load_contents(null);
-
-    const decoder = new TextDecoder();
-    const jsonRaw = decoder.decode(bytes);
-    const json = JSON.parse(jsonRaw);
-
-    return json;
-}
+import encodingsTable from 'resource:///org/gjs/jsunit/modules/encodings.json' with {type: 'json'};
 
 /**
  * Encoded form of '𝓽𝓮𝔁𝓽'
@@ -379,11 +362,6 @@ describe('Text Encoding', function () {
                 const decoder = new TextDecoder('ascii');
                 expect(decoder.decode(input)).toBe('‰•Ÿ¿');
             });
-
-            // Straight from https://encoding.spec.whatwg.org/encodings.json
-            const encodingsTable = loadJSONFromResource(
-                'resource:///org/gjs/jsunit/modules/encodings.json'
-            );
 
             const singleByteEncodings = encodingsTable.filter(group => {
                 return group.heading === 'Legacy single-byte encodings';

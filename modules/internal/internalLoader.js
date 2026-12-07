@@ -116,12 +116,14 @@ export class InternalModuleLoader {
      *
      * @param {ModulePrivate} priv a module private object
      * @param {string} text the module source text to compile
+     * @param {ModuleType} type - the module type, given by import attributes
      * @returns {Module}
      */
-    compileModule(priv, text) {
-        const compiled = this.compileFunc(priv.uri, text);
+    compileModule(priv, text, type) {
+        const compiled = this.compileFunc(priv.uri, text, type);
 
-        setModulePrivate(compiled, priv);
+        if (type === 'javascript')
+            setModulePrivate(compiled, priv);
 
         return compiled;
     }
@@ -130,16 +132,17 @@ export class InternalModuleLoader {
      * @param {string} specifier the specifier (e.g. relative path, root package) to resolve
      * @param {Uri | null} importingModuleURI the URI of the module
      *   triggering this resolve
+     * @param {ModuleType} type - the module type, given by import attributes
      *
      * @returns {ResolvedModule}
      */
-    resolveModule(specifier, importingModuleURI) {
+    resolveModule(specifier, importingModuleURI, type) {
         const registry = getRegistry(this.global);
 
         // 1) Resolve path and URI-based imports.
         const uri = this.resolveSpecifier(specifier, importingModuleURI);
 
-        let module = registry.get(uri.uriWithQuery);
+        let module = registry.get(moduleKey(uri.uriWithQuery, type));
 
         // Check if module is already loaded (relative handling)
         if (module)
@@ -148,9 +151,9 @@ export class InternalModuleLoader {
         const text = this.loadURI(uri);
         const internal = this.isInternal(uri);
         const priv = new ModulePrivate(uri.uriWithQuery, uri.uri, internal);
-        const compiled = this.compileModule(priv, text);
+        const compiled = this.compileModule(priv, text, type);
 
-        registry.set(uri.uriWithQuery, compiled);
+        registry.set(moduleKey(uri.uriWithQuery, type), compiled);
         return [compiled, text, uri.uri];
     }
 
@@ -162,16 +165,17 @@ export class InternalModuleLoader {
      *   a file that can resolve relative imports
      * @param {string} specifier - the specifier (e.g. relative path, root
      *   package) to resolve
+     * @param {ModuleType} type - the module type, given by import attributes
      * @returns {Module}
      */
-    moduleResolveHook(importingModulePriv, specifier) {
+    moduleResolveHook(importingModulePriv, specifier, type) {
         // Check if the module has already been loaded
-        const module = getRegistry(this.global).get(specifier);
+        const module = getRegistry(this.global).get(moduleKey(specifier, type));
         if (module)
             return module;
 
         const importingModuleURI = importingModulePriv ? parseURI(importingModulePriv.uri) : null;
-        const [resolved] = this.resolveModule(specifier, importingModuleURI);
+        const [resolved] = this.resolveModule(specifier, importingModuleURI, type);
         return resolved;
     }
 
@@ -186,10 +190,10 @@ export class InternalModuleLoader {
         const priv = new ModulePrivate(id, uri);
 
         const text = this.loadURI(parseURI(uri));
-        const compiled = this.compileModule(priv, text);
+        const compiled = this.compileModule(priv, text, 'javascript');
 
         const registry = getRegistry(this.global);
-        registry.set(id, compiled);
+        registry.set(moduleKey(id, 'javascript'), compiled);
 
         return compiled;
     }

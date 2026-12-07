@@ -51,3 +51,6 @@ bool gjs_internal_uri_exists(JSContext*, unsigned, JS::Value*);
 
 GJS_JSAPI_RETURN_CONVENTION
 bool gjs_internal_atob(JSContext*, unsigned, JS::Value*);
+
+GJS_JSAPI_RETURN_CONVENTION
+bool gjs_internal_module_key(JSContext*, unsigned, JS::Value*);
