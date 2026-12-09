@@ -957,9 +957,9 @@ class InfoOperations<Wrapper, InfoTag::CALLABLE>
     Gjs::GErrorResult<> init_function_invoker(
         void* address, GIFunctionInvoker* invoker) const {
         GError* error = nullptr;
-        return this->bool_gerror(gi_function_invoker_new_for_address(
-                                     address, ptr(), invoker, &error),
-                                 error);
+        bool ok = gi_function_invoker_new_for_address(address, ptr(), invoker,
+                                                      &error);
+        return this->bool_gerror(ok, error);
     }
     [[nodiscard]]
     GITransfer instance_ownership_transfer() const {
@@ -1100,17 +1100,16 @@ class InfoOperations<Wrapper, InfoTag::FUNCTION>
                                std::span<GIArgument> out_args,
                                GIArgument* return_value) const {
         GError* error = nullptr;
-        return this->bool_gerror(
-            gi_function_info_invoke(ptr(), in_args.data(), in_args.size(),
-                                    out_args.data(), out_args.size(),
-                                    return_value, &error),
-            error);
+        bool ok = gi_function_info_invoke(ptr(), in_args.data(), in_args.size(),
+                                          out_args.data(), out_args.size(),
+                                          return_value, &error);
+        return this->bool_gerror(ok, error);
     }
     [[nodiscard]]
     Gjs::GErrorResult<> prep_invoker(GIFunctionInvoker* invoker) const {
         GError* error = nullptr;
-        return this->bool_gerror(
-            gi_function_info_prep_invoker(ptr(), invoker, &error), error);
+        bool ok = gi_function_info_prep_invoker(ptr(), invoker, &error);
+        return this->bool_gerror(ok, error);
     }
     [[nodiscard]]
     const char* symbol() const {
