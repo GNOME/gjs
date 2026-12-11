@@ -41,6 +41,7 @@
 #include "gjs/engine.h"
 #include "gjs/gerror-result.h"
 #include "gjs/jsapi-util.h"
+#include "gjs/macros.h"
 #include "gjs/profiler-private.h"
 #include "util/log.h"
 
@@ -194,6 +195,14 @@ static const js::DOMCallbacks dom_callbacks = {
     &instance_class_is_error,
 };
 
+GJS_JSAPI_RETURN_CONVENTION
+static bool on_preserve_wrapper(JSContext*, JS::HandleObject) {
+    return true;
+}
+
+// Return value indicates whether we collected a DOM object (we didn't)
+static bool on_release_wrapper(JS::HandleObject) { return false; }
+
 JSContext* gjs_create_js_context(GjsContextPrivate* uninitialized_gjs) {
     g_assert(gjs_is_inited);
     JSContext* cx = JS_NewContext(/* max bytes = */ 32 * 1024 * 1024);
@@ -225,6 +234,8 @@ JSContext* gjs_create_js_context(GjsContextPrivate* uninitialized_gjs) {
     JS::SetHostCleanupFinalizationRegistryCallback(
         cx, on_cleanup_finalization_registry, uninitialized_gjs);
     js::SetDOMCallbacks(cx, &dom_callbacks);
+    js::SetPreserveWrapperCallbacks(cx, on_preserve_wrapper,
+                                    on_release_wrapper);
 
     // We use this to handle "lazy sources" that SpiderMonkey doesn't need to
     // keep in memory. Most sources should be kept in memory, but we can skip

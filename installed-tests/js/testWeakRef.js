@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT OR LGPL-2.0-or-later
 // SPDX-FileCopyrightText: 2023 Philip Chimento <philip.chimento@gmail.com>
 
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import System from 'system';
 
@@ -24,6 +25,18 @@ describe('WeakRef', function () {
 
     it('works for GObjects', function () {
         let obj = new GObject.Object();
+        const weakRef = new WeakRef(obj);
+        expect(weakRef.deref()).toBe(obj);
+        obj = null;
+
+        PromiseInternal.drainMicrotaskQueue();
+        System.gc();
+
+        expect(weakRef.deref()).not.toBeDefined();
+    });
+
+    it('works for GError objects', function () {
+        let obj = new GLib.Error(GLib.file_error_quark(), GLib.FileError.FAILED, 'x');
         const weakRef = new WeakRef(obj);
         expect(weakRef.deref()).toBe(obj);
         obj = null;
