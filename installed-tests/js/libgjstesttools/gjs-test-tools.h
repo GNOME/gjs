@@ -81,6 +81,9 @@ GJS_TEST_TOOL_EXTERN
 int gjs_test_tools_get_saved_ref_count(void);
 
 GJS_TEST_TOOL_EXTERN
+gboolean gjs_test_tools_new_saved_object(GType gtype);
+
+GJS_TEST_TOOL_EXTERN
 void gjs_test_tools_clear_saved(void);
 
 GJS_TEST_TOOL_EXTERN

@@ -201,10 +201,17 @@ static GObject* gjs_object_constructor(
     /* Should have been set in init_impl() and pushed into object_init_list,
      * then popped from object_init_list in gjs_object_custom_init() */
     g_assert(priv);
+    ObjectInstance* instance = priv->to_instance();
+    GObject* gobj = instance->ptr();
+
     /* We only hold a toggle ref at this point, add back a ref that the native
-     * code can own.
+     * code can own. Except if the object holds its own reference (GtkWindow),
+     * then the parent constructor would not return one either.
      */
-    return G_OBJECT(g_object_ref(priv->to_instance()->ptr()));
+    if (instance->constructed_without_ref())
+        return gobj;
+
+    return G_OBJECT(g_object_ref(gobj));
 }
 
 static void gjs_object_set_gproperty(GObject* object,

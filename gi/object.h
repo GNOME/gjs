@@ -329,6 +329,10 @@ class ObjectInstance : public GIWrapperInstance<ObjectBase, ObjectPrototype,
      * ref on the underlying GObject, and may be finalized at will. */
     bool m_uses_toggle_ref : 1 = false;
 
+    /* True if object was created non-floating, initially unowned, i.e. the
+     * object holds its own reference, like GtkWindow. */
+    bool m_constructed_without_ref : 1 = false;
+
     // Constructors
 
  private:
@@ -350,6 +354,9 @@ class ObjectInstance : public GIWrapperInstance<ObjectBase, ObjectPrototype,
 
  public:
     [[nodiscard]] JSObject* wrapper() const { return m_wrapper.get(); }
+    [[nodiscard]] bool constructed_without_ref() const {
+        return m_constructed_without_ref;
+    }
 
     // Methods to manipulate the JS object wrapper
 
