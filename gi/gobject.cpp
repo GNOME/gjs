@@ -204,14 +204,20 @@ static GObject* gjs_object_constructor(
     ObjectInstance* instance = priv->to_instance();
     GObject* gobj = instance->ptr();
 
-    /* We only hold a toggle ref at this point, add back a ref that the native
-     * code can own. Except if the object holds its own reference (GtkWindow),
-     * then the parent constructor would not return one either.
+    /* We hold a sunken toggle ref at this point. Give the native caller the
+     * same kind of reference as the parent constructor would, potentially
+     * unsinking a reference sunk by init_impl():
+     * - none, if the object holds its own reference (GtkWindow)
+     * - a floating one, for other initially unowned objects
+     * - a full one, otherwise
      */
     if (instance->constructed_without_ref())
         return gobj;
 
-    return G_OBJECT(g_object_ref(gobj));
+    g_object_ref(gobj);
+    if (G_IS_INITIALLY_UNOWNED(gobj))
+        g_object_force_floating(gobj);
+    return gobj;
 }
 
 static void gjs_object_set_gproperty(GObject* object,

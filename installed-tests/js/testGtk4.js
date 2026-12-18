@@ -759,10 +759,14 @@ describe('Gtk 4', function () {
 
     describe('JS subclass constructed from native code', function () {
         const JSWindow = GObject.registerClass(class JSWindow extends Gtk.Window {});
+        const JSBox = GObject.registerClass(class JSBox extends Gtk.Box {});
+        const JSAdjustment = GObject.registerClass(class JSAdjustment extends Gtk.Adjustment {});
         const JSStringList = GObject.registerClass(class JSStringList extends Gtk.StringList {});
 
         const cases = [
             [Gtk.Window, JSWindow],
+            [Gtk.Box, JSBox],
+            [Gtk.Adjustment, JSAdjustment],
             [Gtk.StringList, JSStringList],
         ];
 
