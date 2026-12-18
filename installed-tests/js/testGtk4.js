@@ -757,6 +757,64 @@ describe('Gtk 4', function () {
         });
     });
 
+    describe('JS subclass constructed from native code', function () {
+        const JsWindow = GObject.registerClass(class JsNativeWindow extends Gtk.Window {});
+        const JsWidget = GObject.registerClass(class JsNativeBox extends Gtk.Box {});
+        const JsUnowned = GObject.registerClass(class JsNativeAdjustment extends Gtk.Adjustment {});
+        const JsObject = GObject.registerClass(class JsNativeStringList extends Gtk.StringList {});
+
+        const cases = [
+            [Gtk.Window, JsWindow],
+            [Gtk.Box, JsWidget],
+            [Gtk.Adjustment, JsUnowned],
+            [Gtk.StringList, JsObject],
+        ];
+
+        function constructNatively(klass) {
+            const floating = GjsTestTools.new_saved_object(klass.$gtype);
+            const refCount = GjsTestTools.get_saved_ref_count();
+            const object = GjsTestTools.get_saved();
+            if (object instanceof Gtk.Window)
+                object.destroy();
+            return {floating, refCount};
+        }
+
+        cases.forEach(([Native, Js]) => {
+            const name = Native.$gtype.name;
+
+            it(`returns same kind of reference as ${name}`, function () {
+                const native = constructNatively(Native);
+                const js = constructNatively(Js);
+                expect(js.floating).toBe(native.floating);
+                // JS wrapper holds extra toggle reference
+                expect(js.refCount).toBe(native.refCount + 1);
+            });
+
+            it(`has same reference count as ${name} when created by Gtk.Builder`, function () {
+                const [native, js] = (() => {
+                    const builder = Gtk.Builder.new_from_string(`<interface>
+                        <object class="${name}" id="native"/>
+                        <object class="${Js.$gtype.name}" id="js"/>
+                    </interface>`, -1);
+                    const objects = [builder.get_object('native'), builder.get_object('js')];
+                    expect(System.refcount(objects[1])).toBe(System.refcount(objects[0]));
+                    return objects;
+                })();
+
+                System.gc();  // builder goes away
+                // Only the JS wrapper reference is left, plus for GtkWindow the self-owned one
+                expect(System.refcount(native)).toBe(native instanceof Gtk.Window ? 2 : 1);
+                expect(System.refcount(js)).toBe(System.refcount(native));
+
+                if (native instanceof Gtk.Window) {
+                    native.destroy();
+                    js.destroy();
+                    expect(System.refcount(js)).toBe(System.refcount(native));
+                }
+            });
+        });
+    });
+
     describe('template signal', function () {
         function asyncIdle() {
             return new Promise(resolve => {

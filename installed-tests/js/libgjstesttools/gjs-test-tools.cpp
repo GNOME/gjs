@@ -261,6 +261,23 @@ int gjs_test_tools_get_saved_ref_count() {
 }
 
 /**
+ * gjs_test_tools_new_saved_object:
+ * @gtype: the type of object to create
+ *
+ * Creates an object from native code, the way GtkBuilder does.
+ *
+ * Returns: whether reference was initially floating
+ */
+gboolean gjs_test_tools_new_saved_object(GType gtype) {
+    GObject* object = G_OBJECT(g_object_new(gtype, nullptr));
+    gboolean floating = g_object_is_floating(object);
+    if (G_IS_INITIALLY_UNOWNED(object))
+        g_object_ref_sink(object);
+    gjs_test_tools_save_object_unreffed(object);
+    return floating;
+}
+
+/**
  * gjs_test_tools_get_weak:
  * Returns: (transfer full)
  */
