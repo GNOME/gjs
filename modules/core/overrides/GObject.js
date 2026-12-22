@@ -944,6 +944,8 @@ introspectable. Use GObject.signal_handlers_disconnect_by_func() instead.');
                 v.set_boxed(val);
             else if (GObject.type_is_a(v.g_type, GObject.TYPE_OBJECT))
                 v.set_object(val);
+            else if (GObject.type_test_flags(v.g_type, GObject.TypeFlags.INSTANTIATABLE))
+                v.set_instance(val);
             else
                 throw new TypeError(`Invalid type argument ${type} to GObject.Value constructor!`);
         }
