@@ -731,9 +731,10 @@ describe('GArray', function () {
         testContainerMarshalling('garray_utf8', ['0', '1', '2'], ['-2', '-1', '0', '1'], null);
 
         it('marshals as a transfer-full caller-allocated out parameter', function () {
+            pending('https://gitlab.gnome.org/GNOME/gjs/issues/106');
             expect(GIMarshallingTests.garray_utf8_full_out_caller_allocated())
                 .toEqual(['0', '1', '2']);
-        }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/106');
+        });
 
         // https://gitlab.gnome.org/GNOME/gjs/-/issues/344
         // the test should be replaced with the one above when issue
@@ -1022,10 +1023,11 @@ describe('GValue', function () {
         expect(value.get_int()).toBe(24);
     });
 
-    xit('enum can be passed into a function and packed', function () {
+    it('enum can be passed into a function and packed', function () {
+        pending("we don't know to pack enums in a GValue as enum and not int");
         expect(() => GIMarshallingTests.gvalue_in_enum(GIMarshallingTests.Enum.VALUE3))
             .not.toThrow();
-    }).pend("we don't know to pack enums in a GValue as enum and not int");
+    });
 
     it('enum can be passed into a function as a boxed type and packed', function () {
         const value = new GObject.Value();
@@ -1036,10 +1038,11 @@ describe('GValue', function () {
             .not.toThrow();
     });
 
-    xit('flags can be passed into a function and packed', function () {
+    it('flags can be passed into a function and packed', function () {
+        pending("we don't know to pack flags in a GValue as flags and not int");
         expect(() => GIMarshallingTests.gvalue_in_flags(GIMarshallingTests.Flags.VALUE3))
             .not.toThrow();
-    }).pend("we don't know to pack flags in a GValue as flags and not int");
+    });
 
     it('flags can be passed into a function as a boxed type and packed', function () {
         const value = new GObject.Value();
@@ -1094,10 +1097,11 @@ describe('GValue', function () {
             .toEqual([42, '42', true]);
     });
 
-    xit('array can roundtrip with GValues intact', function () {
+    it('array can roundtrip with GValues intact', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/issues/272');
         expect(GIMarshallingTests.gvalue_flat_array_round_trip(42, '42', true))
             .toEqual([42, '42', true]);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/272');
+    });
 
     it('can have its type inferred from primitive values', function () {
         expect(() => GIMarshallingTests.gvalue_in_with_type(42, GObject.TYPE_INT))
@@ -1196,12 +1200,13 @@ describe('Callback', function () {
     describe('GClosure', function () {
         testInParameter('gclosure', () => 42);
 
-        xit('marshals a GClosure as a return value', function () {
+        it('marshals a GClosure as a return value', function () {
+            pending('https://gitlab.gnome.org/GNOME/gjs/issues/80');
             // Currently a GObject.Closure instance is returned, upon which it's
             // not possible to call invoke() because that method takes a bare
             // pointer as an argument.
             expect(GIMarshallingTests.gclosure_return()()).toEqual(42);
-        }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/80');
+        });
     });
 
     it('marshals a return value', function () {
@@ -1229,10 +1234,11 @@ describe('Callback', function () {
             .toEqual([48, 49, 50]);
     });
 
-    xit('marshals an array out parameter', function () {
+    it('marshals an array out parameter', function () {
+        pending('Function not added to gobject-introspection test suite yet');
         expect(GIMarshallingTests.callback_array_out_parameter(() => [50, 51]))
             .toEqual([50, 51]);
-    }).pend('Function not added to gobject-introspection test suite yet');
+    });
 
     it('marshals a callback parameter that can be called from C', function () {
         expect(GIMarshallingTests.callback_owned_boxed(box => {
@@ -1403,10 +1409,11 @@ describe('Union', function () {
             /No field.*invalidProperty.*Union.*/);
     });
 
-    xit('cannot be constructed with wrong-type properties', function () {
+    it('cannot be constructed with wrong-type properties', function () {
+        pending('We implicitly convert wrong typed values');
         expect(() => new GIMarshallingTests.Union({long_: 'long_'})).toThrow();
         expect(() => new GIMarshallingTests.Union({long_: union})).toThrow();
-    }).pend('We implicitly convert wrong typed values');
+    });
 
     it('marshals as a return value', function () {
         expect(union.long_).toBe(42);
@@ -1448,9 +1455,10 @@ describe('Union', function () {
         expect(new GIMarshallingTests.UnregisteredUnion({size: 321}).size).toBe(321);
     });
 
-    xit('marshals unregistered initialized union with pointer', function () {
+    it('marshals unregistered initialized union with pointer', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/109');
         expect(() => new GIMarshallingTests.UnregisteredUnion({str: '123'}).str).toBe('123');
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/109');
+    });
 });
 
 describe('Structured union', function () {
@@ -1925,10 +1933,11 @@ describe('Virtual function', function () {
         expect(tester.int).toEqual(42);
     });
 
-    xit('marshals a callback', function () {
+    it('marshals a callback', function () {
+        pending('callback parameters to vfuncs not supported');
         tester.call_vfunc_with_callback();
         expect(tester.int).toEqual(41);
-    }).pend('callback parameters to vfuncs not supported');
+    });
 
     it('marshals a return value', function () {
         expect(tester.vfunc_return_value_only()).toEqual(42);
@@ -2141,12 +2150,14 @@ describe('Wrong virtual functions', function () {
     });
 
     it('marshals a return value', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/issues/311');
         expect(tester.vfunc_return_value_only()).toBeUndefined();
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/311');
+    });
 
     it('marshals one out parameter', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/issues/311');
         expect(tester.vfunc_one_out_parameter()).toBeUndefined();
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/311');
+    });
 
     it('marshals multiple out parameters', function () {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_CRITICAL,
@@ -2991,14 +3002,15 @@ describe('GObject signals', function () {
             new GIMarshallingTests.BoxedStruct({long_: 44}));
     });
 
-    xit('not-ref-counted boxed types with transfer full originating from C are properly handled', function () {
+    it('not-ref-counted boxed types with transfer full originating from C are properly handled', function () {
+        pending('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/470');
         const callbackFunc = jasmine.createSpy('callbackFunc');
         const signalId = obj.connect('some-boxed-struct-full', callbackFunc);
         obj.emit_boxed_struct_full();
         obj.disconnect(signalId);
         expect(callbackFunc).toHaveBeenCalledOnceWith(obj,
             new GIMarshallingTests.BoxedStruct({long_: 99, string_: 'a string', g_strv: ['foo', 'bar', 'baz']}));
-    }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/470');
+    });
 
     it('can be created from C constructor as well', function () {
         obj = GIMarshallingTests.SignalsObject.new();

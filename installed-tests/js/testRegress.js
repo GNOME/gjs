@@ -291,9 +291,10 @@ describe('Life, the Universe and Everything', function () {
             expect(Regress.test_utf8_out()).toEqual(NONCONST_STR);
         });
 
-        xit('as in-out parameters', function () {
+        it('as in-out parameters', function () {
+            pending('https://gitlab.gnome.org/GNOME/gobject-introspection/issues/192');
             expect(Regress.test_utf8_inout(CONST_STR)).toEqual(NONCONST_STR);
-        }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/issues/192');
+        });
     });
 
     it('return values in filename encoding', function () {
@@ -351,9 +352,10 @@ describe('Life, the Universe and Everything', function () {
         expect(Regress.test_array_int_out()).toEqual([0, 1, 2, 3, 4]);
     });
 
-    xit('inout arrays of integers', function () {
+    it('inout arrays of integers', function () {
+        pending('https://gitlab.gnome.org/GNOME/gobject-introspection/issues/192');
         expect(Regress.test_array_int_inout([0, 1, 2, 3, 4])).toEqual([2, 3, 4, 5]);
-    }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/issues/192');
+    });
 
     describe('String arrays', function () {
         it('marshalling in', function () {
@@ -465,9 +467,10 @@ describe('Life, the Universe and Everything', function () {
                 expect(Regress[`test_${list}_null_out`]()).toEqual([]);
             });
 
-            xit('in with transfer-container', function () {
+            it('in with transfer-container', function () {
+                pending('Function not added to gobject-introspection test suite yet');
                 Regress[`test_${list}_container_in`](STR_LIST);
-            }).pend('Function not added to gobject-introspection test suite yet');
+            });
         });
     });
 
@@ -502,9 +505,10 @@ describe('Life, the Universe and Everything', function () {
             expect(Regress.test_ghash_gvalue_return()).toEqual(GVALUE_HASH_TABLE);
         });
 
-        xit('with GValue value type in', function () {
+        it('with GValue value type in', function () {
+            pending('https://gitlab.gnome.org/GNOME/gjs/issues/272');
             expect(() => Regress.test_ghash_gvalue_in(GVALUE_HASH_TABLE)).not.toThrow();
-        }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/272');
+        });
 
         it('marshals as a return value with transfer container', function () {
             expect(Regress.test_ghash_container_return()).toEqual(EXPECTED_HASH);
@@ -693,7 +697,8 @@ describe('Life, the Universe and Everything', function () {
     });
 
     describe('Struct with annotated fields', function () {
-        xit('sets fields correctly', function () {
+        it('sets fields correctly', function () {
+            pending('https://gitlab.gnome.org/GNOME/gjs/issues/83');
             const testObjList = [new Regress.TestObj(), new Regress.TestObj()];
             const testStructList = [new Regress.TestStructA(), new Regress.TestStructA()];
             const struct = new Regress.TestStructD();
@@ -708,11 +713,12 @@ describe('Life, the Universe and Everything', function () {
             expect(struct.field).toEqual(testObjList[0]);
             expect(struct.list).toEqual(testObjList);
             expect(struct.garray).toEqual(testObjList);
-        }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/83');
+        });
     });
 
     describe('Struct with array of anonymous unions', function () {
-        xit('sets fields correctly', function () {
+        it('sets fields correctly', function () {
+            pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/714');
             const struct = new Regress.TestStructE();
             struct.some_type = GObject.Object.$gtype;
             for (let ix = 0; ix < 1; ix++) {
@@ -740,7 +746,7 @@ describe('Life, the Universe and Everything', function () {
                 expect(struct.some_union[ix].v_double).toEqual(49.5);
                 expect(struct.some_union[ix].v_pointer).toBeNull();
             }
-        }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/714');
+        });
     });
 
     // Bare int pointers, not currently supported (and possibly not ever)
@@ -1127,35 +1133,40 @@ describe('Life, the Universe and Everything', function () {
                 expect(t.boxed.some_int8).toBe(31);
             });
 
-            xit('Hash table', function () {
+            it('Hash table', function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
                 expect(t.hashTable).toBe(hashTable);
                 t.hashTable = hashTable2;
                 expect(t.hashTable).toBe(hashTable2);
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
+            });
 
-            xit('List', function () {
+            it('List', function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
                 expect(t.list).toBe(list);
                 t.list = list2;
                 expect(t.list).toBe(list2);
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
+            });
 
-            xit('Pointer array', function () {
+            it('Pointer array', function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
                 expect(t.pptrarray).toBe(list);
                 t.pptrarray = list2;
                 expect(t.pptrarray).toBe(list2);
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
+            });
 
-            xit('Hash table with old-style annotation', function () {
+            it('Hash table with old-style annotation', function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
                 expect(t.hashTableOld).toBe(hashTable);
                 t.hashTableOld = hashTable2;
                 expect(t.hashTableOld).toBe(hashTable2);
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
+            });
 
-            xit('List with old-style annotation', function () {
+            it('List with old-style annotation', function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
                 expect(t.listOld).toBe(list);
                 t.listOld = list2;
                 expect(t.listOld).toBe(list2);
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
+            });
 
             it('Integer', function () {
                 expect(t.int).toBe(int);
@@ -1184,19 +1195,21 @@ describe('Life, the Universe and Everything', function () {
                 expect(t.get_string()).toBe('string3');
             });
 
-            xit('GType object', function () {
+            it('GType object', function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
                 expect(t.gtype).toBe(gtype);
                 const gtype2 = GObject.InitiallyUnowned.$gtype;
                 t.gtype = gtype2;
                 expect(t.gtype).toBe(gtype2);
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
+            });
 
-            xit('Byte array', function () {
+            it('Byte array', function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/715');
                 expect(t.byteArray).toBe(byteArray);
                 const byteArray2 = Uint8Array.from('efgh', c => c.charCodeAt(0));
                 t.byteArray = byteArray2;
                 expect(t.byteArray).toBe(byteArray2);
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/715');
+            });
         });
 
         describe('Object-valued GProperty', function () {
@@ -1299,25 +1312,28 @@ describe('Life, the Universe and Everything', function () {
             // See testCairo.js for a test of
             // Regress.TestObj::sig-with-foreign-struct.
 
-            xit('signal with int64 gets correct value', function (done) {
+            it('signal with int64 gets correct value', function (done) {
+                pending('https://gitlab.gnome.org/GNOME/gjs/issues/271');
                 o.connect('sig-with-int64-prop', (self, number) => {
                     expect(number).toEqual(GLib.MAXINT64);
                     done();
                     return GLib.MAXINT64;
                 });
                 o.emit_sig_with_int64();
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/271');
+            });
 
-            xit('signal with uint64 gets correct value', function (done) {
+            it('signal with uint64 gets correct value', function (done) {
+                pending('https://gitlab.gnome.org/GNOME/gjs/issues/271');
                 o.connect('sig-with-uint64-prop', (self, number) => {
                     expect(number).toEqual(GLib.MAXUINT64);
                     done();
                     return GLib.MAXUINT64;
                 });
                 o.emit_sig_with_uint64();
-            }).pend('https://gitlab.gnome.org/GNOME/gjs/issues/271');
+            });
 
-            xit('signal with array parameter is properly handled', function (done) {
+            it('signal with array parameter is properly handled', function (done) {
+                pending('Not yet implemented');
                 o.connect('sig-with-array-prop', (signalObj, signalArray, shouldBeUndefined) => {
                     expect(signalObj).toBe(o);
                     expect(shouldBeUndefined).not.toBeDefined();
@@ -1325,9 +1341,10 @@ describe('Life, the Universe and Everything', function () {
                     done();
                 });
                 o.emit('sig-with-array-prop', [0, 1, 2, 3, 4, 5]);
-            }).pend('Not yet implemented');
+            });
 
-            xit('signal with hash parameter is properly handled', function (done) {
+            it('signal with hash parameter is properly handled', function (done) {
+                pending('Not yet implemented');
                 o.connect('sig-with-hash-prop', (signalObj, signalArray, shouldBeUndefined) => {
                     expect(signalObj).toBe(o);
                     expect(shouldBeUndefined).not.toBeDefined();
@@ -1335,7 +1352,7 @@ describe('Life, the Universe and Everything', function () {
                     done();
                 });
                 o.emit('sig-with-hash-prop', {'0': 1});
-            }).pend('Not yet implemented');
+            });
 
             it('signal with array len parameter is not passed correct array and no length arg', function (done) {
                 o.connect('sig-with-array-len-prop', (signalObj, signalArray, shouldBeUndefined) => {
@@ -1366,7 +1383,8 @@ describe('Life, the Universe and Everything', function () {
                 o.emit('sig-with-strv-full', ['a', 'bb', 'ccc']);
             });
 
-            xit('signal with GStrv parameter and transfer full is properly handled', function (done) {
+            it('signal with GStrv parameter and transfer full is properly handled', function (done) {
+                pending('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/470');
                 o.connect('sig-with-strv-full', (signalObj, signalArray, shouldBeUndefined) => {
                     expect(signalObj).toBe(o);
                     expect(shouldBeUndefined).not.toBeDefined();
@@ -1374,9 +1392,10 @@ describe('Life, the Universe and Everything', function () {
                     done();
                 });
                 o.emit_sig_with_gstrv_full();
-            }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/470');
+            });
 
-            xit('signal with int array ret parameter is properly handled', function (done) {
+            it('signal with int array ret parameter is properly handled', function (done) {
+                pending('Not yet implemented');
                 o.connect('sig-with-intarray-ret', (signalObj, signalInt, shouldBeUndefined) => {
                     expect(signalObj).toBe(o);
                     expect(shouldBeUndefined).not.toBeDefined();
@@ -1387,29 +1406,32 @@ describe('Life, the Universe and Everything', function () {
                     done();
                 });
                 expect(o.emit('sig-with-intarray-ret', 5)).toBe([0, 1, 2, 3, 4]);
-            }).pend('Not yet implemented');
+            });
 
-            xit('can pass parameter to signal with array len parameter via emit', function (done) {
+            it('can pass parameter to signal with array len parameter via emit', function (done) {
+                pending('Not yet implemented');
                 o.connect('sig-with-array-len-prop', (signalObj, signalArray) => {
                     expect(signalArray).toEqual([0, 1, 2, 3, 4]);
                     done();
                 });
                 o.emit('sig-with-array-len-prop', [0, 1, 2, 3, 4]);
-            }).pend('Not yet implemented');
+            });
 
-            xit('can pass null to signal with array len parameter', function () {
+            it('can pass null to signal with array len parameter', function () {
+                pending('Not yet implemented');
                 const handler = jasmine.createSpy('handler');
                 o.connect('sig-with-array-len-prop', handler);
                 o.emit('sig-with-array-len-prop', null);
                 expect(handler).toHaveBeenCalledWith([jasmine.any(Object), null]);
-            }).pend('Not yet implemented');
+            });
 
-            xit('signal with int in-out parameter', function () {
+            it('signal with int in-out parameter', function () {
+                pending('Not yet implemented');
                 const handler = jasmine.createSpy('handler').and.callFake(() => 43);
                 o.connect('sig-with-inout-int', handler);
                 o.emit_sig_with_inout_int();
                 expect(handler.toHaveBeenCalledWith([jasmine.any(Object), 42]));
-            }).pend('Not yet implemented');
+            });
 
             it('GError signal with GError set', function (done) {
                 o.connect('sig-with-gerror', (obj, e) => {
@@ -1790,7 +1812,8 @@ describe('Life, the Universe and Everything', function () {
         expect(callback2).toHaveBeenCalledTimes(2);
     });
 
-    xit('callback with destroy-notify and no user data', function () {
+    it('callback with destroy-notify and no user data', function () {
+        pending('Callback with destroy-notify and no user data not currently supported');
         const callback1 = jasmine.createSpy('callback').and.returnValue(42);
         const callback2 = jasmine.createSpy('callback').and.returnValue(58);
         expect(Regress.test_callback_destroy_notify_no_user_data(callback1)).toEqual(42);
@@ -1800,7 +1823,7 @@ describe('Life, the Universe and Everything', function () {
         expect(Regress.test_callback_thaw_notifications()).toEqual(100);
         expect(callback1).toHaveBeenCalledTimes(2);
         expect(callback2).toHaveBeenCalledTimes(2);
-    }).pend('Callback with destroy-notify and no user data not currently supported');
+    });
 
     // If this is ever supported, then replace it with the above test.
     it('callback with destroy-notify and no user data throws error', function () {
@@ -2092,11 +2115,12 @@ describe('Life, the Universe and Everything', function () {
             expect(Regress.test_array_struct_out_full_fixed()).toEqual(expected);
         });
 
-        xit('caller-allocated out parameter', function () {
+        it('caller-allocated out parameter', function () {
+            pending('Not supported');
             // With caller-allocated array in, there's no way to supply the
             // length. This happens in GLib.MainContext.query()
             expect(Regress.test_array_struct_out_caller_alloc()).toEqual([]);
-        }).pend('Not supported');
+        });
 
         it('transfer-full in parameter', function () {
             const array = [201, 202].map(some_int =>
@@ -2136,32 +2160,35 @@ describe('Annotations object', function () {
         o.stringProperty = 'foo';
     });
 
-    xit('handles a callback property', function () {
+    it('handles a callback property', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
         expect(o.functionProperty).toBeNull();
         o.functionProperty = null;
         o.functionProperty = array => array.map(x => x + 1);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/83');
+    });
 
     it('handles a property that was annotated weirdly', function () {
         expect(o.tabProperty).toBeNull();
         o.tabProperty = '\t';
     });
 
-    xit('handles a signal which takes a pointer argument but annotated as a string', function () {
+    it('handles a signal which takes a pointer argument but annotated as a string', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/57');
         o.connect('string-signal', function (self, str) {
             expect(self).toBe(o);
             expect(str).toBe('foo');
         });
         o.emit('string-signal', 'foo');
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/57');
+    });
 
-    xit('handles a signal which takes a list of strings', function () {
+    it('handles a signal which takes a list of strings', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/57');
         o.connect('list-signal', function (self, list) {
             expect(self).toBe(o);
             expect(list).toBe(['foo', 'bar']);
         });
         o.emit('list-signal', ['foo', 'bar']);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/57');
+    });
 
     it('handles a signal with undocumented argument', function () {
         o.connect('doc-empty-arg-parsing', function (self, arg) {
@@ -2181,13 +2208,15 @@ describe('Annotations object', function () {
         expect(o.emit('attribute-signal', 'foo', 'bar')).toBe('foobar');
     });
 
-    xit('handles an in-argument passed by pointer', function () {
+    it('handles an in-argument passed by pointer', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/652');
         expect(o.in(2)).toBe(2);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/652');
+    });
 
-    xit('handles an optional in-out argument', function () {
+    it('handles an optional in-out argument', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/53');
         expect(o.inout3()).toEqual([1, null]);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/53');
+    });
 
     it('handles various in-out argument configurations also tested elsewhere', function () {
         expect(o.method()).toBe(1);
@@ -2246,17 +2275,19 @@ describe('Annotations object', function () {
         expect(Regress.annotation_transfer_floating(o)).toBeNull();
     });
 
-    xit('handles a GPtrArray of GValue', function () {
+    it('handles a GPtrArray of GValue', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/272 (maybe)');
         Regress.annotation_ptr_array([]);
         Regress.annotation_ptr_array([1, 2]);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/272 (maybe)');
+    });
 
-    xit('handles a struct with a fixed length array field', function () {
+    it('handles a struct with a fixed length array field', function () {
+        pending('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/525');
         const s = new Regress.AnnotationStruct({
             objects: Array(10).fill(o),
         });
         expect(s.objects).toEqual([o, o, o, o, o, o, o, o, o, o]);
-    }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/525');
+    });
 
     it('handles various header-only stuff', function () {
         const f = new Regress.AnnotationFields({
@@ -2270,9 +2301,10 @@ describe('Annotations object', function () {
         expect(Regress.ANNOTATION_CALCULATED_LARGE_DIV).toBe(1000000);
     });
 
-    xit('handles an integer constant larger than 32 bits', function () {
+    it('handles an integer constant larger than 32 bits', function () {
+        pending('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/526');
         expect(Regress.ANNOTATION_CALCULATED_LARGE).toBe(10000000000);
-    }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/526');
+    });
 });
 
 describe('Abstract drawable object', function () {
@@ -2370,7 +2402,8 @@ describe('Regress.Foo', function () {
         expect(spy).toHaveBeenCalledOnceWith(o);
     });
 
-    xit('interface with vfunc that takes a callback', function () {
+    it('interface with vfunc that takes a callback', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/72');
         class BazImpl extends GObject.Object {
             static [GObject.interfaces] = [Regress.FooInterface, Regress.FooSubInterface];
             static {
@@ -2389,7 +2422,7 @@ describe('Regress.Foo', function () {
         o.do_baz(spy);
         expect(spy).toHaveBeenCalledOnceWith(777);
         expect(o.do_baz_called).toBeTrue();
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/72');
+    });
 
     it('Object static', function () {
         expect(Regress.FooObject.new()).toBeInstanceOf(Regress.FooObject);
@@ -2512,7 +2545,8 @@ describe('Regress.Foo', function () {
         o3.add(o2);
     });
 
-    xit('Primitive type union fields', function () {
+    it('Primitive type union fields', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/770');
         const u = new Regress.FooBUnion();
         expect(u.type).toBeDefined();
         expect(u.v).toBeDefined();
@@ -2520,15 +2554,16 @@ describe('Regress.Foo', function () {
         expect(u.type).toBe(77);
         u.v = 7.777;
         expect(u.v).toBe(7.777);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/770');
+    });
 
-    xit('Union field that is a pointer to a boxed type', function () {
+    it('Union field that is a pointer to a boxed type', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/770');
         const s = Regress.FooBRect.new(-1.4, 2.6);
         const u = new Regress.FooBUnion();
         expect(u.rect).toBeDefined();
         u.rect = s;
         expect(u.rect).toBe(s);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/merge_requests/770');
+    });
 
     it('Rectangle instance', function () {
         const o1 = new Regress.FooRectangle({x: 0, y: 0, width: 10, height: 10});
@@ -2558,10 +2593,11 @@ describe('Regress.Foo', function () {
         expect(s1.regress_foo).toBe(777);
     });
 
-    xit('Foreign struct via introspected constructor', function () {
+    it('Foreign struct via introspected constructor', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/656');
         const s2 = Regress.FooForeignStruct.new();
         expect(s2.regress_foo).toBe(0);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/656');
+    });
 });
 
 describe('RegressUnix', function () {
@@ -2661,11 +2697,12 @@ describe('Class with action signals', function () {
         o = new Regress.TestAction();
     });
 
-    xit('returns a new object', function () {
+    it('returns a new object', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/661');
         const otherObj = o.emit('action');
         expect(otherObj).toBeInstanceOf(Regress.TestAction);
         expect(otherObj).not.toBe(o);
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/661');
+    });
 
     it('returns null', function () {
         expect(o.emit('action2')).toBeNull();
@@ -2673,7 +2710,8 @@ describe('Class with action signals', function () {
 });
 
 describe('Bitmask fundamental type', function () {
-    xit('can be created', function () {
+    it('can be created', function () {
+        pending('https://gitlab.gnome.org/GNOME/gobject-introspection-tests/-/issues/7');
         new Regress.Bitmask(2);
-    }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection-tests/-/issues/7');
+    });
 });

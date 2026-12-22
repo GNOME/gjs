@@ -296,10 +296,11 @@ describe('Interoperation with Error.isError', function () {
         expect(Error.isError(err)).toBeTruthy();
     });
 
-    xit('returned GError', function () {
+    it('returned GError', function () {
+        pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/700');
         const err = GIMarshallingTests.gerror_return();
         expect(Error.isError(err)).toBeTruthy();
-    }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/700');
+    });
 
     it('created GError', function () {
         const err = new Gio.IOErrorEnum({message: 'a message', code: 0});
