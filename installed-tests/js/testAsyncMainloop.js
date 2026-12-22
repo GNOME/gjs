@@ -7,8 +7,8 @@ import {acquireMainloop} from 'resource:///org/gjs/jsunit/minijasmine.js';
 
 describe('Async mainloop', function () {
     let release;
-    beforeEach(function () {
-        release = acquireMainloop();
+    beforeEach(async function () {
+        release = await acquireMainloop();
     });
 
     it('resolves when main loop exits', async function () {

@@ -13,6 +13,22 @@ function _filterStack(stack) {
         .join('\n');
 }
 
+// Install things onto the global object that Jasmine checks for or requires.
+// This makes Jasmine select the Node implementation of ClearStack.
+globalThis.process = {versions: {node: 'gjs'}};
+// Needed for the browser implementation of GlobalErrors, which does nothing
+// since these functions are no-ops.
+globalThis.addEventListener = () => {};
+globalThis.removeEventListener = () => {};
+// Jasmine's ClearStack requires the presence of queueMicrotask() or MessageChannel.
+globalThis.queueMicrotask = function queueMicrotask(fn) {
+    Promise.resolve()
+        .then(fn)
+        .catch(err => setTimeout(() => {
+            throw err;
+        }));
+};
+
 let jasmineRequire = imports.jasmine.getJasmineRequireObj();
 let jasmineCore = jasmineRequire.core(jasmineRequire);
 
@@ -22,13 +38,16 @@ environment.configure({
 });
 // This is the one place in Jasmine tests where the main loop is OK to use
 // eslint-disable-next-line no-restricted-properties
-export const mainloop = GLib.MainLoop.new(null, false);
+const mainloop = GLib.MainLoop.new(null, false);
 export let retval = 0;
 export let errorsOutput = [];
 
 // Install Jasmine API on the global object
 let jasmineInterface = jasmineRequire.interface(jasmineCore, environment);
 Object.assign(globalThis, jasmineInterface);
+delete globalThis.process;
+delete globalThis.addEventListener;
+delete globalThis.queueMicrotask;
 
 // Reporter that outputs according to the Test Anything Protocol
 // See http://testanything.org/tap-specification.html
@@ -50,7 +69,7 @@ class TapReporter {
             });
         });
 
-        mainloop.quit();
+        stopMainLoop();
     }
 
     suiteDone(result) {
@@ -117,11 +136,31 @@ const valgrind = GLib.getenv('VALGRIND');
 if (valgrind || gcZeal)
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 2 ** 31 - 1;
 
+export function stopMainLoop() {
+    GLib.idle_add_once(GLib.PRIORITY_HIGH, () => mainloop.quit());
+}
+
 /**
  * The Promise (or null) that minijasmine-executor locks on
  * to avoid exiting prematurely
  */
-export let mainloopLock = null;
+let mainloopLock = null;
+
+// A test can acquire and quit the main loop. This happens when testing the main
+// loop itself, in testAsyncMainloop.js. Return true in that case, as we don't
+// want to exit minijasmine. Return false only if minijasmine itself is finished.
+export async function runUntilShouldExit() {
+    await mainloop.runAsync();
+
+    // If runAsync resolved but a test has the lock, continue. If there is no
+    // lock, it means Jasmine finished.
+    const lock = mainloopLock;
+    mainloopLock = null;
+    if (!lock)
+        return false;
+    await lock;
+    return true;
+}
 
 /**
  * Stops the main loop but prevents the minijasmine-executor from
@@ -130,17 +169,16 @@ export let mainloopLock = null;
  * @returns a callback which returns control of the main loop to
  *   minijasmine-executor
  */
-export function acquireMainloop() {
+export async function acquireMainloop() {
+    // Wait for any previous test's sub-main-loop to finish
+    if (!mainloop.is_running()) {
+        await new Promise(resolve =>
+            GLib.idle_add_once(GLib.PRIORITY_DEFAULT, resolve));
+    }
+
     let resolve;
     mainloopLock = new Promise(_resolve => (resolve = _resolve));
-
-    if (!mainloop.is_running())
-        throw new Error("Main loop was stopped already, can't acquire");
-
     mainloop.quit();
 
-    return () => {
-        mainloopLock = null;
-        resolve(true);
-    };
+    return () => resolve();
 }
