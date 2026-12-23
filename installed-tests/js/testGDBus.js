@@ -220,52 +220,46 @@ describe('Exported DBus object', function () {
     let ownNameID;
     var test;
     var proxy;
-    let loop;
     const expectedBytes = new TextEncoder().encode('some bytes');
 
     function waitForServerProperty(property, value = undefined, timeout = 500) {
-        let waitId = GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, timeout, () => {
-            waitId = 0;
-            throw new Error(`Timeout waiting for property ${property} expired`);
+        return new Promise((resolve, reject) => {
+            let elapsed = 0;
+            const increment = 10;
+            GLib.timeout_add(GLib.PRIORITY_DEFAULT, increment, () => {
+                elapsed += increment;
+                if (elapsed >= timeout) {
+                    reject(new Error(`Timeout waiting for property ${property} expired`));
+                    return GLib.SOURCE_REMOVE;
+                }
+
+                if (!test[property] || (value !== undefined && test[property] !== value))
+                    return GLib.SOURCE_CONTINUE;
+
+                resolve(test[property]);
+                return GLib.SOURCE_REMOVE;
+            });
         });
-
-        while (waitId && (!test[property] ||
-                          value !== undefined && test[property] !== value))
-            loop.get_context().iteration(true);
-
-        if (waitId)
-            GLib.source_remove(waitId);
-
-        expect(waitId).not.toBe(0);
-        return test[property];
     }
 
-    beforeAll(function () {
-        loop = new GLib.MainLoop(null, false);
-
+    beforeAll(function (done) {
         test = new Test();
         ownNameID = Gio.DBus.session.own_name('org.gnome.gjs.Test',
             Gio.BusNameOwnerFlags.NONE,
             name => {
                 log(`Acquired name ${name}`);
-                loop.quit();
+                new ProxyClass(Gio.DBus.session, 'org.gnome.gjs.Test',
+                    '/org/gnome/gjs/Test',
+                    (obj, error) => {
+                        expect(error).toBeNull();
+                        proxy = obj;
+                        expect(proxy).not.toBeNull();
+                        done();
+                    });
             },
             name => {
                 log(`Lost name ${name}`);
             });
-        loop.run();
-        new ProxyClass(Gio.DBus.session, 'org.gnome.gjs.Test',
-            '/org/gnome/gjs/Test',
-            (obj, error) => {
-                try {
-                    expect(error).toBeNull();
-                    proxy = obj;
-                    expect(proxy).not.toBeNull();
-                } finally {
-                    loop.quit();
-                }
-            });
-        loop.run();
     });
 
     afterAll(function () {
@@ -274,17 +268,12 @@ describe('Exported DBus object', function () {
         Gio.DBus.session.unown_name(ownNameID);
     });
 
-    beforeEach(function () {
-        loop = new GLib.MainLoop(null, false);
-    });
-
-    it('can call a remote method', function () {
+    it('can call a remote method', function (done) {
         proxy.frobateStuffRemote({}, ([result], excp) => {
             expect(excp).toBeNull();
             expect(result.hello.deepUnpack()).toEqual('world');
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can call a method with async/await', async function () {
@@ -300,7 +289,7 @@ describe('Exported DBus object', function () {
         expect(hello.deepUnpack()).toEqual('world');
     });
 
-    it('can call a remote method when not using makeProxyWrapper', function () {
+    it('can call a remote method when not using makeProxyWrapper', function (done) {
         let info = Gio.DBusNodeInfo.new_for_xml(TestIface);
         let iface = info.interfaces[0];
         let otherProxy = null;
@@ -313,28 +302,23 @@ describe('Exported DBus object', function () {
             null,
             (o, res) => {
                 otherProxy = Gio.DBusProxy.new_for_bus_finish(res);
-                loop.quit();
+                otherProxy.frobateStuffRemote({}, ([result], excp) => {
+                    expect(excp).toBeNull();
+                    expect(result.hello.deepUnpack()).toEqual('world');
+                    done();
+                });
             });
-        loop.run();
-
-        otherProxy.frobateStuffRemote({}, ([result], excp) => {
-            expect(excp).toBeNull();
-            expect(result.hello.deepUnpack()).toEqual('world');
-            loop.quit();
-        });
-        loop.run();
     });
 
     // excp must be the exception thrown by the remote method (more or less)
-    it('can handle an exception thrown by a remote method', function () {
+    it('can handle an exception thrown by a remote method', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: Exception in method call: alwaysThrowException: *');
 
         proxy.alwaysThrowExceptionRemote({}, function (result, excp) {
             expect(excp).not.toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can handle an exception thrown by a method with async/await', async function () {
@@ -344,7 +328,7 @@ describe('Exported DBus object', function () {
         await expectAsync(proxy.alwaysThrowExceptionAsync({})).toBeRejected();
     });
 
-    it('can handle an exception thrown by an async remote method that is implemented synchronously', function () {
+    it('can handle an exception thrown by an async remote method that is implemented synchronously', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: Exception in method call: asynchronouslyAlwaysThrowExceptionSync: *Async Exception!*');
 
@@ -352,9 +336,8 @@ describe('Exported DBus object', function () {
             expect(e).not.toBeNull();
             expect(e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.DBUS_ERROR)).toBeTrue();
             expect(e.message.includes('asynchronouslyAlwaysThrowExceptionSync'));
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can handle an exception thrown by an async method that is implemented synchronously with async/await', async function () {
@@ -364,15 +347,14 @@ describe('Exported DBus object', function () {
         await expectAsync(proxy.asynchronouslyAlwaysThrowExceptionSyncAsync({})).toBeRejected();
     });
 
-    it('can handle an exception thrown by a sync remote method that is implemented asynchronously', function () {
+    it('can handle an exception thrown by a sync remote method that is implemented asynchronously', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: Exception in method call: synchronouslyAlwaysThrowException: *');
 
         proxy.synchronouslyAlwaysThrowExceptionRemote({}, function (result, excp) {
             expect(excp).not.toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can handle an exception thrown by a sync method that is implemented asynchronously with async/await', async function () {
@@ -382,7 +364,7 @@ describe('Exported DBus object', function () {
         await expectAsync(proxy.synchronouslyAlwaysThrowExceptionAsync({})).toBeRejected();
     });
 
-    it('can handle an exception thrown by an async remote method that is implemented asynchronously', function () {
+    it('can handle an exception thrown by an async remote method that is implemented asynchronously', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: Exception in method call: asynchronouslyAlwaysThrowException: *Async Exception!*');
 
@@ -390,9 +372,8 @@ describe('Exported DBus object', function () {
             expect(e).not.toBeNull();
             expect(e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.DBUS_ERROR)).toBeTrue();
             expect(e.message.includes('asynchronouslyAlwaysThrowException'));
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can handle an exception thrown by an async method that is implemented asynchronously with async/await', async function () {
@@ -402,7 +383,7 @@ describe('Exported DBus object', function () {
         await expectAsync(proxy.asynchronouslyAlwaysThrowExceptionAsync({})).toBeRejected();
     });
 
-    it('can handle an exception thrown by a sync remote method that is implemented asynchronously if invocation is already consumed', function () {
+    it('can handle an exception thrown by a sync remote method that is implemented asynchronously if invocation is already consumed', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: [object *] (returnThenThrowExceptionSync) already returned*');
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
@@ -413,9 +394,8 @@ describe('Exported DBus object', function () {
         proxy.returnThenThrowExceptionSyncRemote(function ([result], e) {
             expect(e).toBeNull();
             expect(result).toBe('I\'m going to fail soon!');
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can handle an exception thrown by an sync method that is implemented asynchronously with async/await if invocation is already consumed', async function () {
@@ -430,16 +410,15 @@ describe('Exported DBus object', function () {
         expect(result).toBe('I\'m going to fail soon!');
     });
 
-    it('can handle an exception thrown by an async remote method that is implemented asynchronously if invocation is already consumed', function () {
+    it('can handle an exception thrown by an async remote method that is implemented asynchronously if invocation is already consumed', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: Exception in method call: returnThenThrowException: *Oh no!*');
 
         proxy.returnThenThrowExceptionRemote(function ([result], e) {
             expect(e).toBeNull();
             expect(result).toBe('I\'m going to fail soon!');
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can handle an exception thrown by an async method that is implemented asynchronously with async/await if invocation is already consumed', async function () {
@@ -450,7 +429,7 @@ describe('Exported DBus object', function () {
         expect(result).toBe('I\'m going to fail soon!');
     });
 
-    it('can still destructure the return value when an exception is thrown', function () {
+    it('can still destructure the return value when an exception is thrown', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: Exception in method call: alwaysThrowException: *');
 
@@ -464,12 +443,11 @@ describe('Exported DBus object', function () {
             expect(b).not.toBeDefined();
             expect(c).not.toBeDefined();
             void excp;
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
-    it('throws an exception when trying to call a method that does not exist', function () {
+    it('throws an exception when trying to call a method that does not exist', function (done) {
         // First remove the method from the object!
         delete Test.prototype.thisDoesNotExist;
 
@@ -478,9 +456,8 @@ describe('Exported DBus object', function () {
 
         proxy.thisDoesNotExistRemote(function (result, excp) {
             expect(excp).not.toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('throws an exception when trying to call an async method that does not exist', async function () {
@@ -492,13 +469,12 @@ describe('Exported DBus object', function () {
         await expectAsync(proxy.thisDoesNotExistAsync()).toBeRejected();
     });
 
-    it('can pass a parameter to a remote method that is not a JSON object', function () {
+    it('can pass a parameter to a remote method that is not a JSON object', function (done) {
         proxy.nonJsonFrobateStuffRemote(42, ([result], excp) => {
             expect(result).toEqual('42 it is!');
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can pass a parameter to a method with async/await that is not a JSON object', async function () {
@@ -506,13 +482,12 @@ describe('Exported DBus object', function () {
         expect(result).toEqual('Oops');
     });
 
-    it('can call a remote method with no in parameter', function () {
+    it('can call a remote method with no in parameter', function (done) {
         proxy.noInParameterRemote(([result], excp) => {
             expect(result).toEqual('Yes!');
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can call an async/await method with no in parameter', async function () {
@@ -520,13 +495,12 @@ describe('Exported DBus object', function () {
         expect(result).toEqual('Yes!');
     });
 
-    it('can call a remote method with multiple in parameters', function () {
+    it('can call a remote method with multiple in parameters', function (done) {
         proxy.multipleInArgsRemote(1, 2, 3, 4, 5, ([result], excp) => {
             expect(result).toEqual('1 2 3 4 5');
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can call an async/await method with multiple in parameters', async function () {
@@ -534,13 +508,12 @@ describe('Exported DBus object', function () {
         expect(result).toEqual('1 2 3 4 5');
     });
 
-    it('can call a remote method with no return value', function () {
+    it('can call a remote method with no return value', function (done) {
         proxy.noReturnValueRemote(([result], excp) => {
             expect(result).not.toBeDefined();
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can call an async/await method with no return value', async function () {
@@ -548,7 +521,7 @@ describe('Exported DBus object', function () {
         expect(result).not.toBeDefined();
     });
 
-    it('can emit a DBus signal', function () {
+    it('can emit a DBus signal', function (done) {
         let handler = jasmine.createSpy('signalFoo');
         let id = proxy.connectSignal('signalFoo', handler);
         handler.and.callFake(() => proxy.disconnectSignal(id));
@@ -559,9 +532,8 @@ describe('Exported DBus object', function () {
             expect(handler).toHaveBeenCalledTimes(1);
             expect(handler).toHaveBeenCalledWith(jasmine.anything(),
                 jasmine.anything(), ['foobar']);
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can emit a DBus signal with async/await', async function () {
@@ -576,13 +548,12 @@ describe('Exported DBus object', function () {
             jasmine.anything(), ['foobar']);
     });
 
-    it('can call a remote method with multiple return values', function () {
+    it('can call a remote method with multiple return values', function (done) {
         proxy.multipleOutValuesRemote(function (result, excp) {
             expect(result).toEqual(['Hello', 'World', '!']);
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can call an async/await method with multiple return values', async function () {
@@ -590,13 +561,12 @@ describe('Exported DBus object', function () {
         expect(results).toEqual(['Hello', 'World', '!']);
     });
 
-    it('does not coalesce one array into the array of return values', function () {
+    it('does not coalesce one array into the array of return values', function (done) {
         proxy.oneArrayOutRemote(([result], excp) => {
             expect(result).toEqual(['Hello', 'World', '!']);
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('does not coalesce one array into the array of return values with async/await', async function () {
@@ -604,14 +574,13 @@ describe('Exported DBus object', function () {
         expect(result).toEqual(['Hello', 'World', '!']);
     });
 
-    it('does not coalesce an array of arrays into the array of return values', function () {
+    it('does not coalesce an array of arrays into the array of return values', function (done) {
         proxy.arrayOfArrayOutRemote(([[a1, a2]], excp) => {
             expect(a1).toEqual(['Hello', 'World']);
             expect(a2).toEqual(['World', 'Hello']);
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('does not coalesce an array of arrays into the array of return values with async/await', async function () {
@@ -620,14 +589,13 @@ describe('Exported DBus object', function () {
         expect(a2).toEqual(['World', 'Hello']);
     });
 
-    it('can return multiple arrays from a remote method', function () {
+    it('can return multiple arrays from a remote method', function (done) {
         proxy.multipleArrayOutRemote(([a1, a2], excp) => {
             expect(a1).toEqual(['Hello', 'World']);
             expect(a2).toEqual(['World', 'Hello']);
             expect(excp).toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can return multiple arrays from an async/await method', async function () {
@@ -636,16 +604,15 @@ describe('Exported DBus object', function () {
         expect(a2).toEqual(['World', 'Hello']);
     });
 
-    it('handles a bad signature by throwing an exception', function () {
+    it('handles a bad signature by throwing an exception', function (done) {
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'JS ERROR: Exception in method call: arrayOutBadSig: ' +
             'TypeError: can\'t convert symbol to number*');
 
         proxy.arrayOutBadSigRemote(function (result, excp) {
             expect(excp).not.toBeNull();
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('handles a bad signature in async/await by rejecting the promise', async function () {
@@ -656,7 +623,7 @@ describe('Exported DBus object', function () {
         await expectAsync(proxy.arrayOutBadSigAsync()).toBeRejected();
     });
 
-    it('can call a remote method that is implemented asynchronously', function () {
+    it('can call a remote method that is implemented asynchronously', function (done) {
         let someString = 'Hello world!';
         let someInt = 42;
 
@@ -664,9 +631,8 @@ describe('Exported DBus object', function () {
             function (result, excp) {
                 expect(excp).toBeNull();
                 expect(result).toEqual([someString, someInt]);
-                loop.quit();
+                done();
             });
-        loop.run();
     });
 
     it('can call an async/await method that is implemented asynchronously', async function () {
@@ -677,7 +643,7 @@ describe('Exported DBus object', function () {
         expect(results).toEqual([someString, someInt]);
     });
 
-    it('can call a remote async method that is implemented synchronously', function () {
+    it('can call a remote async method that is implemented synchronously', function (done) {
         let someString = 'Hello world!';
         let someInt = 42;
 
@@ -685,9 +651,8 @@ describe('Exported DBus object', function () {
             function (result, excp) {
                 expect(excp).toBeNull();
                 expect(result).toEqual([someString, someInt]);
-                loop.quit();
+                done();
             });
-        loop.run();
     });
 
     it('can call an async/await async method that is implemented synchronously', async function () {
@@ -698,17 +663,20 @@ describe('Exported DBus object', function () {
         expect(results).toEqual([someString, someInt]);
     });
 
-    it('can send and receive bytes from a remote method', function () {
+    it('can send and receive bytes from a remote method', function (done) {
         let someBytes = [0, 63, 234];
-        someBytes.forEach(b => {
+        function testOneByte(bytes) {
+            const b = bytes.shift();
             proxy.byteEchoRemote(b, ([result], excp) => {
                 expect(excp).toBeNull();
                 expect(result).toEqual(b);
-                loop.quit();
+                if (bytes.length)
+                    testOneByte(bytes);
+                else
+                    done();
             });
-
-            loop.run();
-        });
+        }
+        testOneByte(someBytes);
     });
 
     it('can send and receive bytes from an async/await method', async function () {
@@ -719,13 +687,12 @@ describe('Exported DBus object', function () {
         }));
     });
 
-    it('can call a remote method that returns an array of structs', function () {
+    it('can call a remote method that returns an array of structs', function (done) {
         proxy.structArrayRemote(([result], excp) => {
             expect(excp).toBeNull();
             expect(result).toEqual([[128, 123456], [42, 654321]]);
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can call an async/await method that returns an array of structs', async function () {
@@ -733,7 +700,7 @@ describe('Exported DBus object', function () {
         expect(result).toEqual([[128, 123456], [42, 654321]]);
     });
 
-    it('can send and receive dicts from a remote method', function () {
+    it('can send and receive dicts from a remote method', function (done) {
         let someDict = {
             aDouble: new GLib.Variant('d', 10),
             // should be an integer after round trip
@@ -755,9 +722,8 @@ describe('Exported DBus object', function () {
             // check without type conversion
             expect(result['aDouble'].deepUnpack()).toBe(10.0);
 
-            loop.quit();
+            done();
         });
-        loop.run();
     });
 
     it('can send and receive dicts from an async/await method', async function () {
@@ -885,7 +851,7 @@ describe('Exported DBus object', function () {
         expect(() => proxy.PropWriteOnly).toThrowError('Property PropWriteOnly is not readable');
     });
 
-    it('Setting a readwrite property works', function () {
+    it('Setting a readwrite property works', async function () {
         let testStr = 'GjsVariantValue';
         expect(() => {
             proxy.PropReadWrite = GLib.Variant.new_string(testStr);
@@ -893,17 +859,17 @@ describe('Exported DBus object', function () {
 
         expect(proxy.PropReadWrite.deepUnpack()).toEqual(testStr);
 
-        expect(waitForServerProperty('_propReadWrite', testStr)).toEqual(testStr);
+        expect(await waitForServerProperty('_propReadWrite', testStr)).toEqual(testStr);
     });
 
-    it('Setting a writeonly property works', function () {
+    it('Setting a writeonly property works', async function () {
         let testValue = Math.random().toString();
         expect(() => {
             proxy.PropWriteOnly = testValue;
         }).not.toThrow();
 
         expect(() => proxy.PropWriteOnly).toThrow();
-        expect(waitForServerProperty('_propWriteOnly', testValue)).toEqual(testValue);
+        expect(await waitForServerProperty('_propWriteOnly', testValue)).toEqual(testValue);
     });
 
     it('Setting a readonly property throws an error', function () {
@@ -920,33 +886,24 @@ describe('Exported DBus object', function () {
         expect(proxy.PropPrePacked.member.get_type_string()).toEqual('s');
     });
 
-    it('Marking a property as invalidated works', function () {
-        let changedProps = {};
-        let invalidatedProps = [];
-
-        proxy.connect('g-properties-changed', (proxy_, changed, invalidated) => {
-            changedProps = changed.deepUnpack();
-            invalidatedProps = invalidated;
-            loop.quit();
+    it('Marking a property as invalidated works', function (done) {
+        const handler = proxy.connect('g-properties-changed', (proxy_, changed, invalidated) => {
+            expect(Object.keys(changed.deepUnpack())).not.toContain('PropReadOnly');
+            expect(invalidated).toContain('PropReadOnly');
+            proxy.disconnect(handler);
+            done();
         });
 
         test.emitPropertyChanged('PropReadOnly', null);
-        loop.run();
-
-        expect(Object.keys(changedProps)).not.toContain('PropReadOnly');
-        expect(invalidatedProps).toContain('PropReadOnly');
     });
 });
 
 
 describe('DBus Proxy wrapper', function () {
-    let loop;
     let wasPromise;
     let writerFunc;
 
     beforeAll(function () {
-        loop = new GLib.MainLoop(null, false);
-
         wasPromise = Gio.DBusProxy.prototype._original_init_async instanceof Function;
         Gio._promisify(Gio.DBusProxy.prototype, 'init_async');
 
@@ -979,28 +936,21 @@ describe('DBus Proxy wrapper', function () {
             '/org/gnome/gjs/Test', undefined, cancellable)).toThrow();
     });
 
-    it('init failures are reported in async mode', function () {
+    it('init failures are reported in async mode', function (done) {
         const cancellable = new Gio.Cancellable();
         cancellable.cancel();
-        const initDoneSpy = jasmine.createSpy(
-            'init finish func', () => loop.quit());
-        initDoneSpy.and.callThrough();
         new ProxyClass(Gio.DBus.session, 'org.gnome.gjs.Test',
-            '/org/gnome/gjs/Test', initDoneSpy, cancellable);
-        loop.run();
-
-        expect(initDoneSpy).toHaveBeenCalledTimes(1);
-        const {args: callArgs} = initDoneSpy.calls.mostRecent();
-        expect(callArgs.at(0)).toBeNull();
-        expect(callArgs.at(1).matches(
-            Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)).toBeTrue();
+            '/org/gnome/gjs/Test', (result, error) => {
+                expect(result).toBeNull();
+                expect(error.matches(
+                    Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)).toBeTrue();
+                done();
+            }, cancellable);
     });
 
-    it('can init a proxy asynchronously when promisified', function () {
+    it('can init a proxy asynchronously when promisified', function (done) {
         new ProxyClass(Gio.DBus.session, 'org.gnome.gjs.Test',
-            '/org/gnome/gjs/Test', () => loop.quit());
-        loop.run();
-
+            '/org/gnome/gjs/Test', () => done());
         expect(writerFunc).not.toHaveBeenCalled();
     });
 

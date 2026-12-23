@@ -13,35 +13,7 @@ class SubPromise extends Promise {
     }
 }
 
-const PromiseResult = {
-    RESOLVED: 0,
-    FAILED: 1,
-};
-
 describe('Promise', function () {
-    let loop;
-
-    beforeEach(function () {
-        loop = GLib.MainLoop.new(null, false);
-    });
-
-    function executePromise(promise) {
-        const promiseResult = {};
-
-        promise.then(value => {
-            promiseResult.result = PromiseResult.RESOLVED;
-            promiseResult.value = value;
-        }).catch(e => {
-            promiseResult.result = PromiseResult.FAILED;
-            promiseResult.error = e;
-        });
-
-        while (promiseResult.result === undefined)
-            loop.get_context().iteration(true);
-
-        return promiseResult;
-    }
-
     it('waits for all promises before handling unhandled, when handled', function () {
         let error;
         let resolved;
@@ -63,13 +35,10 @@ describe('Promise', function () {
             return 'parent-returned';
         };
 
-        expect(executePromise(promise())).toEqual({
-            result: PromiseResult.RESOLVED,
-            value: 'parent-returned',
-        });
+        return expectAsync(promise()).toBeResolvedTo('parent-returned');
     });
 
-    it('waits for all promises before handling unhandled, when unhandled', function () {
+    it('waits for all promises before handling unhandled, when unhandled', function (done) {
         const thenHandler = jasmine.createSpy('thenHandler');
 
         const promise = async () => {
@@ -81,12 +50,13 @@ describe('Promise', function () {
         promise().then(thenHandler).catch();
         expect(thenHandler).not.toHaveBeenCalled();
 
-        GLib.idle_add_once(GLib.PRIORITY_DEFAULT_IDLE, () => loop.quit());
         GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_WARNING,
             'Unhandled promise rejection.*');
-        loop.run();
-        GLib.test_assert_expected_messages_internal('Gjs', 'testPromise.js', 0,
-            'warnsIfRejected');
+        GLib.idle_add_once(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            GLib.test_assert_expected_messages_internal('Gjs', 'testPromise.js', 0,
+                'warnsIfRejected');
+            done();
+        });
     });
 
     it('do not lead to high-priority IDLE starvation', function () {
@@ -95,9 +65,6 @@ describe('Promise', function () {
             GLib.Source.set_name_by_id(id, `Test Idle source ${id}`);
         });
 
-        expect(executePromise(promise)).toEqual({
-            result: PromiseResult.RESOLVED,
-            value: undefined,
-        });
+        return expectAsync(promise).toBeResolvedTo(undefined);
     });
 });

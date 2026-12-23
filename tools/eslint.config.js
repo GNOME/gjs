@@ -208,6 +208,15 @@ export default defineConfig([
                     message: 'Do not commit fit(). Use it() instead.',
                 },
             ],
+            'no-restricted-properties': [
+                'error',
+                ...noRestrictedProperties,
+                {
+                    object: 'GLib',
+                    property: 'MainLoop',
+                    message: 'A sub-MainLoop can mess up some Jasmine APIs. Use done() instead.',
+                },
+            ],
             'no-restricted-syntax': [
                 'error',
                 {

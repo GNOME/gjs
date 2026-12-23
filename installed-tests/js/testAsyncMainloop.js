@@ -12,6 +12,8 @@ describe('Async mainloop', function () {
     });
 
     it('resolves when main loop exits', async function () {
+        // Testing main loop explicitly here, and guarded with acquireMainloop.
+        // eslint-disable-next-line no-restricted-properties
         const loop = new GLib.MainLoop(null, false);
         const quit = jasmine.createSpy('quit').and.callFake(() => loop.quit());
 

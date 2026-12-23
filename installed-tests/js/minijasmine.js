@@ -20,6 +20,8 @@ export let environment = jasmineCore.getEnv();
 environment.configure({
     random: false,
 });
+// This is the one place in Jasmine tests where the main loop is OK to use
+// eslint-disable-next-line no-restricted-properties
 export const mainloop = GLib.MainLoop.new(null, false);
 export let retval = 0;
 export let errorsOutput = [];
