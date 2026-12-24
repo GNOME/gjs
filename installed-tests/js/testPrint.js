@@ -233,7 +233,6 @@ describe('prettyPrint', function () {
         [
             Int8Array,
             Uint8Array,
-            Uint16Array,
             Uint8ClampedArray,
             Int16Array,
             Uint16Array,

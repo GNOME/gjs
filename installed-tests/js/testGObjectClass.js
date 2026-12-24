@@ -1198,14 +1198,14 @@ describe('Signal handler matching', function () {
         expect(handleEmpty).not.toHaveBeenCalled();
     });
 
-    it('blocks multiple handlers by callback', function () {
+    it('disconnects multiple handlers by callback', function () {
         expect(GObject.signal_handlers_disconnect_matched(o, {func: handleMinimalOrFull})).toEqual(2);
         o.emitMinimal();
         o.emitFull();
         expect(handleMinimalOrFull).not.toHaveBeenCalled();
     });
 
-    it('blocks handlers by a combination of parameters', function () {
+    it('disconnects handlers by a combination of parameters', function () {
         expect(GObject.signal_handlers_disconnect_matched(o, {signalId: 'detailed', func: handleDetailed}))
             .toEqual(1);
         o.emit('detailed', '');

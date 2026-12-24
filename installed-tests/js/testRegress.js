@@ -1459,7 +1459,7 @@ describe('Life, the Universe and Everything', function () {
                 o.emit('sig-with-gerror', null);
             });
 
-            it('GError signal with no GError set from js', function (done) {
+            it('GError signal with GError set from js', function (done) {
                 o.connect('sig-with-gerror', (obj, e) => {
                     expect(e).toEqual(jasmine.any(Gio.IOErrorEnum));
                     expect(e.domain).toEqual(Gio.io_error_quark());

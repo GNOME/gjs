@@ -17,41 +17,49 @@ import System from 'system';
 // - options.omit: the test doesn't exist, don't create a test case
 // - options.skip: the test does exist, but doesn't pass, either unsupported or
 //   a bug in GJS. Create the test case and mark it pending
+// - options.descr: extra description to append to the test case name, to avoid
+//   duplicate names in case of calling more than once
 
-function testReturnValue(root, value, {omit, skip, funcName = `${root}_return`} = {}) {
+function formatTestName(name, descr) {
+    if (descr)
+        return `${name} (${descr})`;
+    return name;
+}
+
+function testReturnValue(root, value, {omit, skip, funcName = `${root}_return`, descr} = {}) {
     if (omit)
         return;
-    it('marshals as a return value', function () {
+    it(formatTestName('marshals as a return value', descr), function () {
         if (skip)
             pending(skip);
         expect(GIMarshallingTests[funcName]()).toEqual(value);
     });
 }
 
-function testInParameter(root, value, {omit, skip, funcName = `${root}_in`} = {}) {
+function testInParameter(root, value, {omit, skip, funcName = `${root}_in`, descr} = {}) {
     if (omit)
         return;
-    it('marshals as an in parameter', function () {
+    it(formatTestName('marshals as an in parameter', descr), function () {
         if (skip)
             pending(skip);
         expect(() => GIMarshallingTests[funcName](value)).not.toThrow();
     });
 }
 
-function testOutParameter(root, value, {omit, skip, funcName = `${root}_out`} = {}) {
+function testOutParameter(root, value, {omit, skip, funcName = `${root}_out`, descr} = {}) {
     if (omit)
         return;
-    it('marshals as an out parameter', function () {
+    it(formatTestName('marshals as an out parameter', descr), function () {
         if (skip)
             pending(skip);
         expect(GIMarshallingTests[funcName]()).toEqual(value);
     });
 }
 
-function testUninitializedOutParameter(root, defaultValue, {omit, skip, funcName = `${root}_out_uninitialized`} = {}) {
+function testUninitializedOutParameter(root, defaultValue, {omit, skip, funcName = `${root}_out_uninitialized`, descr} = {}) {
     if (omit)
         return;
-    it("picks a reasonable default value when the function doesn't set the out parameter", function () {
+    it(formatTestName("picks a reasonable default value when the function doesn't set the out parameter", descr), function () {
         if (skip)
             pending(skip);
         const [success, defaultVal] = GIMarshallingTests[funcName]();
@@ -61,10 +69,10 @@ function testUninitializedOutParameter(root, defaultValue, {omit, skip, funcName
 }
 
 function testInoutParameter(root, inValue, outValue,
-    {omit, skip, funcName = `${root}_inout`} = {}) {
+    {omit, skip, funcName = `${root}_inout`, descr} = {}) {
     if (omit)
         return;
-    it('marshals as an inout parameter', function () {
+    it(formatTestName('marshals as an inout parameter', descr), function () {
         if (skip)
             pending(skip);
         expect(GIMarshallingTests[funcName](inValue)).toEqual(outValue);
@@ -235,7 +243,7 @@ describe('Integer', function () {
                 expect(warn64(bit64, GIMarshallingTests[`${type}_out_min`])).toEqual(min);
             });
 
-            testUninitializedOutParameter(type, 0);
+            testUninitializedOutParameter(type, 0, {descr: 'signed value'});
 
             it('marshals as an inout parameter', function () {
                 skip64(bit64);
@@ -256,7 +264,7 @@ describe('Integer', function () {
                 expect(warn64(bit64, GIMarshallingTests[`${utype}_out`])).toEqual(umax);
             });
 
-            testUninitializedOutParameter(utype, 0);
+            testUninitializedOutParameter(utype, 0, {descr: 'unsigned value'});
 
             it('marshals unsigned value as an inout parameter', function () {
                 skip64(bit64);
@@ -410,7 +418,7 @@ describe('Fixed-size C array', function () {
         testInParameter('array_fixed_int', [-1, 0, 1, 2]);
         testOutParameter('array_fixed', [-1, 0, 1, 2]);
         testUninitializedOutParameter('array_fixed', null);
-        testOutParameter('array_fixed_caller_allocated', [-1, 0, 1, 2]);
+        testOutParameter('array_fixed_caller_allocated', [-1, 0, 1, 2], {descr: 'caller-allocated'});
         testInoutParameter('array_fixed', [-1, 0, 1, 2], [2, 1, 0, -1]);
     });
 
@@ -516,7 +524,7 @@ describe('C array with length', function () {
 
     describe('of boxed structs', function () {
         testInParameter('array_struct', createStructArray());
-        testInParameter('array_struct_full', createStructArray());
+        testInParameter('array_struct_full', createStructArray(), {descr: 'transfer full'});
 
         describe('passed by value', function () {
             testInParameter('array_struct_value', createStructArray(), {
@@ -1513,7 +1521,7 @@ describe('Structured union', function () {
             expect(() => (invObj ?? member.parent).inv()).not.toThrow();
         });
 
-        it('cannot be constructed with private field', function () {
+        it(`cannot be constructed with private field ${memberType}`, function () {
             expect(() => new GIMarshallingTests.StructuredUnion({
                 type: unionType,
             })).toThrow();
@@ -2547,7 +2555,7 @@ describe('GObject properties', function () {
             match => match.toUpperCase().replace('_', ''));
 
         [snakeCase, paramCase, camelCase].forEach(propertyName => {
-            it(`gets and sets a ${type} property as ${propertyName}`, function () {
+            it(`gets and sets a ${type} property as ${propertyName} with ${value1}, ${value2}`, function () {
                 const handler = jasmine.createSpy(`handle-${paramCase}`);
                 const id = obj.connect(`notify::${paramCase}`, handler);
 
@@ -2569,7 +2577,7 @@ describe('GObject properties', function () {
         const paramCase = snakeCase.replaceAll('_', '-');
         const isBigInt = v =>
             v > BigInt(Number.MAX_SAFE_INTEGER) || v < BigInt(Number.MIN_SAFE_INTEGER);
-        it(`gets and sets a ${type} property with a bigint`, function () {
+        it(`gets and sets a ${type} property with bigints ${value1}, ${value2}`, function () {
             const handler = jasmine.createSpy(`handle-${paramCase}`);
             const id = obj.connect(`notify::${paramCase}`, handler);
 
@@ -2817,7 +2825,7 @@ describe('GObject properties accessors', function () {
             match => match.toUpperCase().replace('_', ''));
 
         [snakeCase, paramCase, camelCase].forEach(propertyName => {
-            it(`gets and sets a ${type} property as ${propertyName}`, function () {
+            it(`gets and sets a ${type} property as ${propertyName} with ${value1}, ${value2}`, function () {
                 obj[propertyName] = value1;
                 expect(obj[propertyName]).toEqual(value1);
                 obj[propertyName] = value2;
@@ -2829,7 +2837,7 @@ describe('GObject properties accessors', function () {
     function testPropertyGetSetBigInt(type, value1, value2) {
         const isBigInt = v =>
             v > BigInt(Number.MAX_SAFE_INTEGER) || v < BigInt(Number.MIN_SAFE_INTEGER);
-        it(`gets and sets a ${type} property with a bigint`, function () {
+        it(`gets and sets a ${type} property with bigints ${value1}, ${value2}`, function () {
             obj[`some_${type}`] = value1;
             expect(warn64(isBigInt(value1), () => obj[`some_${type}`])).toEqual(
                 Number(value1));

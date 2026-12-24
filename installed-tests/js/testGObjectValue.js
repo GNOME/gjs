@@ -138,25 +138,28 @@ describe('GObject value (GValue)', function () {
 
     [...ALL_TYPES, ...CONSTRUCTORS].forEach(type => {
         let gtype;
+        let description = type;
         // for testing constructor/type tuples
-        if (Array.isArray(type))
+        if (Array.isArray(type)) {
             [gtype, type] = [type[0], type[1]];
-        else
+            description = `${type} constructor`;
+        } else {
             gtype = getGType(type);
+        }
 
-        it(`initializes ${type}`, function () {
+        it(`initializes ${description}`, function () {
             v.init(gtype);
         });
 
-        it(`${type} is compatible with itself`, function () {
+        it(`${description} is compatible with itself`, function () {
             expect(GObject.Value.type_compatible(gtype, gtype)).toBeTruthy();
         });
 
-        it(`${type} is transformable to itself`, function () {
+        it(`${description} is transformable to itself`, function () {
             expect(GObject.Value.type_transformable(gtype, gtype)).toBeTruthy();
         });
 
-        describe('initialized', function () {
+        describe(`initialized ${description}`, function () {
             let randomContent;
             beforeEach(function () {
                 v.init(gtype);
@@ -194,7 +197,7 @@ describe('GObject value (GValue)', function () {
             });
         });
 
-        it(`can be marshalled and un-marshalled from JS ${type}`, function () {
+        it(`can be marshalled and un-marshalled from JS ${description}`, function () {
             if (['gtype', 'gvalue'].includes(type))
                 pending('Not supported - always implicitly converted');
             const content = getDefaultContentByType(type);
