@@ -62,7 +62,6 @@ delete globalThis.queueMicrotask;
 // This is the one place in Jasmine tests where the main loop is OK to use
 // eslint-disable-next-line no-restricted-properties
 const mainloop = GLib.MainLoop.new(null, false);
-export let retval = 0;
 export let errorsOutput = [];
 
 // Reporter that outputs according to the Test Anything Protocol
@@ -89,10 +88,8 @@ class TapReporter {
     }
 
     suiteDone(result) {
-        if (result.failedExpectations && result.failedExpectations.length > 0) {
-            globalThis._jasmineRetval = 1;
+        if (result.failedExpectations && result.failedExpectations.length > 0)
             this._failedSuites.push(result);
-        }
 
         if (result.status === 'disabled')
             print('# Suite was disabled:', result.fullName);
@@ -103,13 +100,7 @@ class TapReporter {
     }
 
     specDone(result) {
-        let tapReport;
-        if (result.status === 'failed') {
-            globalThis._jasmineRetval = 1;
-            tapReport = 'not ok';
-        } else {
-            tapReport = 'ok';
-        }
+        let tapReport = result.status === 'failed' ? 'not ok' : 'ok';
         tapReport += ` ${this._specCount} ${result.fullName}`;
         if (result.status === 'pending' || result.status === 'disabled' ||
             result.status === 'excluded') {

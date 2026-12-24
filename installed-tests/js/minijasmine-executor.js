@@ -7,7 +7,6 @@ import * as system from 'system';
 import GLib from 'gi://GLib';
 import {
     environment,
-    retval,
     errorsOutput,
     runUntilShouldExit,
     stopMainLoop,
@@ -34,9 +33,6 @@ GLib.idle_add_once(GLib.PRIORITY_DEFAULT, async function () {
 while (await runUntilShouldExit())
     ;
 
-// On exit, check the return value and print any errors which occurred
-if (retval !== 0) {
+// On exit, print any errors which occurred for meson test -v
+if (errorsOutput.length)
     printerr(errorsOutput.join('\n'));
-    print('# Test script failed; see test log for assertions');
-    system.exit(retval);
-}
