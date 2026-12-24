@@ -37,9 +37,11 @@ export default defineConfig([
     {
         languageOptions: {
             ecmaVersion: 2025,
-            // Needed until eslint-config-gnome gains WebAssembly
             globals: {
+                // Needed until eslint-config-gnome gains WebAssembly
                 WebAssembly: 'readonly',
+                // Needed until ecmaVersion 2027
+                Temporal: 'readonly',
             },
         },
     },

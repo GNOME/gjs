@@ -62,74 +62,96 @@ delete globalThis.queueMicrotask;
 // This is the one place in Jasmine tests where the main loop is OK to use
 // eslint-disable-next-line no-restricted-properties
 const mainloop = GLib.MainLoop.new(null, false);
-export let errorsOutput = [];
 
 // Reporter that outputs according to the Test Anything Protocol
 // See http://testanything.org/tap-specification.html
 class TapReporter {
-    constructor() {
-        this._failedSuites = [];
-        this._specCount = 0;
+    #specCount = 0;
+    #errorsOutput = [];
+    #formatter = new Intl.DurationFormat({style: 'digital'});
+
+    // Print additional diagnostic info on failure
+    #printFailedExpectation(testName, expectation) {
+        const output = [];
+        const messageLines = expectation.message.split('\n');
+        output.push(`Message: ${messageLines.shift()}`);
+        output.push(...messageLines.map(str => `  ${str}`));
+        output.push('Stack:');
+        let stackTrace = _filterStack(expectation.stack).trim();
+        output.push(...stackTrace.split('\n').map(str => `  ${str}`));
+        print(output.map(l => `# ${l}`).join('\n'));
+
+        if (this.#errorsOutput.length)
+            this.#errorsOutput.push('―'.repeat(GLib.getenv('COLUMNS') || 80));
+        this.#errorsOutput.push(`Test: ${testName}`);
+        this.#errorsOutput.push(...output);
+    }
+
+    #printDebugLog(logEntry) {
+        const elapsed = Temporal.Duration.from({milliseconds: logEntry.timestamp});
+        print(`# ${this.#formatter.format(elapsed)}: ${logEntry.message}`);
     }
 
     jasmineStarted(info) {
         print(`1..${info.totalSpecsDefined}`);
     }
 
-    jasmineDone() {
-        this._failedSuites.forEach(failure => {
-            failure.failedExpectations.forEach(result => {
-                print('not ok - An error was thrown outside a test');
-                print(`# ${result.message}`);
-            });
+    jasmineDone(result) {
+        result.failedExpectations.forEach(expectation => {
+            print('not ok - An error was thrown outside a test');
+            this.#printFailedExpectation('Global', expectation);
         });
+        result.deprecationWarnings.forEach(warning =>
+            this.#printFailedExpectation('Global', warning));
+
+        // On exit, print any errors which occurred for meson test -v
+        if (this.#errorsOutput.length)
+            printerr(this.#errorsOutput.join('\n'));
+
+        if (result.overallStatus === 'incomplete')
+            print(`Bail out! Incomplete: ${result.incompleteReason}`);
 
         stopMainLoop();
     }
 
     suiteDone(result) {
-        if (result.failedExpectations && result.failedExpectations.length > 0)
-            this._failedSuites.push(result);
+        result.failedExpectations.forEach(expectation => {
+            print('not ok - An error was thrown outside a test');
+            this.#printFailedExpectation(`Suite ${result.fullName}`, expectation);
+        });
+        result.deprecationWarnings.forEach(warning =>
+            this.#printFailedExpectation(`Suite ${result.fullName}`, warning));
 
-        if (result.status === 'disabled')
-            print('# Suite was disabled:', result.fullName);
+        if (result.status === 'pending')
+            print('# Suite was excluded:', result.fullName);
     }
 
     specStarted() {
-        this._specCount++;
+        this.#specCount++;
     }
 
     specDone(result) {
         let tapReport = result.status === 'failed' ? 'not ok' : 'ok';
-        tapReport += ` ${this._specCount} ${result.fullName}`;
-        if (result.status === 'pending' || result.status === 'disabled' ||
-            result.status === 'excluded') {
-            let reason = result.pendingReason || result.status;
-            tapReport += ` # SKIP ${reason}`;
-        }
+        tapReport += ` ${this.#specCount} ${result.fullName}`;
+        if (result.status === 'pending')
+            tapReport += ` # SKIP ${result.pendingReason}`;
+        else if (result.status === 'notApplicable')
+            tapReport += ` # SKIP ${result.notApplicableReason}`;
+        else if (result.status === 'disabled' || result.status === 'excluded')
+            tapReport += ` # SKIP ${result.status}`;
         print(tapReport);
 
-        // Print additional diagnostic info on failure
-        if (result.status === 'failed' && result.failedExpectations) {
-            result.failedExpectations.forEach(failedExpectation => {
-                const output = [];
-                const messageLines = failedExpectation.message.split('\n');
-                output.push(`Message: ${messageLines.shift()}`);
-                output.push(...messageLines.map(str => `  ${str}`));
-                output.push('Stack:');
-                let stackTrace = _filterStack(failedExpectation.stack).trim();
-                output.push(...stackTrace.split('\n').map(str => `  ${str}`));
+        if (result.status === 'failed') {
+            result.failedExpectations.forEach(expectation =>
+                this.#printFailedExpectation(result.fullName, expectation));
 
-                if (errorsOutput.length) {
-                    errorsOutput.push(
-                        Array(GLib.getenv('COLUMNS') || 80).fill('―').join(''));
-                }
-
-                errorsOutput.push(`Test: ${result.fullName}`);
-                errorsOutput.push(...output);
-                print(output.map(l => `# ${l}`).join('\n'));
-            });
+            if (result.debugLogs) {
+                print(`# Logs for ${result.fullName}:`);
+                result.debugLogs.forEach(log => this.#printDebugLog(log));
+            }
         }
+        result.deprecationWarnings.forEach(warning =>
+            this.#printFailedExpectation(result.fullName, warning));
     }
 }
 

@@ -5,12 +5,7 @@
 import * as system from 'system';
 
 import GLib from 'gi://GLib';
-import {
-    environment,
-    errorsOutput,
-    runUntilShouldExit,
-    stopMainLoop,
-} from './minijasmine.js';
+import {environment, runUntilShouldExit, stopMainLoop} from './minijasmine.js';
 
 // environment.execute() queues up all the tests and runs them
 // asynchronously. This should start after the main loop starts, otherwise
@@ -32,7 +27,3 @@ GLib.idle_add_once(GLib.PRIORITY_DEFAULT, async function () {
 // eslint-disable-next-line no-await-in-loop
 while (await runUntilShouldExit())
     ;
-
-// On exit, print any errors which occurred for meson test -v
-if (errorsOutput.length)
-    printerr(errorsOutput.join('\n'));
