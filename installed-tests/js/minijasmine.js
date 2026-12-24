@@ -14,6 +14,7 @@ function _filterStack(stack) {
 }
 
 // Install things onto the global object that Jasmine checks for or requires.
+globalThis.module = {exports: true};  // will be overwritten with Jasmine exports
 // This makes Jasmine select the Node implementation of ClearStack.
 globalThis.process = {versions: {node: 'gjs'}};
 // Needed for the browser implementation of GlobalErrors, which does nothing
@@ -28,26 +29,41 @@ globalThis.queueMicrotask = function queueMicrotask(fn) {
             throw err;
         }));
 };
+// Jasmine requires an environment with structuredClone(). This is a bad but
+// sufficient polyfill. It throws on any special cases that JSON.parse and
+// JSON.stringify won't handle
+globalThis.structuredClone = function structuredClone(any) {
+    if (any === undefined || (typeof any === 'number' && !Number.isFinite(any)))
+        throw new Error(`add special case for ${any} in minijasmine's structuredClone`);
+    for (const type of ['bigint', 'function', 'symbol']) {
+        if (typeof any === type)
+            throw new Error(`add special case for ${type} in minijasmine's structuredClone`);
+    }
+    for (const ctor of [ArrayBuffer, DataView, Date, Error, Map, RegExp, Set, Object.getPrototypeOf(Int8Array)]) {
+        if (any instanceof ctor)
+            throw new Error(`add special case for ${ctor.name} in minijasmine's structuredClone`);
+    }
+    // Also omits properties with value undefined, and converts undefined array
+    // elements to null, but that's probably harmless. and difficult to test for
+    return JSON.parse(JSON.stringify(any));
+};
 
-let jasmineRequire = imports.jasmine.getJasmineRequireObj();
-let jasmineCore = jasmineRequire.core(jasmineRequire);
-
-export let environment = jasmineCore.getEnv();
+void imports.jasmine;
+const {installGlobals, jasmine} = globalThis.module.exports;
+export let environment = jasmine.getEnv();
 environment.configure({
     random: false,
 });
+installGlobals();
+delete globalThis.module;
+delete globalThis.process;
+delete globalThis.queueMicrotask;
+
 // This is the one place in Jasmine tests where the main loop is OK to use
 // eslint-disable-next-line no-restricted-properties
 const mainloop = GLib.MainLoop.new(null, false);
 export let retval = 0;
 export let errorsOutput = [];
-
-// Install Jasmine API on the global object
-let jasmineInterface = jasmineRequire.interface(jasmineCore, environment);
-Object.assign(globalThis, jasmineInterface);
-delete globalThis.process;
-delete globalThis.addEventListener;
-delete globalThis.queueMicrotask;
 
 // Reporter that outputs according to the Test Anything Protocol
 // See http://testanything.org/tap-specification.html

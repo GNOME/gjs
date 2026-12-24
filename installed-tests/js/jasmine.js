@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: MIT
 // SPDX-FileCopyrightText: 2008-2019 Pivotal Labs
-// SPDX-FileCopyrightText: 2008-2025 The Jasmine developers
+// SPDX-FileCopyrightText: 2008-2026 The Jasmine developers
 
-// eslint-disable-next-line no-unused-vars,no-var
-var getJasmineRequireObj = (function(jasmineGlobal) {
+(function() {
+// eslint-disable-next-line no-unused-vars
+const getJasmineRequireObj = (function() {
+  'use strict';
   let jasmineRequire;
 
   if (
@@ -11,170 +13,195 @@ var getJasmineRequireObj = (function(jasmineGlobal) {
     module.exports &&
     typeof exports !== 'undefined'
   ) {
-    if (typeof global !== 'undefined') {
-      jasmineGlobal = global;
-    } else {
-      jasmineGlobal = {};
-    }
+    // Node
     jasmineRequire = exports;
   } else {
-    if (
-      typeof window !== 'undefined' &&
-      typeof window.toString === 'function' &&
-      window.toString() === '[object GjsGlobal]'
-    ) {
-      jasmineGlobal = window;
-    }
-    jasmineRequire = jasmineGlobal.jasmineRequire = {};
+    // Browser
+    jasmineRequire = {};
   }
 
   function getJasmineRequire() {
     return jasmineRequire;
   }
 
+  const loadedAsBrowserEsm =
+    globalThis.document && !globalThis.document.currentScript;
+
   getJasmineRequire().core = function(jRequire) {
+    const private$ = {};
     const j$ = {};
 
-    jRequire.base(j$, jasmineGlobal);
-    j$.util = jRequire.util(j$);
-    j$.errors = jRequire.errors();
-    j$.formatErrorMsg = jRequire.formatErrorMsg();
-    j$.AllOf = jRequire.AllOf(j$);
-    j$.Any = jRequire.Any(j$);
-    j$.Anything = jRequire.Anything(j$);
-    j$.CallTracker = jRequire.CallTracker(j$);
-    j$.MockDate = jRequire.MockDate(j$);
-    j$.getClearStack = jRequire.clearStack(j$);
-    j$.Clock = jRequire.Clock();
-    j$.DelayedFunctionScheduler = jRequire.DelayedFunctionScheduler(j$);
-    j$.Deprecator = jRequire.Deprecator(j$);
-    j$.Configuration = jRequire.Configuration(j$);
-    j$.Env = jRequire.Env(j$);
-    j$.StackTrace = jRequire.StackTrace(j$);
-    j$.ExceptionFormatter = jRequire.ExceptionFormatter(j$);
-    j$.ExpectationFilterChain = jRequire.ExpectationFilterChain();
-    j$.Expector = jRequire.Expector(j$);
-    j$.Expectation = jRequire.Expectation(j$);
-    j$.buildExpectationResult = jRequire.buildExpectationResult(j$);
-    j$.JsApiReporter = jRequire.JsApiReporter(j$);
-    j$.makePrettyPrinter = jRequire.makePrettyPrinter(j$);
-    j$.basicPrettyPrinter_ = j$.makePrettyPrinter();
-    j$.MatchersUtil = jRequire.MatchersUtil(j$);
-    j$.ObjectContaining = jRequire.ObjectContaining(j$);
-    j$.ArrayContaining = jRequire.ArrayContaining(j$);
-    j$.ArrayWithExactContents = jRequire.ArrayWithExactContents(j$);
-    j$.MapContaining = jRequire.MapContaining(j$);
-    j$.SetContaining = jRequire.SetContaining(j$);
-    j$.QueueRunner = jRequire.QueueRunner(j$);
-    j$.NeverSkipPolicy = jRequire.NeverSkipPolicy(j$);
-    j$.SkipAfterBeforeAllErrorPolicy = jRequire.SkipAfterBeforeAllErrorPolicy(
+    jRequire.base(j$, private$, globalThis);
+    private$.util = jRequire.util(j$, private$);
+    private$.errors = jRequire.errors();
+    private$.formatErrorMsg = jRequire.formatErrorMsg(j$, private$);
+    private$.AllOf = jRequire.AllOf(j$, private$);
+    private$.Any = jRequire.Any(j$, private$);
+    private$.Anything = jRequire.Anything(j$, private$);
+    private$.CallTracker = jRequire.CallTracker(j$, private$);
+    private$.MockDate = jRequire.MockDate(j$, private$);
+    private$.getStackClearer = jRequire.StackClearer(j$, private$);
+    private$.Clock = jRequire.Clock(j$, private$);
+    private$.DelayedFunctionScheduler = jRequire.DelayedFunctionScheduler(
+      j$,
+      private$
+    );
+    private$.Deprecator = jRequire.Deprecator(j$, private$);
+    private$.Configuration = jRequire.Configuration(j$, private$);
+    private$.Env = jRequire.Env(j$, private$);
+    private$.StackTrace = jRequire.StackTrace(j$, private$);
+    private$.ExceptionFormatter = jRequire.ExceptionFormatter(j$, private$);
+    private$.ExpectationFilterChain = jRequire.ExpectationFilterChain();
+    private$.Expector = jRequire.Expector(j$, private$);
+    private$.Expectation = jRequire.Expectation(j$, private$);
+    private$.buildExpectationResult = jRequire.buildExpectationResult(
+      j$,
+      private$
+    );
+    private$.makePrettyPrinter = jRequire.makePrettyPrinter(j$, private$);
+    private$.basicPrettyPrinter = private$.makePrettyPrinter();
+    private$.diffAwareTruncate = jRequire.diffAwareTruncate(j$, private$);
+    private$.MatchersUtil = jRequire.MatchersUtil(j$, private$);
+    private$.ObjectContaining = jRequire.ObjectContaining(j$, private$);
+    private$.ArrayContaining = jRequire.ArrayContaining(j$, private$);
+    private$.ArrayWithExactContents = jRequire.ArrayWithExactContents(
+      j$,
+      private$
+    );
+    private$.MapContaining = jRequire.MapContaining(j$, private$);
+    private$.SetContaining = jRequire.SetContaining(j$, private$);
+    private$.QueueRunner = jRequire.QueueRunner(j$, private$);
+    private$.NeverSkipPolicy = jRequire.NeverSkipPolicy(j$, private$);
+    private$.SkipAfterBeforeAllErrorPolicy = jRequire.SkipAfterBeforeAllErrorPolicy(
       j$
     );
-    j$.CompleteOnFirstErrorSkipPolicy = jRequire.CompleteOnFirstErrorSkipPolicy(
+    private$.CompleteOnFirstErrorSkipPolicy = jRequire.CompleteOnFirstErrorSkipPolicy(
       j$
     );
-    j$.reporterEvents = jRequire.reporterEvents(j$);
-    j$.ReportDispatcher = jRequire.ReportDispatcher(j$);
-    j$.ParallelReportDispatcher = jRequire.ParallelReportDispatcher(j$);
-    j$.CurrentRunableTracker = jRequire.CurrentRunableTracker();
-    j$.RunableResources = jRequire.RunableResources(j$);
-    j$.Runner = jRequire.Runner(j$);
-    j$.Spec = jRequire.Spec(j$);
-    j$.Spy = jRequire.Spy(j$);
-    j$.SpyFactory = jRequire.SpyFactory(j$);
-    j$.SpyRegistry = jRequire.SpyRegistry(j$);
-    j$.SpyStrategy = jRequire.SpyStrategy(j$);
-    j$.StringMatching = jRequire.StringMatching(j$);
-    j$.StringContaining = jRequire.StringContaining(j$);
-    j$.UserContext = jRequire.UserContext(j$);
-    j$.Suite = jRequire.Suite(j$);
-    j$.SuiteBuilder = jRequire.SuiteBuilder(j$);
+    private$.reporterEvents = jRequire.reporterEvents(j$, private$);
+    private$.ReportDispatcher = jRequire.ReportDispatcher(j$, private$);
+    j$.ParallelReportDispatcher = jRequire.ParallelReportDispatcher(
+      j$,
+      private$
+    );
+    private$.CurrentRunableTracker = jRequire.CurrentRunableTracker();
+    private$.RunableResources = jRequire.RunableResources(j$, private$);
+    private$.Runner = jRequire.Runner(j$, private$);
+    private$.Spec = jRequire.Spec(j$, private$);
+    private$.Spy = jRequire.Spy(j$, private$);
+    private$.SpyFactory = jRequire.SpyFactory(j$, private$);
+    private$.SpyRegistry = jRequire.SpyRegistry(j$, private$);
+    private$.SpyStrategy = jRequire.SpyStrategy(j$, private$);
+    private$.StringMatching = jRequire.StringMatching(j$, private$);
+    private$.StringContaining = jRequire.StringContaining(j$, private$);
+    private$.UserContext = jRequire.UserContext(j$, private$);
+    private$.Suite = jRequire.Suite(j$, private$);
+    private$.SuiteBuilder = jRequire.SuiteBuilder(j$, private$);
     j$.Timer = jRequire.Timer();
-    j$.TreeProcessor = jRequire.TreeProcessor(j$);
-    j$.TreeRunner = jRequire.TreeRunner(j$);
+    private$.TreeProcessor = jRequire.TreeProcessor(j$, private$);
+    private$.TreeRunner = jRequire.TreeRunner(j$, private$);
     j$.version = jRequire.version();
-    j$.Order = jRequire.Order();
-    j$.DiffBuilder = jRequire.DiffBuilder(j$);
-    j$.NullDiffBuilder = jRequire.NullDiffBuilder(j$);
-    j$.ObjectPath = jRequire.ObjectPath(j$);
-    j$.MismatchTree = jRequire.MismatchTree(j$);
+    private$.Order = jRequire.Order();
+    private$.DiffBuilder = jRequire.DiffBuilder(j$, private$);
+    private$.NullDiffBuilder = jRequire.NullDiffBuilder(j$, private$);
+    private$.ObjectPath = jRequire.ObjectPath(j$, private$);
+    private$.MismatchTree = jRequire.MismatchTree(j$, private$);
+    private$.GlobalErrors = jRequire.GlobalErrors(j$, private$);
+    private$.Truthy = jRequire.Truthy(j$, private$);
+    private$.Falsy = jRequire.Falsy(j$, private$);
+    private$.Empty = jRequire.Empty(j$, private$);
+    private$.NotEmpty = jRequire.NotEmpty(j$, private$);
+    private$.Is = jRequire.Is(j$, private$);
 
-    // zone.js tries to monkey patch GlobalErrors in a way that is either a
-    // no-op or causes Jasmine to crash, depending on whether it's done before
-    // or after env creation. Prevent that.
-    const GlobalErrors = jRequire.GlobalErrors(j$);
-    Object.defineProperty(j$, 'GlobalErrors', {
-      enumerable: true,
-      configurable: false,
-      get() {
-        return GlobalErrors;
-      },
-      set() {}
-    });
+    private$.matchers = jRequire.requireMatchers(jRequire, j$, private$);
+    private$.asyncMatchers = jRequire.requireAsyncMatchers(
+      jRequire,
+      j$,
+      private$
+    );
 
-    j$.Truthy = jRequire.Truthy(j$);
-    j$.Falsy = jRequire.Falsy(j$);
-    j$.Empty = jRequire.Empty(j$);
-    j$.NotEmpty = jRequire.NotEmpty(j$);
-    j$.Is = jRequire.Is(j$);
+    private$.loadedAsBrowserEsm = loadedAsBrowserEsm;
 
-    j$.matchers = jRequire.requireMatchers(jRequire, j$);
-    j$.asyncMatchers = jRequire.requireAsyncMatchers(jRequire, j$);
+    // Prevent monkey patching of existing properties but allow adding new ones.
+    // jasmine-html.js needs to be able to add to the jasmine namespace.
+    // jasmine-ajax also installs itself this way.
+    const writeable = [
+      'DEFAULT_TIMEOUT_INTERVAL',
+      'MAX_PRETTY_PRINT_ARRAY_LENGTH',
+      'MAX_PRETTY_PRINT_CHARS',
+      'MAX_PRETTY_PRINT_DEPTH'
+    ];
+    const descriptors = Object.getOwnPropertyDescriptors(j$);
 
-    return j$;
+    for (const [k, d] of Object.entries(descriptors)) {
+      if (!writeable.includes(k)) {
+        Object.defineProperty(j$, k, {
+          value: d.value,
+          enumerable: d.enumerable,
+          configurable: false,
+          writable: false
+        });
+      }
+    }
+
+    return { jasmine: j$, private: private$ };
   };
 
   return getJasmineRequire;
 })(this);
 
-getJasmineRequireObj().requireMatchers = function(jRequire, j$) {
+getJasmineRequireObj().requireMatchers = function(jRequire, j$, private$) {
+  'use strict';
+
   const availableMatchers = [
-      'nothing',
-      'toBe',
-      'toBeCloseTo',
-      'toBeDefined',
-      'toBeInstanceOf',
-      'toBeFalse',
-      'toBeFalsy',
-      'toBeGreaterThan',
-      'toBeGreaterThanOrEqual',
-      'toBeLessThan',
-      'toBeLessThanOrEqual',
-      'toBeNaN',
-      'toBeNegativeInfinity',
-      'toBeNull',
-      'toBePositiveInfinity',
-      'toBeTrue',
-      'toBeTruthy',
-      'toBeUndefined',
-      'toBeNullish',
-      'toContain',
-      'toEqual',
-      'toHaveSize',
-      'toHaveBeenCalled',
-      'toHaveBeenCalledBefore',
-      'toHaveBeenCalledOnceWith',
-      'toHaveBeenCalledTimes',
-      'toHaveBeenCalledWith',
-      'toHaveClass',
-      'toHaveClasses',
-      'toHaveSpyInteractions',
-      'toHaveNoOtherSpyInteractions',
-      'toMatch',
-      'toThrow',
-      'toThrowError',
-      'toThrowMatching'
-    ],
-    matchers = {};
+    'nothing',
+    'toBe',
+    'toBeCloseTo',
+    'toBeDefined',
+    'toBeInstanceOf',
+    'toBeFalse',
+    'toBeFalsy',
+    'toBeGreaterThan',
+    'toBeGreaterThanOrEqual',
+    'toBeLessThan',
+    'toBeLessThanOrEqual',
+    'toBeNaN',
+    'toBeNegativeInfinity',
+    'toBeNull',
+    'toBePositiveInfinity',
+    'toBeTrue',
+    'toBeTruthy',
+    'toBeUndefined',
+    'toBeNullish',
+    'toContain',
+    'toEqual',
+    'toHaveSize',
+    'toHaveBeenCalled',
+    'toHaveBeenCalledBefore',
+    'toHaveBeenCalledOnceWith',
+    'toHaveBeenCalledTimes',
+    'toHaveBeenCalledWith',
+    'toHaveClass',
+    'toHaveClasses',
+    'toHaveSpyInteractions',
+    'toHaveNoOtherSpyInteractions',
+    'toMatch',
+    'toThrow',
+    'toThrowError',
+    'toThrowMatching'
+  ];
+  const matchers = {};
 
   for (const name of availableMatchers) {
-    matchers[name] = jRequire[name](j$);
+    matchers[name] = jRequire[name](j$, private$);
   }
 
   return matchers;
 };
 
-getJasmineRequireObj().base = function(j$, jasmineGlobal) {
+getJasmineRequireObj().base = function(j$, private$, jasmineGlobal) {
+  'use strict';
+
   /**
    * Maximum object depth the pretty printer will print to.
    * Set this to a lower value to speed up pretty printing if you have large objects.
@@ -193,10 +220,10 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    */
   j$.MAX_PRETTY_PRINT_ARRAY_LENGTH = 50;
   /**
-   * Maximum number of characters to display when pretty printing objects.
+   * Maximum number of UTF-16 code units to display when pretty printing objects.
    * Characters past this number will be ellipised.
    * @name jasmine.MAX_PRETTY_PRINT_CHARS
-   * @default 100
+   * @default 1000
    * @since 2.9.0
    */
   j$.MAX_PRETTY_PRINT_CHARS = 1000;
@@ -217,11 +244,15 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    */
   let DEFAULT_TIMEOUT_INTERVAL = 5000;
   Object.defineProperty(j$, 'DEFAULT_TIMEOUT_INTERVAL', {
+    enumerable: true,
     get: function() {
       return DEFAULT_TIMEOUT_INTERVAL;
     },
     set: function(newValue) {
-      j$.util.validateTimeout(newValue, 'jasmine.DEFAULT_TIMEOUT_INTERVAL');
+      private$.util.validateTimeout(
+        newValue,
+        'jasmine.DEFAULT_TIMEOUT_INTERVAL'
+      );
       DEFAULT_TIMEOUT_INTERVAL = newValue;
     }
   });
@@ -238,59 +269,61 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @function
    * @return {Env}
    */
-  j$.getEnv = function(options) {
-    const env = (j$.currentEnv_ = j$.currentEnv_ || new j$.Env(options));
-    //jasmine. singletons in here (setTimeout blah blah).
-    return env;
-  };
+  Object.defineProperty(j$, 'getEnv', {
+    enumerable: true,
+    value: function(options) {
+      const env = (private$.currentEnv_ =
+        private$.currentEnv_ || new private$.Env(options));
+      //jasmine. singletons in here (setTimeout blah blah).
+      return env;
+    }
+  });
 
-  j$.isArray_ = function(value) {
-    return j$.isA_('Array', value);
-  };
-
-  j$.isObject_ = function(value) {
-    return value !== undefined && value !== null && j$.isA_('Object', value);
-  };
-
-  j$.isString_ = function(value) {
-    return j$.isA_('String', value);
-  };
-
-  j$.isNumber_ = function(value) {
-    return j$.isA_('Number', value);
-  };
-
-  j$.isFunction_ = function(value) {
-    return j$.isA_('Function', value);
-  };
-
-  j$.isAsyncFunction_ = function(value) {
-    return j$.isA_('AsyncFunction', value);
-  };
-
-  j$.isGeneratorFunction_ = function(value) {
-    return j$.isA_('GeneratorFunction', value);
-  };
-
-  j$.isTypedArray_ = function(value) {
+  private$.isObject = function(value) {
     return (
-      j$.isA_('Float32Array', value) ||
-      j$.isA_('Float64Array', value) ||
-      j$.isA_('Int16Array', value) ||
-      j$.isA_('Int32Array', value) ||
-      j$.isA_('Int8Array', value) ||
-      j$.isA_('Uint16Array', value) ||
-      j$.isA_('Uint32Array', value) ||
-      j$.isA_('Uint8Array', value) ||
-      j$.isA_('Uint8ClampedArray', value)
+      value !== undefined && value !== null && private$.isA('Object', value)
     );
   };
 
-  j$.isA_ = function(typeName, value) {
-    return j$.getType_(value) === '[object ' + typeName + ']';
+  private$.isString = function(value) {
+    return private$.isA('String', value);
   };
 
-  j$.isError_ = function(value) {
+  private$.isNumber = function(value) {
+    return private$.isA('Number', value);
+  };
+
+  private$.isFunction = function(value) {
+    return private$.isA('Function', value);
+  };
+
+  private$.isAsyncFunction = function(value) {
+    return private$.isA('AsyncFunction', value);
+  };
+
+  private$.isGeneratorFunction = function(value) {
+    return private$.isA('GeneratorFunction', value);
+  };
+
+  private$.isTypedArray = function(value) {
+    return (
+      private$.isA('Float32Array', value) ||
+      private$.isA('Float64Array', value) ||
+      private$.isA('Int16Array', value) ||
+      private$.isA('Int32Array', value) ||
+      private$.isA('Int8Array', value) ||
+      private$.isA('Uint16Array', value) ||
+      private$.isA('Uint32Array', value) ||
+      private$.isA('Uint8Array', value) ||
+      private$.isA('Uint8ClampedArray', value)
+    );
+  };
+
+  private$.isA = function(typeName, value) {
+    return private$.getType(value) === '[object ' + typeName + ']';
+  };
+
+  private$.isError = function(value) {
     if (!value) {
       return false;
     }
@@ -302,15 +335,15 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     return typeof value.stack === 'string' && typeof value.message === 'string';
   };
 
-  j$.isAsymmetricEqualityTester_ = function(obj) {
-    return obj ? j$.isA_('Function', obj.asymmetricMatch) : false;
+  private$.isAsymmetricEqualityTester = function(obj) {
+    return obj ? private$.isA('Function', obj.asymmetricMatch) : false;
   };
 
-  j$.getType_ = function(value) {
+  private$.getType = function(value) {
     return Object.prototype.toString.apply(value);
   };
 
-  j$.isDomNode = function(obj) {
+  private$.isDomNode = function(obj) {
     // Node is a function, because constructors
     return typeof jasmineGlobal.Node !== 'undefined'
       ? obj instanceof jasmineGlobal.Node
@@ -321,7 +354,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     // return obj.nodeType > 0;
   };
 
-  j$.isMap = function(obj) {
+  private$.isMap = function(obj) {
     return (
       obj !== null &&
       typeof obj !== 'undefined' &&
@@ -329,7 +362,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     );
   };
 
-  j$.isSet = function(obj) {
+  private$.isSet = function(obj) {
     return (
       obj !== null &&
       typeof obj !== 'undefined' &&
@@ -337,7 +370,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     );
   };
 
-  j$.isWeakMap = function(obj) {
+  private$.isWeakMap = function(obj) {
     return (
       obj !== null &&
       typeof obj !== 'undefined' &&
@@ -345,7 +378,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     );
   };
 
-  j$.isURL = function(obj) {
+  private$.isURL = function(obj) {
     return (
       obj !== null &&
       typeof obj !== 'undefined' &&
@@ -353,11 +386,11 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     );
   };
 
-  j$.isIterable_ = function(value) {
+  private$.isIterable = function(value) {
     return value && !!value[Symbol.iterator];
   };
 
-  j$.isDataView = function(obj) {
+  private$.isDataView = function(obj) {
     return (
       obj !== null &&
       typeof obj !== 'undefined' &&
@@ -365,15 +398,15 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     );
   };
 
-  j$.isPromise = function(obj) {
+  private$.isPromise = function(obj) {
     return !!obj && obj.constructor === jasmineGlobal.Promise;
   };
 
-  j$.isPromiseLike = function(obj) {
-    return !!obj && j$.isFunction_(obj.then);
+  private$.isPromiseLike = function(obj) {
+    return !!obj && private$.isFunction(obj.then);
   };
 
-  j$.fnNameFor = function(func) {
+  private$.fnNameFor = function(func) {
     if (func.name) {
       return func.name;
     }
@@ -385,7 +418,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
     return matches ? matches[1] : '<anonymous>';
   };
 
-  j$.isPending_ = function(promise) {
+  private$.isPending = function(promise) {
     const sentinel = {};
     return Promise.race([promise, Promise.resolve(sentinel)]).then(
       function(result) {
@@ -395,6 +428,11 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
         return false;
       }
     );
+  };
+
+  private$.consoleError = function(...args) {
+    // eslint-disable-next-line no-console
+    console.error(...args);
   };
 
   /**
@@ -420,7 +458,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {Constructor} clazz - The constructor to check against.
    */
   j$.any = function(clazz) {
-    return new j$.Any(clazz);
+    return new private$.Any(clazz);
   };
 
   /**
@@ -432,7 +470,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @function
    */
   j$.anything = function() {
-    return new j$.Anything();
+    return new private$.Anything();
   };
 
   /**
@@ -444,7 +482,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @function
    */
   j$.truthy = function() {
-    return new j$.Truthy();
+    return new private$.Truthy();
   };
 
   /**
@@ -457,7 +495,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @function
    */
   j$.falsy = function() {
-    return new j$.Falsy();
+    return new private$.Falsy();
   };
 
   /**
@@ -469,7 +507,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @function
    */
   j$.empty = function() {
-    return new j$.Empty();
+    return new private$.Empty();
   };
 
   /**
@@ -481,7 +519,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {Object} sample - The value to compare the actual to.
    */
   j$.is = function(sample) {
-    return new j$.Is(sample);
+    return new private$.Is(sample);
   };
 
   /**
@@ -493,7 +531,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @function
    */
   j$.notEmpty = function() {
-    return new j$.NotEmpty();
+    return new private$.NotEmpty();
   };
 
   /**
@@ -506,7 +544,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {Object} sample - The subset of properties that _must_ be in the actual.
    */
   j$.objectContaining = function(sample) {
-    return new j$.ObjectContaining(sample);
+    return new private$.ObjectContaining(sample);
   };
 
   /**
@@ -519,7 +557,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {RegExp|String} expected
    */
   j$.stringMatching = function(expected) {
-    return new j$.StringMatching(expected);
+    return new private$.StringMatching(expected);
   };
 
   /**
@@ -532,7 +570,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {String} expected
    */
   j$.stringContaining = function(expected) {
-    return new j$.StringContaining(expected);
+    return new private$.StringContaining(expected);
   };
 
   /**
@@ -545,7 +583,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {Array} sample
    */
   j$.arrayContaining = function(sample) {
-    return new j$.ArrayContaining(sample);
+    return new private$.ArrayContaining(sample);
   };
 
   /**
@@ -559,7 +597,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {Array} sample
    */
   j$.arrayWithExactContents = function(sample) {
-    return new j$.ArrayWithExactContents(sample);
+    return new private$.ArrayWithExactContents(sample);
   };
 
   /**
@@ -573,7 +611,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {Map} sample - The subset of items that _must_ be in the actual.
    */
   j$.mapContaining = function(sample) {
-    return new j$.MapContaining(sample);
+    return new private$.MapContaining(sample);
   };
 
   /**
@@ -587,7 +625,7 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
    * @param {Set} sample - The subset of items that _must_ be in the actual.
    */
   j$.setContaining = function(sample) {
-    return new j$.SetContaining(sample);
+    return new private$.SetContaining(sample);
   };
 
   /**
@@ -603,14 +641,14 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
       return false;
     }
     return (
-      putativeSpy.and instanceof j$.SpyStrategy &&
-      putativeSpy.calls instanceof j$.CallTracker
+      putativeSpy.and instanceof private$.SpyStrategy &&
+      putativeSpy.calls instanceof private$.CallTracker
     );
   };
 
   /**
    * Logs a message for use in debugging. If the spec fails, trace messages
-   * will be included in the {@link SpecResult|result} passed to the
+   * will be included in the {@link SpecDoneEvent|result} passed to the
    * reporter's specDone method.
    *
    * This method should be called only when a spec (including any associated
@@ -680,28 +718,23 @@ getJasmineRequireObj().base = function(j$, jasmineGlobal) {
   };
 };
 
-getJasmineRequireObj().util = function(j$) {
+getJasmineRequireObj().util = function(j$, private$) {
+  'use strict';
+
   const util = {};
 
-  util.clone = function(obj) {
+  util.shallowCopy = function(obj) {
     if (Object.prototype.toString.apply(obj) === '[object Array]') {
       return obj.slice();
     }
 
-    const cloned = {};
-    for (const prop in obj) {
-      if (obj.hasOwnProperty(prop)) {
-        cloned[prop] = obj[prop];
-      }
-    }
-
-    return cloned;
+    return { ...obj };
   };
 
-  util.cloneArgs = function(args) {
+  util.shallowCopyArgs = function(args) {
     return Array.from(args).map(function(arg) {
-      const str = Object.prototype.toString.apply(arg),
-        primitives = /^\[object (Boolean|String|RegExp|Number)/;
+      const str = Object.prototype.toString.apply(arg);
+      const primitives = /^\[object (Boolean|String|RegExp|Number)/;
 
       // All falsey values are either primitives, `null`, or `undefined.
       if (!arg || str.match(primitives)) {
@@ -709,14 +742,14 @@ getJasmineRequireObj().util = function(j$) {
       } else if (str === '[object Date]') {
         return new Date(arg.valueOf());
       } else {
-        return j$.util.clone(arg);
+        return private$.util.shallowCopy(arg);
       }
     });
   };
 
   util.getPropertyDescriptor = function(obj, methodName) {
-    let descriptor,
-      proto = obj;
+    let descriptor;
+    let proto = obj;
 
     do {
       descriptor = Object.getOwnPropertyDescriptor(proto, methodName);
@@ -726,12 +759,8 @@ getJasmineRequireObj().util = function(j$) {
     return descriptor;
   };
 
-  util.has = function(obj, key) {
-    return Object.prototype.hasOwnProperty.call(obj, key);
-  };
-
   function callerFile() {
-    const trace = new j$.StackTrace(new Error());
+    const trace = new private$.StackTrace(new Error());
     return trace.frames[1].file;
   }
 
@@ -762,15 +791,35 @@ getJasmineRequireObj().util = function(j$) {
     }
   };
 
+  util.assertReporterCloneable = function(v, msgPrefix) {
+    try {
+      // Reporter events are cloned internally via structuredClone, and it's
+      // common for reporters (including jasmine-browser-runner's) to JSON
+      // serialize them.
+      JSON.stringify(structuredClone(v));
+    } catch (e) {
+      throw new Error(`${msgPrefix} can't be cloned`, { cause: e });
+    }
+  };
+
+  util.isStartOfSurrogatePair = function(s, i) {
+    // Subscripting works on UTF-16 code units, not characters.
+    // That's what we want.
+    return i + 1 < s.length && s[i] >= '\uD800' && s[i] <= '\uDBFF';
+  };
+
   return util;
 };
 
-getJasmineRequireObj().Spec = function(j$) {
+getJasmineRequireObj().Spec = function(j$, private$) {
+  'use strict';
+
   class Spec {
     #autoCleanClosures;
     #throwOnExpectationFailure;
     #timer;
     #metadata;
+    #executionState;
 
     constructor(attrs) {
       this.expectationFactory = attrs.expectationFactory;
@@ -802,44 +851,47 @@ getJasmineRequireObj().Spec = function(j$) {
       this.#throwOnExpectationFailure = !!attrs.throwOnExpectationFailure;
       this.#timer = attrs.timer || new j$.Timer();
 
+      this.reset();
+
       if (!this.queueableFn.fn) {
         this.exclude();
       }
-
-      this.reset();
     }
 
     addExpectationResult(passed, data, isError) {
-      const expectationResult = j$.buildExpectationResult(data);
+      const expectationResult = private$.buildExpectationResult(data);
 
       if (passed) {
-        this.result.passedExpectations.push(expectationResult);
+        this.#executionState.passedExpectations.push(expectationResult);
       } else {
         if (this.reportedDone) {
           this.onLateError(expectationResult);
         } else {
-          this.result.failedExpectations.push(expectationResult);
-
-          // TODO: refactor so that we don't need to override cached status
-          if (this.result.status) {
-            this.result.status = 'failed';
-          }
+          this.#executionState.failedExpectations.push(expectationResult);
         }
 
         if (this.#throwOnExpectationFailure && !isError) {
-          throw new j$.errors.ExpectationFailed();
+          throw new private$.errors.ExpectationFailed();
         }
       }
     }
 
     getSpecProperty(key) {
-      this.result.properties = this.result.properties || {};
-      return this.result.properties[key];
+      this.#executionState.properties = this.#executionState.properties || {};
+      return this.#executionState.properties[key];
     }
 
     setSpecProperty(key, value) {
-      this.result.properties = this.result.properties || {};
-      this.result.properties[key] = value;
+      // Key and value will eventually be cloned during reporting. The error
+      // thrown at that point if they aren't cloneable isn't very helpful.
+      // Throw a better one now.
+      if (!private$.isString(key)) {
+        throw new Error('Key must be a string');
+      }
+      private$.util.assertReporterCloneable(value, 'Value');
+
+      this.#executionState.properties = this.#executionState.properties || {};
+      this.#executionState.properties[key] = value;
     }
 
     executionStarted() {
@@ -847,21 +899,73 @@ getJasmineRequireObj().Spec = function(j$) {
     }
 
     executionFinished(excluded, failSpecWithNoExp) {
+      this.#executionState.dynamicallyExcluded = excluded;
+      this.#executionState.requireExpectations = failSpecWithNoExp;
+
       if (this.#autoCleanClosures) {
         this.queueableFn.fn = null;
       }
 
-      this.result.status = this.#status(excluded, failSpecWithNoExp);
-      this.result.duration = this.#timer.elapsed();
+      this.#executionState.duration = this.#timer.elapsed();
 
-      if (this.result.status !== 'failed') {
-        this.result.debugLogs = null;
+      if (this.status() !== 'failed') {
+        this.#executionState.debugLogs = null;
       }
     }
 
+    hadBeforeAllFailure() {
+      this.addExpectationResult(
+        false,
+        {
+          passed: false,
+          message:
+            'Not run because a beforeAll function failed. The ' +
+            'beforeAll failure will be reported on the suite that ' +
+            'caused it.'
+        },
+        true
+      );
+    }
+
     reset() {
+      this.#executionState = {
+        failedExpectations: [],
+        passedExpectations: [],
+        deprecationWarnings: [],
+        pendingReason: this.excludeMessage || '',
+        notApplicableReason: '',
+        duration: null,
+        properties: null,
+        debugLogs: null,
+        // TODO: better naming. Don't make 'excluded' mean two things.
+        dynamicallyExcluded: false,
+        requireExpectations: false,
+        markedPending: this.markedExcluding
+      };
+      this.reportedDone = false;
+    }
+
+    startedEvent() {
       /**
-       * @typedef SpecResult
+       * @typedef SpecStartedEvent
+       * @property {String} id - The unique id of this spec.
+       * @property {String} description - The description passed to the {@link it} that created this spec.
+       * @property {String} fullName - The full description including all ancestors of this spec.
+       * @property {String|null} parentSuiteId - The ID of the suite containing this spec, or null if this spec is not in a describe().
+       * @property {String} filename - Deprecated. The name of the file the spec was defined in.
+       * Note: The value may be incorrect if zone.js is installed or
+       * `it`/`fit`/`xit` have been replaced with versions that don't maintain the
+       *  same call stack height as the originals. This property may be removed in
+       *  a future version unless there is enough user interest in keeping it.
+       *  See {@link https://github.com/jasmine/jasmine/issues/2065}.
+       * @since 2.0.0
+       */
+      return this.#commonEventFields();
+    }
+
+    doneEvent() {
+      /**
+       * @typedef SpecDoneEvent
        * @property {String} id - The unique id of this spec.
        * @property {String} description - The description passed to the {@link it} that created this spec.
        * @property {String} fullName - The full description including all ancestors of this spec.
@@ -875,37 +979,57 @@ getJasmineRequireObj().Spec = function(j$) {
        * @property {ExpectationResult[]} passedExpectations - The list of expectations that passed during execution of this spec.
        * @property {ExpectationResult[]} deprecationWarnings - The list of deprecation warnings that occurred during execution this spec.
        * @property {String} pendingReason - If the spec is {@link pending}, this will be the reason.
-       * @property {String} status - Once the spec has completed, this string represents the pass/fail status of this spec.
+       * @property {String} notApplicableReason - If the spec is {@link notApplicable}, this will be the reason.
+       * @property {String} status - The result of this spec. May be 'passed', 'failed', 'pending', 'notApplicable', or 'excluded'.
        * @property {number} duration - The time in ms used by the spec execution, including any before/afterEach.
        * @property {Object} properties - User-supplied properties, if any, that were set using {@link Env#setSpecProperty}
        * @property {DebugLogEntry[]|null} debugLogs - Messages, if any, that were logged using {@link jasmine.debugLog} during a failing spec.
        * @since 2.0.0
        */
-      this.result = {
+      const event = {
+        ...this.#commonEventFields(),
+        status: this.status()
+      };
+      const toCopy = [
+        'failedExpectations',
+        'passedExpectations',
+        'deprecationWarnings',
+        'pendingReason',
+        'notApplicableReason',
+        'duration',
+        'properties',
+        'debugLogs'
+      ];
+
+      for (const k of toCopy) {
+        event[k] = this.#executionState[k];
+      }
+
+      return event;
+    }
+
+    #commonEventFields() {
+      return {
         id: this.id,
         description: this.description,
         fullName: this.getFullName(),
         parentSuiteId: this.parentSuiteId,
-        filename: this.filename,
-        failedExpectations: [],
-        passedExpectations: [],
-        deprecationWarnings: [],
-        pendingReason: this.excludeMessage || '',
-        duration: null,
-        properties: null,
-        debugLogs: null
+        filename: this.filename
       };
-      this.markedPending = this.markedExcluding;
-      this.reportedDone = false;
     }
 
     handleException(e) {
-      if (Spec.isPendingSpecException(e)) {
-        this.pend(extractCustomPendingMessage(e));
+      if (e instanceof private$.errors.PendingSpecException) {
+        this.pend(e.message);
         return;
       }
 
-      if (e instanceof j$.errors.ExpectationFailed) {
+      if (e instanceof private$.errors.NotApplicableSpecException) {
+        this.#markNotApplicable(e.message);
+        return;
+      }
+
+      if (e instanceof private$.errors.ExpectationFailed) {
         return;
       }
 
@@ -914,8 +1038,6 @@ getJasmineRequireObj().Spec = function(j$) {
         {
           matcherName: '',
           passed: false,
-          expected: '',
-          actual: '',
           error: e
         },
         true
@@ -923,31 +1045,41 @@ getJasmineRequireObj().Spec = function(j$) {
     }
 
     pend(message) {
-      this.markedPending = true;
+      this.#executionState.markedPending = true;
       if (message) {
-        this.result.pendingReason = message;
+        this.#executionState.pendingReason = message;
       }
+    }
+
+    get markedPending() {
+      return this.#executionState.markedPending;
     }
 
     // Like pend(), but pending state will survive reset().
     // Useful for fit, xit, where pending state remains.
     exclude(message) {
       this.markedExcluding = true;
-      if (this.message) {
+      if (message) {
         this.excludeMessage = message;
       }
       this.pend(message);
     }
 
-    // TODO: ensure that all access to result goes through .getResult()
-    // so that the status is correct.
-    getResult() {
-      this.result.status = this.#status();
-      return this.result;
+    // Like pend(), but the intent and reporting are different. A notApplicable
+    // spec is never expected to pass in this environment/configuration/etc.
+    #markNotApplicable(reason) {
+      if (!reason) {
+        // Shouldn't happen, but coerce to something truthy if it did
+        // That way we don't need to track whether the spec was marked
+        // not applicable separately from tracking the reason.
+        reason = 'unspecified reason';
+      }
+
+      this.#executionState.notApplicableReason = reason;
     }
 
-    #status(excluded, failSpecWithNoExpectations) {
-      if (excluded === true) {
+    status() {
+      if (this.#executionState.dynamicallyExcluded) {
         return 'excluded';
       }
 
@@ -955,11 +1087,15 @@ getJasmineRequireObj().Spec = function(j$) {
         return 'pending';
       }
 
+      if (this.#executionState.notApplicableReason) {
+        return 'notApplicable';
+      }
+
       if (
-        this.result.failedExpectations.length > 0 ||
-        (failSpecWithNoExpectations &&
-          this.result.failedExpectations.length +
-            this.result.passedExpectations.length ===
+        this.#executionState.failedExpectations.length > 0 ||
+        (this.#executionState.requireExpectations &&
+          this.#executionState.failedExpectations.length +
+            this.#executionState.passedExpectations.length ===
             0)
       ) {
         return 'failed';
@@ -976,14 +1112,14 @@ getJasmineRequireObj().Spec = function(j$) {
       if (typeof deprecation === 'string') {
         deprecation = { message: deprecation };
       }
-      this.result.deprecationWarnings.push(
-        j$.buildExpectationResult(deprecation)
+      this.#executionState.deprecationWarnings.push(
+        private$.buildExpectationResult(deprecation)
       );
     }
 
     debugLog(msg) {
-      if (!this.result.debugLogs) {
-        this.result.debugLogs = [];
+      if (!this.#executionState.debugLogs) {
+        this.#executionState.debugLogs = [];
       }
 
       /**
@@ -992,7 +1128,7 @@ getJasmineRequireObj().Spec = function(j$) {
        * @property {number} timestamp - The time when the entry was added, in
        * milliseconds from the spec's start time
        */
-      this.result.debugLogs.push({
+      this.#executionState.debugLogs.push({
         message: msg,
         timestamp: this.#timer.elapsed()
       });
@@ -1065,29 +1201,12 @@ getJasmineRequireObj().Spec = function(j$) {
     }
   }
 
-  const extractCustomPendingMessage = function(e) {
-    const fullMessage = e.toString(),
-      boilerplateStart = fullMessage.indexOf(Spec.pendingSpecExceptionMessage),
-      boilerplateEnd =
-        boilerplateStart + Spec.pendingSpecExceptionMessage.length;
-
-    return fullMessage.slice(boilerplateEnd);
-  };
-
-  Spec.pendingSpecExceptionMessage = '=> marked Pending';
-
-  Spec.isPendingSpecException = function(e) {
-    return !!(
-      e &&
-      e.toString &&
-      e.toString().indexOf(Spec.pendingSpecExceptionMessage) !== -1
-    );
-  };
-
   return Spec;
 };
 
 getJasmineRequireObj().Order = function() {
+  'use strict';
+
   function Order(options) {
     this.random = 'random' in options ? options.random : true;
     const seed = (this.seed = options.seed || generateSeed());
@@ -1131,7 +1250,9 @@ getJasmineRequireObj().Order = function() {
   return Order;
 };
 
-getJasmineRequireObj().Env = function(j$) {
+getJasmineRequireObj().Env = function(j$, private$) {
+  'use strict';
+
   const DEFAULT_IT_DESCRIBE_STACK_DEPTH = 3;
 
   /**
@@ -1146,22 +1267,22 @@ getJasmineRequireObj().Env = function(j$) {
     envOptions = envOptions || {};
 
     const self = this;
-    const GlobalErrors = envOptions.GlobalErrors || j$.GlobalErrors;
+    const GlobalErrors = envOptions.GlobalErrors || private$.GlobalErrors;
     const global = envOptions.global || j$.getGlobal();
 
     const realSetTimeout = global.setTimeout;
     const realClearTimeout = global.clearTimeout;
-    const clearStack = j$.getClearStack(global);
-    this.clock = new j$.Clock(
+    const stackClearer = private$.getStackClearer(global);
+    this.clock = new private$.Clock(
       global,
       function() {
-        return new j$.DelayedFunctionScheduler();
+        return new private$.DelayedFunctionScheduler();
       },
-      new j$.MockDate(global)
+      new private$.MockDate(global)
     );
 
     const globalErrors = new GlobalErrors(
-      undefined,
+      global,
       // Configuration is late-bound because GlobalErrors needs to be constructed
       // before it's set to detect load-time errors in browsers
       () => this.configuration()
@@ -1185,7 +1306,7 @@ getJasmineRequireObj().Env = function(j$) {
       };
     })();
 
-    const runableResources = new j$.RunableResources({
+    const runableResources = new private$.RunableResources({
       getCurrentRunableId: function() {
         const r = runner.currentRunable();
         return r ? r.id : null;
@@ -1198,18 +1319,22 @@ getJasmineRequireObj().Env = function(j$) {
     let runner;
     let parallelLoadingState = null; // 'specs', 'helpers', or null for non-parallel
 
-    const config = new j$.Configuration();
+    const config = new private$.Configuration({
+      deprecated: function() {
+        return self.deprecated.apply(self, arguments);
+      }
+    });
 
     if (!envOptions.suppressLoadErrors) {
       installGlobalErrors();
-      globalErrors.pushListener(function loadtimeErrorHandler(error, event) {
-        topSuite.result.failedExpectations.push({
+      globalErrors.pushListener(function loadtimeErrorHandler(error) {
+        topSuite.addExpectationResult(false, {
           passed: false,
           globalErrorType: 'load',
-          message: error ? error.message : event.message,
-          stack: error && error.stack,
-          filename: event && event.filename,
-          lineno: event && event.lineno
+          message: error.message,
+          stack: error.stack,
+          filename: error.filename,
+          lineno: error.lineno
         });
       });
     }
@@ -1230,6 +1355,7 @@ getJasmineRequireObj().Env = function(j$) {
 
       config.update(changes);
       deprecator.verboseDeprecations(config.verboseDeprecations);
+      stackClearer.setSafariYieldStrategy(config.safariYieldStrategy);
     };
 
     /**
@@ -1267,11 +1393,11 @@ getJasmineRequireObj().Env = function(j$) {
       runableResources.customObjectFormatters().push(formatter);
     };
 
-    j$.Expectation.addCoreMatchers(j$.matchers);
-    j$.Expectation.addAsyncCoreMatchers(j$.asyncMatchers);
+    private$.Expectation.addCoreMatchers(private$.matchers);
+    private$.Expectation.addAsyncCoreMatchers(private$.asyncMatchers);
 
     const expectationFactory = function(actual, spec) {
-      return j$.Expectation.factory({
+      return private$.Expectation.factory({
         matchersUtil: runableResources.makeMatchersUtil(),
         customMatchers: runableResources.customMatchers(),
         actual: actual,
@@ -1293,30 +1419,18 @@ getJasmineRequireObj().Env = function(j$) {
          * {@link throwUnless}. Properties of this error are a subset of the
          * properties of {@link ExpectationResult} and have the same values.
          *
-         * Note: The expected and actual properties are deprecated and may be removed
-         * in a future release. In many Jasmine configurations they are passed
-         * through JSON serialization and deserialization, which is inherently
-         * lossy. In such cases, the expected and actual values may be placeholders
-         * or approximations of the original objects.
-         *
          * @property {String} matcherName - The name of the matcher that was executed for this expectation.
          * @property {String} message - The failure message for the expectation.
-         * @property {Boolean} passed - Whether the expectation passed or failed.
-         * @property {Object} expected - Deprecated. If the expectation failed, what was the expected value.
-         * @property {Object} actual - Deprecated. If the expectation failed, what actual value was produced.
          */
         const error = new Error(result.message);
-        error.passed = result.passed;
         error.message = result.message;
-        error.expected = result.expected;
-        error.actual = result.actual;
         error.matcherName = result.matcherName;
         throw error;
       }
     };
 
     const throwUnlessFactory = function(actual, spec) {
-      return j$.Expectation.factory({
+      return private$.Expectation.factory({
         matchersUtil: runableResources.makeMatchersUtil(),
         customMatchers: runableResources.customMatchers(),
         actual: actual,
@@ -1325,7 +1439,7 @@ getJasmineRequireObj().Env = function(j$) {
     };
 
     const throwUnlessAsyncFactory = function(actual, spec) {
-      return j$.Expectation.asyncFactory({
+      return private$.Expectation.asyncFactory({
         matchersUtil: runableResources.makeMatchersUtil(),
         customAsyncMatchers: runableResources.customAsyncMatchers(),
         actual: actual,
@@ -1340,7 +1454,7 @@ getJasmineRequireObj().Env = function(j$) {
         error.matcherName !== undefined && error.passed !== undefined;
       const result = isExpectationResult
         ? error
-        : j$.buildExpectationResult({
+        : private$.buildExpectationResult({
             error,
             passed: false,
             matcherName: '',
@@ -1375,7 +1489,7 @@ getJasmineRequireObj().Env = function(j$) {
         '2. Was done() invoked before an async operation completed?\n' +
         '3. Did an expectation follow a call to done()?';
 
-      topSuite.result.failedExpectations.push(delayedExpectationResult);
+      topSuite.addExpectationResult(false, delayedExpectationResult);
     }
 
     function routeLateFailure(expectationResult) {
@@ -1387,21 +1501,21 @@ getJasmineRequireObj().Env = function(j$) {
             expectationResult.globalErrorType = 'lateError';
           }
 
-          r.result.failedExpectations.push(expectationResult);
+          r.addExpectationResult(false, expectationResult);
           return;
         }
       }
 
       // If we get here, all results have been reported and there's nothing we
       // can do except log the result and hope the user sees it.
-      // eslint-disable-next-line no-console
-      console.error('Jasmine received a result after the suite finished:');
-      // eslint-disable-next-line no-console
-      console.error(expectationResult);
+      private$.consoleError(
+        'Jasmine received a result after the suite finished:'
+      );
+      private$.consoleError(expectationResult);
     }
 
     const asyncExpectationFactory = function(actual, spec, runableType) {
-      return j$.Expectation.asyncFactory({
+      return private$.Expectation.asyncFactory({
         matchersUtil: runableResources.makeMatchersUtil(),
         customAsyncMatchers: runableResources.customAsyncMatchers(),
         actual: actual,
@@ -1438,13 +1552,16 @@ getJasmineRequireObj().Env = function(j$) {
      * @param {String|Error} deprecation The deprecation message
      * @param {Object} [options] Optional extra options, as described above
      */
-    this.deprecated = function(deprecation, options) {
-      const runable = runner.currentRunable() || topSuite;
-      deprecator.addDeprecationWarning(runable, deprecation, options);
-    };
+    Object.defineProperty(this, 'deprecated', {
+      enumerable: true,
+      value: function(deprecation, options) {
+        const runable = runner.currentRunable() || topSuite;
+        deprecator.addDeprecationWarning(runable, deprecation, options);
+      }
+    });
 
     function runQueue(options) {
-      options.clearStack = options.clearStack || clearStack;
+      options.clearStack = options.clearStack || stackClearer;
       options.timeout = {
         setTimeout: realSetTimeout,
         clearTimeout: realClearTimeout
@@ -1457,10 +1574,10 @@ getJasmineRequireObj().Env = function(j$) {
           (runner.currentRunable() || topSuite).handleException(e);
         };
 
-      new j$.QueueRunner(options).execute();
+      new private$.QueueRunner(options).execute();
     }
 
-    const suiteBuilder = new j$.SuiteBuilder({
+    const suiteBuilder = new private$.SuiteBuilder({
       env: this,
       expectationFactory,
       asyncExpectationFactory,
@@ -1468,7 +1585,8 @@ getJasmineRequireObj().Env = function(j$) {
       runQueue
     });
     topSuite = suiteBuilder.topSuite;
-    const deprecator = new j$.Deprecator(topSuite);
+    const deprecator =
+      envOptions?.deprecator ?? new private$.Deprecator(topSuite);
 
     /**
      * Provides the root suite, through which all suites and specs can be
@@ -1488,23 +1606,23 @@ getJasmineRequireObj().Env = function(j$) {
      * @interface Reporter
      * @see custom_reporter
      */
-    reportDispatcher = new j$.ReportDispatcher(
-      j$.reporterEvents,
+    reportDispatcher = new private$.ReportDispatcher(
+      private$.reporterEvents,
       function(options) {
-        options.SkipPolicy = j$.NeverSkipPolicy;
+        options.SkipPolicy = private$.NeverSkipPolicy;
         return runQueue(options);
       },
       recordLateError
     );
 
-    runner = new j$.Runner({
+    runner = new private$.Runner({
       topSuite,
       totalSpecsDefined: () => suiteBuilder.totalSpecsDefined,
       focusedRunables: () => suiteBuilder.focusedRunables,
       runableResources,
       reportDispatcher,
       runQueue,
-      TreeProcessor: j$.TreeProcessor,
+      TreeProcessor: private$.TreeProcessor,
       globalErrors,
       getConfig: () => config
     });
@@ -1546,6 +1664,14 @@ getJasmineRequireObj().Env = function(j$) {
      */
     this.execute = async function(runablesToRun) {
       installGlobalErrors();
+
+      // Karma incorrectly loads jasmine-core as an ES module. It isn't one,
+      // and we don't test that configuration. Warn about it.
+      if (private$.loadedAsBrowserEsm) {
+        this.deprecated(
+          "jasmine-core isn't an ES module but it was loaded as one. This is not a supported configuration."
+        );
+      }
 
       if (parallelLoadingState) {
         validateConfigForParallel();
@@ -1670,7 +1796,7 @@ getJasmineRequireObj().Env = function(j$) {
       try {
         const maybePromise = fn(spy);
 
-        if (!j$.isPromiseLike(maybePromise)) {
+        if (!private$.isPromiseLike(maybePromise)) {
           throw new Error(
             'The callback to spyOnGlobalErrorsAsync must be an async or promise-returning function'
           );
@@ -1776,7 +1902,7 @@ getJasmineRequireObj().Env = function(j$) {
     }
 
     /**
-     * Get a user-defined property as part of the properties field of {@link SpecResult}
+     * Get a user-defined property as part of the properties field of {@link SpecDoneEvent}
      * @name Env#getSpecProperty
      * @since 5.10.0
      * @function
@@ -1913,11 +2039,16 @@ getJasmineRequireObj().Env = function(j$) {
     };
 
     this.pending = function(message) {
-      let fullMessage = j$.Spec.pendingSpecExceptionMessage;
-      if (message) {
-        fullMessage += message;
+      throw new private$.errors.PendingSpecException(message ?? '');
+    };
+
+    this.notApplicable = function(message) {
+      if (!message) {
+        // Should already have been enforced by env, but make sure.
+        throw new Error('A reason why the spec is not applicable is required');
       }
-      throw fullMessage;
+
+      throw new private$.errors.NotApplicableSpecException(message);
     };
 
     this.fail = function(error) {
@@ -1932,7 +2063,7 @@ getJasmineRequireObj().Env = function(j$) {
         message += ': ';
         if (error.message) {
           message += error.message;
-        } else if (j$.isString_(error)) {
+        } else if (private$.isString(error)) {
           message += error;
         } else {
           // pretty print all kind of objects. This includes arrays.
@@ -1955,153 +2086,36 @@ getJasmineRequireObj().Env = function(j$) {
       }
     };
 
+    this.pp = function(value) {
+      const pp = runner.currentRunable()
+        ? runableResources.makePrettyPrinter()
+        : private$.basicPrettyPrinter;
+      return pp(value);
+    };
+
     this.cleanup_ = function() {
       uninstallGlobalErrors();
     };
+
+    Object.freeze(this);
   }
 
   function indirectCallerFilename(depth) {
-    const frames = new j$.StackTrace(new Error()).frames;
+    const frames = new private$.StackTrace(new Error()).frames;
     // The specified frame should always exist except in Jasmine's own tests,
     // which bypass the global it/describe layer, but could be absent in case
     // of misconfiguration. Don't crash if it's absent.
     return frames[depth] && frames[depth].file;
   }
 
+  Object.freeze(Env);
+  Object.freeze(Env.prototype);
   return Env;
 };
 
-getJasmineRequireObj().JsApiReporter = function(j$) {
-  /**
-   * @name jsApiReporter
-   * @classdesc {@link Reporter} added by default in `boot.js` to record results for retrieval in javascript code. An instance is made available as `jsApiReporter` on the global object.
-   * @class
-   * @hideconstructor
-   */
-  function JsApiReporter(options) {
-    const timer = options.timer || new j$.Timer();
-    let status = 'loaded';
+getJasmineRequireObj().AllOf = function(j$, private$) {
+  'use strict';
 
-    this.started = false;
-    this.finished = false;
-    this.runDetails = {};
-
-    this.jasmineStarted = function() {
-      this.started = true;
-      status = 'started';
-      timer.start();
-    };
-
-    let executionTime;
-
-    this.jasmineDone = function(runDetails) {
-      this.finished = true;
-      this.runDetails = runDetails;
-      executionTime = timer.elapsed();
-      status = 'done';
-    };
-
-    /**
-     * Get the current status for the Jasmine environment.
-     * @name jsApiReporter#status
-     * @since 2.0.0
-     * @function
-     * @return {String} - One of `loaded`, `started`, or `done`
-     */
-    this.status = function() {
-      return status;
-    };
-
-    const suites = [],
-      suites_hash = {};
-
-    this.suiteStarted = function(result) {
-      suites_hash[result.id] = result;
-    };
-
-    this.suiteDone = function(result) {
-      storeSuite(result);
-    };
-
-    /**
-     * Get the results for a set of suites.
-     *
-     * Retrievable in slices for easier serialization.
-     * @name jsApiReporter#suiteResults
-     * @since 2.1.0
-     * @function
-     * @param {Number} index - The position in the suites list to start from.
-     * @param {Number} length - Maximum number of suite results to return.
-     * @return {SuiteResult[]}
-     */
-    this.suiteResults = function(index, length) {
-      return suites.slice(index, index + length);
-    };
-
-    function storeSuite(result) {
-      suites.push(result);
-      suites_hash[result.id] = result;
-    }
-
-    /**
-     * Get all of the suites in a single object, with their `id` as the key.
-     * @name jsApiReporter#suites
-     * @since 2.0.0
-     * @function
-     * @return {Object} - Map of suite id to {@link SuiteResult}
-     */
-    this.suites = function() {
-      return suites_hash;
-    };
-
-    const specs = [];
-
-    this.specDone = function(result) {
-      specs.push(result);
-    };
-
-    /**
-     * Get the results for a set of specs.
-     *
-     * Retrievable in slices for easier serialization.
-     * @name jsApiReporter#specResults
-     * @since 2.0.0
-     * @function
-     * @param {Number} index - The position in the specs list to start from.
-     * @param {Number} length - Maximum number of specs results to return.
-     * @return {SpecResult[]}
-     */
-    this.specResults = function(index, length) {
-      return specs.slice(index, index + length);
-    };
-
-    /**
-     * Get all spec results.
-     * @name jsApiReporter#specs
-     * @since 2.0.0
-     * @function
-     * @return {SpecResult[]}
-     */
-    this.specs = function() {
-      return specs;
-    };
-
-    /**
-     * Get the number of milliseconds it took for the full Jasmine suite to run.
-     * @name jsApiReporter#executionTime
-     * @since 2.0.0
-     * @function
-     * @return {Number}
-     */
-    this.executionTime = function() {
-      return executionTime;
-    };
-  }
-
-  return JsApiReporter;
-};
-
-getJasmineRequireObj().AllOf = function(j$) {
   function AllOf() {
     const expectedValues = Array.from(arguments);
     if (expectedValues.length === 0) {
@@ -2129,7 +2143,9 @@ getJasmineRequireObj().AllOf = function(j$) {
   return AllOf;
 };
 
-getJasmineRequireObj().Any = function(j$) {
+getJasmineRequireObj().Any = function(j$, private$) {
+  'use strict';
+
   function Any(expectedObject) {
     if (typeof expectedObject === 'undefined') {
       throw new TypeError(
@@ -2165,17 +2181,23 @@ getJasmineRequireObj().Any = function(j$) {
       return typeof other == 'symbol';
     }
 
+    if (this.expectedObject == BigInt) {
+      return typeof other == 'bigint';
+    }
+
     return other instanceof this.expectedObject;
   };
 
   Any.prototype.jasmineToString = function() {
-    return '<jasmine.any(' + j$.fnNameFor(this.expectedObject) + ')>';
+    return '<jasmine.any(' + private$.fnNameFor(this.expectedObject) + ')>';
   };
 
   return Any;
 };
 
-getJasmineRequireObj().Anything = function(j$) {
+getJasmineRequireObj().Anything = function(j$, private$) {
+  'use strict';
+
   function Anything() {}
 
   Anything.prototype.asymmetricMatch = function(other) {
@@ -2189,16 +2211,18 @@ getJasmineRequireObj().Anything = function(j$) {
   return Anything;
 };
 
-getJasmineRequireObj().ArrayContaining = function(j$) {
+getJasmineRequireObj().ArrayContaining = function(j$, private$) {
+  'use strict';
+
   function ArrayContaining(sample) {
     this.sample = sample;
   }
 
   ArrayContaining.prototype.asymmetricMatch = function(other, matchersUtil) {
-    if (!j$.isArray_(this.sample)) {
+    if (!Array.isArray(this.sample)) {
       throw new Error(
         'You must provide an array to arrayContaining, not ' +
-          j$.basicPrettyPrinter_(this.sample) +
+          private$.basicPrettyPrinter(this.sample) +
           '.'
       );
     }
@@ -2206,7 +2230,7 @@ getJasmineRequireObj().ArrayContaining = function(j$) {
     // If the actual parameter is not an array, we can fail immediately, since it couldn't
     // possibly be an "array containing" anything. However, we also want an empty sample
     // array to match anything, so we need to double-check we aren't in that case
-    if (!j$.isArray_(other) && this.sample.length > 0) {
+    if (!Array.isArray(other) && this.sample.length > 0) {
       return false;
     }
 
@@ -2226,7 +2250,9 @@ getJasmineRequireObj().ArrayContaining = function(j$) {
   return ArrayContaining;
 };
 
-getJasmineRequireObj().ArrayWithExactContents = function(j$) {
+getJasmineRequireObj().ArrayWithExactContents = function(j$, private$) {
+  'use strict';
+
   function ArrayWithExactContents(sample) {
     this.sample = sample;
   }
@@ -2235,10 +2261,10 @@ getJasmineRequireObj().ArrayWithExactContents = function(j$) {
     other,
     matchersUtil
   ) {
-    if (!j$.isArray_(this.sample)) {
+    if (!Array.isArray(this.sample)) {
       throw new Error(
         'You must provide an array to arrayWithExactContents, not ' +
-          j$.basicPrettyPrinter_(this.sample) +
+          private$.basicPrettyPrinter(this.sample) +
           '.'
       );
     }
@@ -2263,19 +2289,25 @@ getJasmineRequireObj().ArrayWithExactContents = function(j$) {
   return ArrayWithExactContents;
 };
 
-getJasmineRequireObj().Empty = function(j$) {
+getJasmineRequireObj().Empty = function(j$, private$) {
+  'use strict';
+
   function Empty() {}
 
   Empty.prototype.asymmetricMatch = function(other) {
-    if (j$.isString_(other) || j$.isArray_(other) || j$.isTypedArray_(other)) {
+    if (
+      private$.isString(other) ||
+      Array.isArray(other) ||
+      private$.isTypedArray(other)
+    ) {
       return other.length === 0;
     }
 
-    if (j$.isMap(other) || j$.isSet(other)) {
+    if (private$.isMap(other) || private$.isSet(other)) {
       return other.size === 0;
     }
 
-    if (j$.isObject_(other)) {
+    if (private$.isObject(other)) {
       return Object.keys(other).length === 0;
     }
     return false;
@@ -2288,7 +2320,9 @@ getJasmineRequireObj().Empty = function(j$) {
   return Empty;
 };
 
-getJasmineRequireObj().Falsy = function(j$) {
+getJasmineRequireObj().Falsy = function(j$, private$) {
+  'use strict';
+
   function Falsy() {}
 
   Falsy.prototype.asymmetricMatch = function(other) {
@@ -2302,7 +2336,9 @@ getJasmineRequireObj().Falsy = function(j$) {
   return Falsy;
 };
 
-getJasmineRequireObj().Is = function(j$) {
+getJasmineRequireObj().Is = function(j$, private$) {
+  'use strict';
+
   class Is {
     constructor(expected) {
       this.expected_ = expected;
@@ -2320,12 +2356,14 @@ getJasmineRequireObj().Is = function(j$) {
   return Is;
 };
 
-getJasmineRequireObj().MapContaining = function(j$) {
+getJasmineRequireObj().MapContaining = function(j$, private$) {
+  'use strict';
+
   function MapContaining(sample) {
-    if (!j$.isMap(sample)) {
+    if (!private$.isMap(sample)) {
       throw new Error(
         'You must provide a map to `mapContaining`, not ' +
-          j$.basicPrettyPrinter_(sample)
+          private$.basicPrettyPrinter(sample)
       );
     }
 
@@ -2333,7 +2371,7 @@ getJasmineRequireObj().MapContaining = function(j$) {
   }
 
   MapContaining.prototype.asymmetricMatch = function(other, matchersUtil) {
-    if (!j$.isMap(other)) {
+    if (!private$.isMap(other)) {
       return false;
     }
 
@@ -2366,19 +2404,25 @@ getJasmineRequireObj().MapContaining = function(j$) {
   return MapContaining;
 };
 
-getJasmineRequireObj().NotEmpty = function(j$) {
+getJasmineRequireObj().NotEmpty = function(j$, private$) {
+  'use strict';
+
   function NotEmpty() {}
 
   NotEmpty.prototype.asymmetricMatch = function(other) {
-    if (j$.isString_(other) || j$.isArray_(other) || j$.isTypedArray_(other)) {
+    if (
+      private$.isString(other) ||
+      Array.isArray(other) ||
+      private$.isTypedArray(other)
+    ) {
       return other.length !== 0;
     }
 
-    if (j$.isMap(other) || j$.isSet(other)) {
+    if (private$.isMap(other) || private$.isSet(other)) {
       return other.size !== 0;
     }
 
-    if (j$.isObject_(other)) {
+    if (private$.isObject(other)) {
       return Object.keys(other).length !== 0;
     }
 
@@ -2392,7 +2436,9 @@ getJasmineRequireObj().NotEmpty = function(j$) {
   return NotEmpty;
 };
 
-getJasmineRequireObj().ObjectContaining = function(j$) {
+getJasmineRequireObj().ObjectContaining = function(j$, private$) {
+  'use strict';
+
   function ObjectContaining(sample) {
     this.sample = sample;
   }
@@ -2434,7 +2480,7 @@ getJasmineRequireObj().ObjectContaining = function(j$) {
   };
 
   ObjectContaining.prototype.valuesForDiff_ = function(other, pp) {
-    if (!j$.isObject_(other)) {
+    if (!private$.isObject(other)) {
       return {
         self: this.jasmineToString(pp),
         other: other
@@ -2461,12 +2507,14 @@ getJasmineRequireObj().ObjectContaining = function(j$) {
   return ObjectContaining;
 };
 
-getJasmineRequireObj().SetContaining = function(j$) {
+getJasmineRequireObj().SetContaining = function(j$, private$) {
+  'use strict';
+
   function SetContaining(sample) {
-    if (!j$.isSet(sample)) {
+    if (!private$.isSet(sample)) {
       throw new Error(
         'You must provide a set to `setContaining`, not ' +
-          j$.basicPrettyPrinter_(sample)
+          private$.basicPrettyPrinter(sample)
       );
     }
 
@@ -2474,7 +2522,7 @@ getJasmineRequireObj().SetContaining = function(j$) {
   }
 
   SetContaining.prototype.asymmetricMatch = function(other, matchersUtil) {
-    if (!j$.isSet(other)) {
+    if (!private$.isSet(other)) {
       return false;
     }
 
@@ -2505,9 +2553,11 @@ getJasmineRequireObj().SetContaining = function(j$) {
   return SetContaining;
 };
 
-getJasmineRequireObj().StringContaining = function(j$) {
+getJasmineRequireObj().StringContaining = function(j$, private$) {
+  'use strict';
+
   function StringContaining(expected) {
-    if (!j$.isString_(expected)) {
+    if (!private$.isString(expected)) {
       throw new Error('Expected is not a String');
     }
 
@@ -2515,7 +2565,7 @@ getJasmineRequireObj().StringContaining = function(j$) {
   }
 
   StringContaining.prototype.asymmetricMatch = function(other) {
-    if (!j$.isString_(other)) {
+    if (!private$.isString(other)) {
       // Arrays, etc. don't match no matter what their indexOf returns.
       return false;
     }
@@ -2530,9 +2580,11 @@ getJasmineRequireObj().StringContaining = function(j$) {
   return StringContaining;
 };
 
-getJasmineRequireObj().StringMatching = function(j$) {
+getJasmineRequireObj().StringMatching = function(j$, private$) {
+  'use strict';
+
   function StringMatching(expected) {
-    if (!j$.isString_(expected) && !j$.isA_('RegExp', expected)) {
+    if (!private$.isString(expected) && !private$.isA('RegExp', expected)) {
       throw new Error('Expected is not a String or a RegExp');
     }
 
@@ -2550,7 +2602,9 @@ getJasmineRequireObj().StringMatching = function(j$) {
   return StringMatching;
 };
 
-getJasmineRequireObj().Truthy = function(j$) {
+getJasmineRequireObj().Truthy = function(j$, private$) {
+  'use strict';
+
   function Truthy() {}
 
   Truthy.prototype.asymmetricMatch = function(other) {
@@ -2565,27 +2619,20 @@ getJasmineRequireObj().Truthy = function(j$) {
 };
 
 //TODO: expectation result may make more sense as a presentation of an expectation.
-getJasmineRequireObj().buildExpectationResult = function(j$) {
+getJasmineRequireObj().buildExpectationResult = function(j$, private$) {
+  'use strict';
+
   function buildExpectationResult(options) {
-    const exceptionFormatter = new j$.ExceptionFormatter();
+    const exceptionFormatter = new private$.ExceptionFormatter();
 
     /**
      * Describes the result of evaluating an expectation
-     *
-     * Note: The expected and actual properties are deprecated and may be removed
-     * in a future release. In many Jasmine configurations they are passed
-     * through JSON serialization and deserialization, which is inherently
-     * lossy. In such cases, the expected and actual values may be placeholders
-     * or approximations of the original objects. jasmine-browser-runner 3.0 and
-     * later omits them entirely.
      *
      * @typedef ExpectationResult
      * @property {String} matcherName - The name of the matcher that was executed for this expectation.
      * @property {String} message - The failure message for the expectation.
      * @property {String} stack - The stack trace for the failure if available.
      * @property {Boolean} passed - Whether the expectation passed or failed.
-     * @property {Object} expected - Deprecated. If the expectation failed, what was the expected value.
-     * @property {Object} actual - Deprecated. If the expectation failed, what actual value was produced.
      * @property {String|undefined} globalErrorType - The type of an error that
      * is reported on the top suite. Valid values are undefined, "afterAll",
      * "load", "lateExpectation", and "lateError".
@@ -2594,25 +2641,24 @@ getJasmineRequireObj().buildExpectationResult = function(j$) {
       matcherName: options.matcherName,
       message: message(),
       stack: options.omitStackTrace ? '' : stack(),
-      passed: options.passed
+      passed: options.passed,
+      globalErrorType: options.globalErrorType
     };
 
-    if (!result.passed) {
-      result.expected = options.expected;
-      result.actual = options.actual;
+    if (options.filename !== undefined) {
+      result.filename = options.filename;
+    }
+    if (options.lineno !== undefined) {
+      result.lineno = options.lineno;
+    }
 
-      if (options.error && !j$.isString_(options.error)) {
+    if (!result.passed) {
+      if (options.error && !private$.isString(options.error)) {
         if ('code' in options.error) {
           result.code = options.error.code;
         }
 
-        if (
-          options.error.code === 'ERR_ASSERTION' &&
-          options.expected === '' &&
-          options.actual === ''
-        ) {
-          result.expected = options.error.expected;
-          result.actual = options.error.actual;
+        if (options.error.code === 'ERR_ASSERTION') {
           result.matcherName = 'assert ' + options.error.operator;
         }
       }
@@ -2656,7 +2702,9 @@ getJasmineRequireObj().buildExpectationResult = function(j$) {
   return buildExpectationResult;
 };
 
-getJasmineRequireObj().CallTracker = function(j$) {
+getJasmineRequireObj().CallTracker = function(j$, private$) {
+  'use strict';
+
   /**
    * @namespace Spy#calls
    * @since 2.0.0
@@ -2781,7 +2829,9 @@ getJasmineRequireObj().CallTracker = function(j$) {
      * @param {Function} [argsCloner] A function to use to clone the arguments. Defaults to a shallow cloning function.
      * @function
      */
-    this.saveArgumentsByValue = function(argsCloner = j$.util.cloneArgs) {
+    this.saveArgumentsByValue = function(
+      argsCloner = private$.util.shallowCopyArgs
+    ) {
       opts.cloneArgs = true;
       opts.argsCloner = argsCloner;
     };
@@ -2794,135 +2844,16 @@ getJasmineRequireObj().CallTracker = function(j$) {
   return CallTracker;
 };
 
-getJasmineRequireObj().clearStack = function(j$) {
-  const maxInlineCallCount = 10;
+getJasmineRequireObj().Clock = function(j$, private$) {
+  'use strict';
 
-  function browserQueueMicrotaskImpl(global) {
-    const unclampedSetTimeout = getUnclampedSetTimeout(global);
-    const { queueMicrotask } = global;
-    let currentCallCount = 0;
-    return function clearStack(fn) {
-      currentCallCount++;
-
-      if (currentCallCount < maxInlineCallCount) {
-        queueMicrotask(fn);
-      } else {
-        currentCallCount = 0;
-        unclampedSetTimeout(fn);
-      }
-    };
-  }
-
-  function nodeQueueMicrotaskImpl(global) {
-    const { queueMicrotask } = global;
-
-    return function(fn) {
-      queueMicrotask(fn);
-    };
-  }
-
-  function messageChannelImpl(global) {
-    const { setTimeout } = global;
-    const postMessage = getPostMessage(global);
-
-    let currentCallCount = 0;
-    return function clearStack(fn) {
-      currentCallCount++;
-
-      if (currentCallCount < maxInlineCallCount) {
-        postMessage(fn);
-      } else {
-        currentCallCount = 0;
-        setTimeout(fn);
-      }
-    };
-  }
-
-  function getUnclampedSetTimeout(global) {
-    const { setTimeout } = global;
-    if (!global.MessageChannel) {
-      return setTimeout;
-    }
-
-    const postMessage = getPostMessage(global);
-    return function unclampedSetTimeout(fn) {
-      postMessage(function() {
-        setTimeout(fn);
-      });
-    };
-  }
-
-  function getPostMessage(global) {
-    const { MessageChannel, setTimeout } = global;
-    const channel = new MessageChannel();
-    let head = {};
-    let tail = head;
-
-    let taskRunning = false;
-    channel.port1.onmessage = function() {
-      head = head.next;
-      const task = head.task;
-      delete head.task;
-
-      if (taskRunning) {
-        setTimeout(task, 0);
-      } else {
-        try {
-          taskRunning = true;
-          task();
-        } finally {
-          taskRunning = false;
-        }
-      }
-    };
-
-    return function postMessage(fn) {
-      tail = tail.next = { task: fn };
-      channel.port2.postMessage(0);
-    };
-  }
-
-  function getClearStack(global) {
-    const NODE_JS =
-      global.process &&
-      global.process.versions &&
-      typeof global.process.versions.node === 'string';
-
-    // Windows builds of WebKit have a fairly generic user agent string when no application name is provided:
-    // e.g. "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/605.1.15 (KHTML, like Gecko)"
-    const SAFARI_OR_WIN_WEBKIT =
-      global.navigator &&
-      /(^((?!chrome|android).)*safari)|(Win64; x64\) AppleWebKit\/[0-9.]+ \(KHTML, like Gecko\)$)/i.test(
-        global.navigator.userAgent
-      );
-
-    if (NODE_JS) {
-      // Unlike browsers, Node doesn't require us to do a periodic setTimeout
-      // so we avoid the overhead.
-      return nodeQueueMicrotaskImpl(global);
-    } else if (SAFARI_OR_WIN_WEBKIT || !global.MessageChannel /* tests */) {
-      // queueMicrotask is dramatically faster than MessageChannel in Safari
-      // and other WebKit-based browsers, such as the one distributed by Playwright
-      // to test Safari-like behavior on Windows.
-      // Some of our own integration tests provide a mock queueMicrotask in all
-      // environments because it's simpler to mock than MessageChannel.
-      return browserQueueMicrotaskImpl(global);
-    } else {
-      // MessageChannel is faster than queueMicrotask in supported browsers
-      // other than Safari.
-      return messageChannelImpl(global);
-    }
-  }
-
-  return getClearStack;
-};
-
-getJasmineRequireObj().Clock = function() {
   /* global process */
   const NODE_JS =
     typeof process !== 'undefined' &&
     process.versions &&
     typeof process.versions.node === 'string';
+
+  const IsMockClockTimingFn = Symbol('IsMockClockTimingFn');
 
   /**
    * @class Clock
@@ -3102,6 +3033,13 @@ callbacks to execute _before_ running the next one.
       advanceUntilModeChanges();
     };
 
+    setTimeout[IsMockClockTimingFn] = true;
+    clearTimeout[IsMockClockTimingFn] = true;
+    setInterval[IsMockClockTimingFn] = true;
+    clearInterval[IsMockClockTimingFn] = true;
+
+    Object.freeze(this);
+
     return this;
 
     // Advances the Clock's time until the mode changes.
@@ -3130,11 +3068,9 @@ callbacks to execute _before_ running the next one.
           return;
         }
 
-        if (!delayedFunctionScheduler.isEmpty()) {
-          delayedFunctionScheduler.runNextQueuedFunction(function(millis) {
-            mockDate.tick(millis);
-          });
-        }
+        delayedFunctionScheduler.runNextQueuedFunction(function(millis) {
+          mockDate.tick(millis);
+        });
       }
     }
 
@@ -3254,10 +3190,15 @@ callbacks to execute _before_ running the next one.
     return this;
   };
 
+  Clock.IsMockClockTimingFn = IsMockClockTimingFn;
+  Object.freeze(Clock);
+  Object.freeze(Clock.prototype);
   return Clock;
 };
 
-getJasmineRequireObj().CompleteOnFirstErrorSkipPolicy = function(j$) {
+getJasmineRequireObj().CompleteOnFirstErrorSkipPolicy = function(j$, private$) {
+  'use strict';
+
   function CompleteOnFirstErrorSkipPolicy(queueableFns) {
     this.queueableFns_ = queueableFns;
     this.erroredFnIx_ = null;
@@ -3309,7 +3250,9 @@ getJasmineRequireObj().CompleteOnFirstErrorSkipPolicy = function(j$) {
   return CompleteOnFirstErrorSkipPolicy;
 };
 
-getJasmineRequireObj().Configuration = function(j$) {
+getJasmineRequireObj().Configuration = function(j$, private$) {
+  'use strict';
+
   /**
    * This represents the available options to configure Jasmine.
    * Options that are not provided will use their default values.
@@ -3382,15 +3325,7 @@ getJasmineRequireObj().Configuration = function(j$) {
     specFilter: function() {
       return true;
     },
-    /**
-     * Whether reporters should hide disabled specs from their output.
-     * Currently only supported by Jasmine's HTMLReporter
-     * @name Configuration#hideDisabled
-     * @since 3.3.0
-     * @type Boolean
-     * @default false
-     */
-    hideDisabled: false,
+
     /**
      * Clean closures when a suite is done running (done by clearing the stored function reference).
      * This prevents memory leaks, but you won't be able to run jasmine multiple times.
@@ -3406,9 +3341,9 @@ getJasmineRequireObj().Configuration = function(j$) {
      * error.
      * @name Configuration#forbidDuplicateNames
      * @type boolean
-     * @default false
+     * @default true
      */
-    forbidDuplicateNames: false,
+    forbidDuplicateNames: true,
     /**
      * Whether to issue warnings for certain deprecated functionality
      * every time it's used. If not set or set to false, deprecation warnings
@@ -3457,14 +3392,29 @@ getJasmineRequireObj().Configuration = function(j$) {
      * @type number
      * @default 0
      */
-    extraDescribeStackFrames: 0
+    extraDescribeStackFrames: 0,
+
+    /**
+     * The strategy to use in Safari and similar browsers to determine how often
+     * to yield control by calling setTimeout. If set to "time", the default,
+     * the frequency of setTimeout calls is based on elapsed time. If set to
+     * "count", the frequency of setTimeout calls is based on the number of
+     * relevant function calls.
+     * @name Configuration#safariYieldStrategy
+     * @since 6.0.0
+     * @type 'count' | 'time'
+     * @default 'time'
+     */
+    safariYieldStrategy: 'time'
   };
   Object.freeze(defaultConfig);
 
   class Configuration {
+    #deprecated;
     #values;
 
-    constructor() {
+    constructor(options) {
+      this.#deprecated = options.deprecated;
       this.#values = { ...defaultConfig };
 
       for (const k of Object.keys(defaultConfig)) {
@@ -3485,12 +3435,12 @@ getJasmineRequireObj().Configuration = function(j$) {
       const booleanProps = [
         'random',
         'failSpecWithNoExpectations',
-        'hideDisabled',
         'stopOnSpecFailure',
         'stopSpecOnExpectationFailure',
         'autoCleanClosures',
         'forbidDuplicateNames',
-        'detectLateRejectionHandling'
+        'detectLateRejectionHandling',
+        'verboseDeprecations'
       ];
 
       for (const k of booleanProps) {
@@ -3508,12 +3458,6 @@ getJasmineRequireObj().Configuration = function(j$) {
         this.#values.seed = changes.seed;
       }
 
-      // TODO: in the next major release, make verboseDeprecations work like
-      // other boolean properties.
-      if (changes.hasOwnProperty('verboseDeprecations')) {
-        this.#values.verboseDeprecations = changes.verboseDeprecations;
-      }
-
       // 0 is a valid value for both of these, so a truthiness check wouldn't work
       if (typeof changes.extraItStackFrames !== 'undefined') {
         this.#values.extraItStackFrames = changes.extraItStackFrames;
@@ -3523,6 +3467,30 @@ getJasmineRequireObj().Configuration = function(j$) {
         this.#values.extraDescribeStackFrames =
           changes.extraDescribeStackFrames;
       }
+
+      if (typeof changes.safariYieldStrategy !== 'undefined') {
+        const v = changes.safariYieldStrategy;
+
+        if (v === 'count' || v === 'time') {
+          this.#values.safariYieldStrategy = v;
+
+          if (v === 'count') {
+            this.#deprecated(
+              'safariYieldStrategy: "count" is deprecated. If you need this option, please submit a bug report.'
+            );
+          }
+        } else {
+          throw new Error(
+            "Invalid safariYieldStrategy value. Valid values are 'count' and 'time'."
+          );
+        }
+      }
+
+      if (changes.forbidDuplicateNames === false) {
+        this.#deprecated(
+          'The forbidDuplicateNames configuration setting is deprecated and will be removed in a future release.'
+        );
+      }
     }
   }
 
@@ -3530,6 +3498,8 @@ getJasmineRequireObj().Configuration = function(j$) {
 };
 
 getJasmineRequireObj().CurrentRunableTracker = function() {
+  'use strict';
+
   class CurrentRunableTracker {
     #currentSpec;
     #currentlyExecutingSuites;
@@ -3568,10 +3538,9 @@ getJasmineRequireObj().CurrentRunableTracker = function() {
   return CurrentRunableTracker;
 };
 
-// Warning: don't add "use strict" to this file. Doing so potentially changes
-// the behavior of user code that does things like setTimeout("var x = 1;")
-// while the mock clock is installed.
-getJasmineRequireObj().DelayedFunctionScheduler = function(j$) {
+getJasmineRequireObj().DelayedFunctionScheduler = function(j$, private$) {
+  'use strict';
+
   function DelayedFunctionScheduler() {
     this.scheduledLookup_ = [];
     this.scheduledFunctions_ = {};
@@ -3594,17 +3563,10 @@ getJasmineRequireObj().DelayedFunctionScheduler = function(j$) {
       timeoutKey,
       runAtMillis
     ) {
-      let f;
       if (typeof funcToCall === 'string') {
-        // setTimeout("some code") and setInterval("some code") are legal, if
-        // not recommended. We don't do that ourselves, but user code might.
-        // This allows such code to work when the mock clock is installed.
-        f = function() {
-          // eslint-disable-next-line no-eval
-          return eval(funcToCall);
-        };
-      } else {
-        f = funcToCall;
+        throw new Error(
+          'The mock clock does not support the eval form of setTimeout and setInterval. Pass a function instead of a string.'
+        );
       }
 
       millis = millis || 0;
@@ -3613,7 +3575,7 @@ getJasmineRequireObj().DelayedFunctionScheduler = function(j$) {
 
       const funcToSchedule = {
         runAtMillis: runAtMillis,
-        funcToCall: f,
+        funcToCall,
         recurring: recurring,
         params: params,
         timeoutKey: timeoutKey,
@@ -3655,12 +3617,6 @@ getJasmineRequireObj().DelayedFunctionScheduler = function(j$) {
           break;
         }
       }
-    };
-
-    // Returns whether there are any scheduled functions.
-    // Returns true if there are any scheduled functions, otherwise false.
-    this.isEmpty = function() {
-      return this.scheduledFunctions_.length === 0;
     };
 
     // Runs the next timeout in the queue, advancing the clock.
@@ -3726,11 +3682,10 @@ getJasmineRequireObj().DelayedFunctionScheduler = function(j$) {
       }
 
       for (const fn of funcsToRun) {
-        if (this.deletedKeys_.includes(fn.timeoutKey)) {
-          // skip a timeoutKey deleted whilst we were running
-          return;
+        // skip a timeoutKey deleted whilst we were running
+        if (!this.deletedKeys_.includes(fn.timeoutKey)) {
+          fn.funcToCall.apply(null, fn.params || []);
         }
-        fn.funcToCall.apply(null, fn.params || []);
       }
       this.deletedKeys_ = [];
     } while (
@@ -3786,7 +3741,9 @@ getJasmineRequireObj().DelayedFunctionScheduler = function(j$) {
   return DelayedFunctionScheduler;
 };
 
-getJasmineRequireObj().Deprecator = function(j$) {
+getJasmineRequireObj().Deprecator = function(j$, private$) {
+  'use strict';
+
   function Deprecator(topSuite) {
     this.topSuite_ = topSuite;
     this.verbose_ = false;
@@ -3811,7 +3768,7 @@ getJasmineRequireObj().Deprecator = function(j$) {
   ) {
     options = options || {};
 
-    if (!this.verbose_ && !j$.isError_(deprecation)) {
+    if (!this.verbose_ && !private$.isError(deprecation)) {
       if (this.toSuppress_.indexOf(deprecation) !== -1) {
         return;
       }
@@ -3823,9 +3780,8 @@ getJasmineRequireObj().Deprecator = function(j$) {
   };
 
   Deprecator.prototype.log_ = function(runnable, deprecation, options) {
-    if (j$.isError_(deprecation)) {
-      // eslint-disable-next-line no-console
-      console.error(deprecation);
+    if (private$.isError(deprecation)) {
+      private$.consoleError(deprecation);
       return;
     }
 
@@ -3847,12 +3803,11 @@ getJasmineRequireObj().Deprecator = function(j$) {
       context += '\n' + verboseNote;
     }
 
-    // eslint-disable-next-line no-console
-    console.error('DEPRECATION: ' + deprecation + context);
+    private$.consoleError('DEPRECATION: ' + deprecation + context);
   };
 
   Deprecator.prototype.stackTrace_ = function() {
-    const formatter = new j$.ExceptionFormatter();
+    const formatter = new private$.ExceptionFormatter();
     return formatter.stack(new Error()).replace(/^Error\n/m, '');
   };
 
@@ -3861,7 +3816,7 @@ getJasmineRequireObj().Deprecator = function(j$) {
       runnable = this.topSuite_;
     }
 
-    if (j$.isError_(deprecation)) {
+    if (private$.isError(deprecation)) {
       runnable.addDeprecationWarning(deprecation);
       return;
     }
@@ -3879,18 +3834,161 @@ getJasmineRequireObj().Deprecator = function(j$) {
   return Deprecator;
 };
 
+getJasmineRequireObj().diffAwareTruncate = function(j$, private$) {
+  'use strict';
+
+  const ELLIPSIS = '…';
+
+  // Truncate a and b to maxLen, while ensuring that at least part of the
+  // difference between them and some context are included in the result.
+  return function diffAwareTruncate(a, b, maxLen, preferredMinChunkLen) {
+    // Wrapping quotes should be retained and don't count toward the limit
+    const aQuoted = isQuoted(a);
+    const bQuoted = isQuoted(b);
+
+    if (
+      maxLen < (preferredMinChunkLen + ELLIPSIS.length) * 2 ||
+      (alreadyFits(a, aQuoted, maxLen) && alreadyFits(b, bQuoted, maxLen))
+    ) {
+      return [a, b];
+    }
+
+    if (aQuoted) {
+      a = stripQuotes(a);
+    }
+    if (bQuoted) {
+      b = stripQuotes(b);
+    }
+
+    // Assumptions:
+    // * The most useful output to provide is the first part of the differing
+    //   portion of the strings, plus a bit of context that immediately
+    //   precedes it.
+    // * It's usually better to include relatively little preceding context,
+    //   to make the differing part easier to spot and to include more of the
+    //   differing part.
+    // * If multiple portions are different, then either they're close enough
+    //   to each other to fit in a maxLen window or only the first one is
+    //   important. A diff that is only understandable if two or more widely
+    //   separated chunks are both included is an extreme edge case, and if
+    //   anyone ever actually hits it, they should increase the value of
+    //   MAX_PRETTY_PRINT_CHARS accordingly.
+
+    const i = indexOfFirstDifference(a, b);
+
+    if (i > preferredMinChunkLen) {
+      let toRemove = i - preferredMinChunkLen;
+      if (i - 1 === preferredMinChunkLen) {
+        // Actually shorten rather than just replacing one char with an ellipsis
+        toRemove++;
+      }
+
+      a = truncateLeft(a, toRemove);
+      b = truncateLeft(b, toRemove);
+    }
+
+    a = truncateRight(a, maxLen);
+    b = truncateRight(b, maxLen);
+
+    if (aQuoted) {
+      a = `'${a}'`;
+    }
+    if (bQuoted) {
+      b = `'${b}'`;
+    }
+
+    return [a, b];
+  };
+
+  function isQuoted(s) {
+    return s[0] === "'" && s[s.length - 1] === "'";
+  }
+
+  function stripQuotes(s) {
+    return s.slice(1, s.length - 1);
+  }
+
+  function alreadyFits(s, isQuoted, maxLen) {
+    if (isQuoted) {
+      maxLen += 2;
+    }
+
+    return s.length <= maxLen;
+  }
+
+  function indexOfFirstDifference(a, b) {
+    const commonLen = Math.min(a.length, b.length);
+
+    for (let i = 0; i < commonLen; i++) {
+      if (a[i] !== b[i]) {
+        return i;
+      }
+    }
+
+    return commonLen;
+  }
+
+  function truncateLeft(s, charsToRemove) {
+    if (private$.util.isStartOfSurrogatePair(s, charsToRemove - 1)) {
+      // Keep the whole surrogate pair rather than splitting it.
+      charsToRemove--;
+    }
+
+    if (charsToRemove === 0) {
+      return s;
+    }
+
+    return ELLIPSIS + s.slice(charsToRemove);
+  }
+
+  function truncateRight(s, maxLen) {
+    if (private$.util.isStartOfSurrogatePair(s, maxLen - 2)) {
+      // Keep the whole surrogate pair rather than splitting it.
+      maxLen++;
+    }
+
+    if (s.length <= maxLen) {
+      return s;
+    }
+
+    return s.slice(0, maxLen - 1) + ELLIPSIS;
+  }
+};
+
 getJasmineRequireObj().errors = function() {
+  'use strict';
+
   function ExpectationFailed() {}
 
   ExpectationFailed.prototype = new Error();
   ExpectationFailed.prototype.constructor = ExpectationFailed;
 
+  class PendingSpecException extends Error {
+    constructor(message) {
+      super();
+      this.message = message;
+      this.name = 'PendingSpecException';
+    }
+  }
+
+  class NotApplicableSpecException extends Error {
+    constructor(message) {
+      super();
+      this.message = message;
+      this.name = 'NotApplicableSpecException';
+    }
+  }
+
   return {
-    ExpectationFailed: ExpectationFailed
+    ExpectationFailed,
+    PendingSpecException,
+    NotApplicableSpecException
   };
 };
 
-getJasmineRequireObj().ExceptionFormatter = function(j$) {
+getJasmineRequireObj().ExceptionFormatter = function(j$, private$) {
+  'use strict';
+
   const ignoredProperties = [
     'name',
     'message',
@@ -3901,12 +3999,13 @@ getJasmineRequireObj().ExceptionFormatter = function(j$) {
     'lineNumber',
     'column',
     'description',
-    'jasmineMessage'
+    'jasmineMessage',
+    'errors'
   ];
 
   function ExceptionFormatter(options) {
     const jasmineFile =
-      (options && options.jasmineFile) || j$.util.jasmineFile();
+      (options && options.jasmineFile) || private$.util.jasmineFile();
     this.message = function(error) {
       let message = '';
 
@@ -3950,7 +4049,7 @@ getJasmineRequireObj().ExceptionFormatter = function(j$) {
         lines.pop();
       }
 
-      const stackTrace = new j$.StackTrace(error);
+      const stackTrace = new private$.StackTrace(error);
       lines = lines.concat(filterJasmine(stackTrace));
 
       if (messageHandling === 'require') {
@@ -3965,6 +4064,19 @@ getJasmineRequireObj().ExceptionFormatter = function(j$) {
         });
         substack[0] = 'Caused by: ' + substack[0];
         lines = lines.concat(substack);
+      }
+
+      if (Array.isArray(error.errors)) {
+        for (let i = 0; i < error.errors.length; i++) {
+          if (error.errors[i] instanceof Error) {
+            lines.push('');
+            const substack = this.stack_(error.errors[i], {
+              messageHandling: 'require'
+            });
+            substack[0] = 'Error ' + (i + 1) + ': ' + substack[0];
+            lines = lines.concat(substack.map(x => '   ' + x));
+          }
+        }
       }
 
       return lines;
@@ -4003,7 +4115,9 @@ getJasmineRequireObj().ExceptionFormatter = function(j$) {
       }
 
       if (!empty) {
-        return 'error properties: ' + j$.basicPrettyPrinter_(result) + '\n';
+        return (
+          'error properties: ' + private$.basicPrettyPrinter(result) + '\n'
+        );
       }
 
       return '';
@@ -4013,13 +4127,15 @@ getJasmineRequireObj().ExceptionFormatter = function(j$) {
   return ExceptionFormatter;
 };
 
-getJasmineRequireObj().Expectation = function(j$) {
+getJasmineRequireObj().Expectation = function(j$, private$) {
+  'use strict';
+
   /**
    * Matchers that come with Jasmine out of the box.
    * @namespace matchers
    */
   function Expectation(options) {
-    this.expector = new j$.Expector(options);
+    this.expector = new private$.Expector(options);
 
     const customMatchers = options.customMatchers || {};
     for (const matcherName in customMatchers) {
@@ -4095,7 +4211,7 @@ getJasmineRequireObj().Expectation = function(j$) {
    * @namespace async-matchers
    */
   function AsyncExpectation(options) {
-    this.expector = new j$.Expector(options);
+    this.expector = new private$.Expector(options);
 
     const customAsyncMatchers = options.customAsyncMatchers || {};
     for (const matcherName in customAsyncMatchers) {
@@ -4188,7 +4304,7 @@ getJasmineRequireObj().Expectation = function(j$) {
 
   function negatedFailureMessage(result, matcherName, args, matchersUtil) {
     if (result.message) {
-      if (j$.isFunction_(result.message)) {
+      if (private$.isFunction(result.message)) {
         return result.message();
       } else {
         return result.message;
@@ -4233,7 +4349,7 @@ getJasmineRequireObj().Expectation = function(j$) {
       return function(actual) {
         const matcherArgs = arguments;
 
-        return j$.isPending_(actual).then(function(isPending) {
+        return private$.isPending(actual).then(function(isPending) {
           if (isPending) {
             return {
               pass: false,
@@ -4282,6 +4398,8 @@ getJasmineRequireObj().Expectation = function(j$) {
 };
 
 getJasmineRequireObj().ExpectationFilterChain = function() {
+  'use strict';
+
   function ExpectationFilterChain(maybeFilter, prev) {
     this.filter_ = maybeFilter;
     this.prev_ = prev;
@@ -4331,14 +4449,16 @@ getJasmineRequireObj().ExpectationFilterChain = function() {
   return ExpectationFilterChain;
 };
 
-getJasmineRequireObj().Expector = function(j$) {
+getJasmineRequireObj().Expector = function(j$, private$) {
+  'use strict';
+
   function Expector(options) {
     this.matchersUtil = options.matchersUtil || {
       buildFailureMessage: function() {}
     };
     this.actual = options.actual;
     this.addExpectationResult = options.addExpectationResult || function() {};
-    this.filters = new j$.ExpectationFilterChain();
+    this.filters = new private$.ExpectationFilterChain();
   }
 
   Expector.prototype.instantiateMatcher = function(
@@ -4372,7 +4492,7 @@ getJasmineRequireObj().Expector = function(j$) {
           this.matchersUtil,
           args
         );
-      } else if (j$.isFunction_(result.message)) {
+      } else if (private$.isFunction(result.message)) {
         return result.message();
       } else {
         return result.message;
@@ -4416,9 +4536,7 @@ getJasmineRequireObj().Expector = function(j$) {
       passed: result.pass,
       message: message,
       error: errorForStack ? undefined : result.error,
-      errorForStack: errorForStack || undefined,
-      actual: this.actual,
-      expected: this.expected // TODO: this may need to be arrayified/sliced
+      errorForStack: errorForStack || undefined
     });
   };
 
@@ -4426,6 +4544,8 @@ getJasmineRequireObj().Expector = function(j$) {
 };
 
 getJasmineRequireObj().formatErrorMsg = function() {
+  'use strict';
+
   function generateErrorMsg(domain, usage) {
     const usageDefinition = usage ? '\nUsage: ' + usage : '';
 
@@ -4437,7 +4557,9 @@ getJasmineRequireObj().formatErrorMsg = function() {
   return generateErrorMsg;
 };
 
-getJasmineRequireObj().GlobalErrors = function(j$) {
+getJasmineRequireObj().GlobalErrors = function(j$, private$) {
+  'use strict';
+
   class GlobalErrors {
     #getConfig;
     #adapter;
@@ -4463,7 +4585,7 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
       if (
         global.process &&
         global.process.listeners &&
-        j$.isFunction_(global.process.on)
+        private$.isFunction(global.process.on)
       ) {
         this.#adapter = new NodeAdapter(global, dispatch);
       } else {
@@ -4479,13 +4601,6 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
       this.#adapter.uninstall();
     }
 
-    // The listener at the top of the stack will be called with two arguments:
-    // the error and the event. Either of them may be falsy.
-    // The error will normally be provided, but will be falsy in the case of
-    // some browser load-time errors. The event will normally be provided in
-    // browsers but will be falsy in Node.
-    // Listeners that are pushed after spec files have been loaded should be
-    // able to just use the error parameter.
     pushListener(listener) {
       this.#handlers.push(listener);
     }
@@ -4517,29 +4632,23 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
     }
 
     reportUnhandledRejections() {
-      for (const {
-        reason,
-        event
-      } of this.#pendingUnhandledRejections.values()) {
-        this.#dispatchError(reason, event);
+      for (const { reason } of this.#pendingUnhandledRejections.values()) {
+        this.#dispatchError(reason);
       }
 
       this.#pendingUnhandledRejections.clear();
     }
 
-    // Either error or event may be undefined
-    #onUncaughtException(error, event) {
-      this.#dispatchError(error, event);
+    #onUncaughtException(error) {
+      this.#dispatchError(error);
     }
 
-    // event or promise may be undefined
-    // event is passed through for backwards compatibility reasons. It's probably
-    // unnecessary, but user code could depend on it.
-    #onUnhandledRejection(reason, promise, event) {
+    // promise may be undefined
+    #onUnhandledRejection(reason, promise) {
       if (this.#detectLateRejectionHandling() && promise) {
-        this.#pendingUnhandledRejections.set(promise, { reason, event });
+        this.#pendingUnhandledRejections.set(promise, { reason });
       } else {
-        this.#dispatchError(reason, event);
+        this.#dispatchError(reason);
       }
     }
 
@@ -4551,8 +4660,7 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
       this.#pendingUnhandledRejections.delete(promise);
     }
 
-    // Either error or event may be undefined
-    #dispatchError(error, event) {
+    #dispatchError(error) {
       if (this.#overrideHandler) {
         // See discussion of spyOnGlobalErrorsAsync in base.js
         this.#overrideHandler(error);
@@ -4562,7 +4670,7 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
       const handler = this.#handlers[this.#handlers.length - 1];
 
       if (handler) {
-        handler(error, event);
+        handler(error);
       } else {
         throw error;
       }
@@ -4579,7 +4687,7 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
     constructor(global, dispatch) {
       this.#global = global;
       this.#dispatch = dispatch;
-      this.#onError = event => dispatch.onUncaughtException(event.error, event);
+      this.#onError = this.#errorHandler.bind(this);
       this.#onUnhandledRejection = this.#unhandledRejectionHandler.bind(this);
       this.#onRejectionHandled = this.#rejectionHandledHandler.bind(this);
     }
@@ -4608,18 +4716,40 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
       );
     }
 
+    #errorHandler(event) {
+      let error = event.error;
+
+      // event.error isn't guaranteed to be present in all browser load-time
+      // error events.
+      if (!error) {
+        error = {
+          message: event.message,
+          stack: `@${event.filename}:${event.lineno}`
+        };
+      }
+
+      if (event.filename) {
+        // filename and lineno can be more convenient than stack when reporting
+        // things like syntax errors. Pass them along.
+        error.filename = event.filename;
+        error.lineno = event.lineno;
+      }
+
+      this.#dispatch.onUncaughtException(error);
+    }
+
     #unhandledRejectionHandler(event) {
       const jasmineMessage = 'Unhandled promise rejection: ' + event.reason;
       let reason;
 
-      if (j$.isError_(event.reason)) {
+      if (private$.isError(event.reason)) {
         reason = event.reason;
         reason.jasmineMessage = jasmineMessage;
       } else {
         reason = jasmineMessage;
       }
 
-      this.#dispatch.onUnhandledRejection(reason, event.promise, event);
+      this.#dispatch.onUnhandledRejection(reason, event.promise);
     }
 
     #rejectionHandledHandler(event) {
@@ -4691,7 +4821,7 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
         jasmineMessagePrefix = 'Uncaught exception';
       }
 
-      if (j$.isError_(error)) {
+      if (private$.isError(error)) {
         error.jasmineMessage = jasmineMessagePrefix + ': ' + error;
         return error;
       } else {
@@ -4731,7 +4861,9 @@ getJasmineRequireObj().GlobalErrors = function(j$) {
   return GlobalErrors;
 };
 
-getJasmineRequireObj().toBePending = function(j$) {
+getJasmineRequireObj().toBePending = function(j$, private$) {
+  'use strict';
+
   /**
    * Expect a promise to be pending, i.e. the promise is neither resolved nor rejected.
    * @function
@@ -4744,7 +4876,7 @@ getJasmineRequireObj().toBePending = function(j$) {
   return function toBePending() {
     return {
       compare: function(actual) {
-        if (!j$.isPromiseLike(actual)) {
+        if (!private$.isPromiseLike(actual)) {
           throw new Error(
             `Expected toBePending to be called on a promise but was on a ${typeof actual}.`
           );
@@ -4763,7 +4895,9 @@ getJasmineRequireObj().toBePending = function(j$) {
   };
 };
 
-getJasmineRequireObj().toBeRejected = function(j$) {
+getJasmineRequireObj().toBeRejected = function(j$, private$) {
+  'use strict';
+
   /**
    * Expect a promise to be rejected.
    * @function
@@ -4778,7 +4912,7 @@ getJasmineRequireObj().toBeRejected = function(j$) {
   return function toBeRejected() {
     return {
       compare: function(actual) {
-        if (!j$.isPromiseLike(actual)) {
+        if (!private$.isPromiseLike(actual)) {
           throw new Error(
             `Expected toBeRejected to be called on a promise but was on a ${typeof actual}.`
           );
@@ -4796,7 +4930,9 @@ getJasmineRequireObj().toBeRejected = function(j$) {
   };
 };
 
-getJasmineRequireObj().toBeRejectedWith = function(j$) {
+getJasmineRequireObj().toBeRejectedWith = function(j$, private$) {
+  'use strict';
+
   /**
    * Expect a promise to be rejected with a value equal to the expected, using deep equality comparison.
    * @function
@@ -4812,7 +4948,7 @@ getJasmineRequireObj().toBeRejectedWith = function(j$) {
   return function toBeRejectedWith(matchersUtil) {
     return {
       compare: function(actualPromise, expectedValue) {
-        if (!j$.isPromiseLike(actualPromise)) {
+        if (!private$.isPromiseLike(actualPromise)) {
           throw new Error(
             `Expected toBeRejectedWith to be called on a promise but was on a ${typeof actualPromise}.`
           );
@@ -4857,7 +4993,9 @@ getJasmineRequireObj().toBeRejectedWith = function(j$) {
   };
 };
 
-getJasmineRequireObj().toBeRejectedWithError = function(j$) {
+getJasmineRequireObj().toBeRejectedWithError = function(j$, private$) {
+  'use strict';
+
   /**
    * Expect a promise to be rejected with a value matched to the expected
    * @function
@@ -4876,7 +5014,7 @@ getJasmineRequireObj().toBeRejectedWithError = function(j$) {
   return function toBeRejectedWithError(matchersUtil) {
     return {
       compare: function(actualPromise, arg1, arg2) {
-        if (!j$.isPromiseLike(actualPromise)) {
+        if (!private$.isPromiseLike(actualPromise)) {
           throw new Error(
             `Expected toBeRejectedWithError to be called on a promise but was on a ${typeof actualPromise}.`
           );
@@ -4900,14 +5038,14 @@ getJasmineRequireObj().toBeRejectedWithError = function(j$) {
   };
 
   function matchError(actual, expected, matchersUtil) {
-    if (!j$.isError_(actual)) {
+    if (!private$.isError(actual)) {
       return fail(expected, 'rejected with ' + matchersUtil.pp(actual));
     }
 
     if (!(actual instanceof expected.error)) {
       return fail(
         expected,
-        'rejected with type ' + j$.fnNameFor(actual.constructor)
+        'rejected with type ' + private$.fnNameFor(actual.constructor)
       );
     }
 
@@ -4967,7 +5105,7 @@ getJasmineRequireObj().toBeRejectedWithError = function(j$) {
       error: error,
       message: message,
       printValue:
-        j$.fnNameFor(error) +
+        private$.fnNameFor(error) +
         (typeof message === 'undefined' ? '' : ': ' + matchersUtil.pp(message))
     };
   }
@@ -4975,12 +5113,79 @@ getJasmineRequireObj().toBeRejectedWithError = function(j$) {
   function isErrorConstructor(value) {
     return (
       typeof value === 'function' &&
-      (value === Error || j$.isError_(value.prototype))
+      (value === Error || private$.isError(value.prototype))
     );
   }
 };
 
-getJasmineRequireObj().toBeResolved = function(j$) {
+getJasmineRequireObj().toBeRejectedWithMatching = function(j$, private$) {
+  'use strict';
+
+  const usageError = private$.formatErrorMsg(
+    '<toBeRejectedWithMatching>',
+    'expect(function() {<expectation>}).toBeRejectedWithMatching(<Predicate>)'
+  );
+
+  /**
+   * Expect a promise to be rejected with a value matching a predicate.
+   * @function
+   * @async
+   * @name async-matchers#toBeRejectedWithMatching
+   * @since 6.2.0
+   * @param {Function} predicate - A function that takes the rejected promise value as its parameter and returns true if it matches.
+   * @example
+   * await expectAsync(aPromise).toBeRejectedWithMatching((error) => error.message === 'Some error');
+   * @example
+   * return expectAsync(aPromise).toBeRejectedWithMatching((error) => error.message === 'Some error');
+   */
+  return function toBeRejectedWithMatching() {
+    return {
+      compare: function(actualPromise, predicate) {
+        if (!private$.isPromiseLike(actualPromise)) {
+          throw new Error(
+            `Expected toBeRejectedWithMatching to be called on a promise but was on a ${typeof actualPromise}.`
+          );
+        }
+
+        if (typeof predicate !== 'function') {
+          throw new Error(usageError('Predicate is not a Function'));
+        }
+
+        function prefix(passed) {
+          return (
+            'Expected a promise ' +
+            (passed ? 'not ' : '') +
+            'to be rejected matching a predicate'
+          );
+        }
+
+        return actualPromise.then(
+          function() {
+            return {
+              pass: false,
+              message: prefix(false) + ', but it was resolved.'
+            };
+          },
+          function(actualValue) {
+            const result = predicate(actualValue);
+            return {
+              pass: Boolean(result),
+              message:
+                prefix(result) +
+                ', but the predicate returned "' +
+                result +
+                '".'
+            };
+          }
+        );
+      }
+    };
+  };
+};
+
+getJasmineRequireObj().toBeResolved = function(j$, private$) {
+  'use strict';
+
   /**
    * Expect a promise to be resolved.
    * @function
@@ -4995,7 +5200,7 @@ getJasmineRequireObj().toBeResolved = function(j$) {
   return function toBeResolved(matchersUtil) {
     return {
       compare: function(actual) {
-        if (!j$.isPromiseLike(actual)) {
+        if (!private$.isPromiseLike(actual)) {
           throw new Error(
             `Expected toBeResolved to be called on a promise but was on a ${typeof actual}.`
           );
@@ -5021,7 +5226,9 @@ getJasmineRequireObj().toBeResolved = function(j$) {
   };
 };
 
-getJasmineRequireObj().toBeResolvedTo = function(j$) {
+getJasmineRequireObj().toBeResolvedTo = function(j$, private$) {
+  'use strict';
+
   /**
    * Expect a promise to be resolved to a value equal to the expected, using deep equality comparison.
    * @function
@@ -5037,7 +5244,7 @@ getJasmineRequireObj().toBeResolvedTo = function(j$) {
   return function toBeResolvedTo(matchersUtil) {
     return {
       compare: function(actualPromise, expectedValue) {
-        if (!j$.isPromiseLike(actualPromise)) {
+        if (!private$.isPromiseLike(actualPromise)) {
           throw new Error(
             `Expected toBeResolvedTo to be called on a promise but was on a ${typeof actualPromise}.`
           );
@@ -5086,52 +5293,64 @@ getJasmineRequireObj().toBeResolvedTo = function(j$) {
   };
 };
 
-getJasmineRequireObj().DiffBuilder = function(j$) {
+getJasmineRequireObj().DiffBuilder = function(j$, private$) {
+  'use strict';
+
   class DiffBuilder {
+    #prettyPrinter;
+    #mismatches;
+    #path;
+    #actualRoot;
+    #expectedRoot;
+
     constructor(config) {
-      this.prettyPrinter_ =
-        (config || {}).prettyPrinter || j$.makePrettyPrinter();
-      this.mismatches_ = new j$.MismatchTree();
-      this.path_ = new j$.ObjectPath();
-      this.actualRoot_ = undefined;
-      this.expectedRoot_ = undefined;
+      this.#prettyPrinter =
+        (config || {}).prettyPrinter || private$.makePrettyPrinter();
+      this.#mismatches = new private$.MismatchTree();
+      this.#path = new private$.ObjectPath();
+      this.#actualRoot = undefined;
+      this.#expectedRoot = undefined;
     }
 
     setRoots(actual, expected) {
-      this.actualRoot_ = actual;
-      this.expectedRoot_ = expected;
+      this.#actualRoot = actual;
+      this.#expectedRoot = expected;
     }
 
     recordMismatch(formatter) {
-      this.mismatches_.add(this.path_, formatter);
+      this.#mismatches.add(this.#path, formatter);
     }
 
     getMessage() {
       const messages = [];
 
-      this.mismatches_.traverse((path, isLeaf, formatter) => {
-        const { actual, expected } = this.dereferencePath_(path);
+      this.#mismatches.traverse((path, isLeaf, formatter) => {
+        const { actual, expected } = this.#dereferencePath(path);
 
         if (formatter) {
-          messages.push(formatter(actual, expected, path, this.prettyPrinter_));
+          messages.push(formatter(actual, expected, path, this.#prettyPrinter));
           return true;
         }
 
-        const actualCustom = this.prettyPrinter_.customFormat_(actual);
-        const expectedCustom = this.prettyPrinter_.customFormat_(expected);
+        const actualCustom = this.#prettyPrinter.applyCustomObjectFormatters(
+          actual
+        );
+        const expectedCustom = this.#prettyPrinter.applyCustomObjectFormatters(
+          expected
+        );
         const useCustom =
           actualCustom !== undefined || expectedCustom !== undefined;
 
         if (useCustom) {
-          const prettyActual = actualCustom || this.prettyPrinter_(actual);
+          const prettyActual = actualCustom || this.#prettyPrinter(actual);
           const prettyExpected =
-            expectedCustom || this.prettyPrinter_(expected);
+            expectedCustom || this.#prettyPrinter(expected);
           messages.push(wrapPrettyPrinted(prettyActual, prettyExpected, path));
           return false; // don't recurse further
         }
 
         if (isLeaf) {
-          messages.push(this.defaultFormatter_(actual, expected, path));
+          messages.push(this.#defaultLeafFormatter(actual, expected, path));
         }
 
         return true;
@@ -5141,24 +5360,24 @@ getJasmineRequireObj().DiffBuilder = function(j$) {
     }
 
     withPath(pathComponent, block) {
-      const oldPath = this.path_;
-      this.path_ = this.path_.add(pathComponent);
+      const oldPath = this.#path;
+      this.#path = this.#path.add(pathComponent);
       block();
-      this.path_ = oldPath;
+      this.#path = oldPath;
     }
 
-    dereferencePath_(objectPath) {
-      let actual = this.actualRoot_;
-      let expected = this.expectedRoot_;
+    #dereferencePath(objectPath) {
+      let actual = this.#actualRoot;
+      let expected = this.#expectedRoot;
 
       const handleAsymmetricExpected = () => {
         if (
-          j$.isAsymmetricEqualityTester_(expected) &&
-          j$.isFunction_(expected.valuesForDiff_)
+          private$.isAsymmetricEqualityTester(expected) &&
+          private$.isFunction(expected.valuesForDiff_)
         ) {
           const asymmetricResult = expected.valuesForDiff_(
             actual,
-            this.prettyPrinter_
+            this.#prettyPrinter
           );
           expected = asymmetricResult.self;
           actual = asymmetricResult.other;
@@ -5176,12 +5395,32 @@ getJasmineRequireObj().DiffBuilder = function(j$) {
       return { actual: actual, expected: expected };
     }
 
-    defaultFormatter_(actual, expected, path) {
-      return wrapPrettyPrinted(
-        this.prettyPrinter_(actual),
-        this.prettyPrinter_(expected),
-        path
-      );
+    #defaultLeafFormatter(actual, expected, path) {
+      // If both values are strings, truncate after pretty-printing so we can
+      // ensure that at least part of the difference is included. Otherwise,
+      // let prettyPrinter do it. Non-string leaf nodes are typically due to
+      // type mismatches. prettyPrinter's truncation strategy works fine for
+      // that and is more efficient when either value is a large object graph.
+      const truncateAfterDiff =
+        typeof actual === 'string' && typeof expected === 'string';
+
+      let prettyActual = this.#prettyPrinter(actual, {
+        ignoreMaxChars: truncateAfterDiff
+      });
+      let prettyExpected = this.#prettyPrinter(expected, {
+        ignoreMaxChars: truncateAfterDiff
+      });
+
+      if (truncateAfterDiff) {
+        [prettyActual, prettyExpected] = private$.diffAwareTruncate(
+          prettyActual,
+          prettyExpected,
+          j$.MAX_PRETTY_PRINT_CHARS,
+          16 // preferred minimum chunk length, somewhat arbitrary
+        );
+      }
+
+      return wrapPrettyPrinted(prettyActual, prettyExpected, path);
     }
   }
 
@@ -5200,7 +5439,9 @@ getJasmineRequireObj().DiffBuilder = function(j$) {
   return DiffBuilder;
 };
 
-getJasmineRequireObj().MatchersUtil = function(j$) {
+getJasmineRequireObj().MatchersUtil = function(j$, private$) {
+  'use strict';
+
   /**
    * @class MatchersUtil
    * @classdesc Utilities for use in implementing matchers.<br>
@@ -5213,7 +5454,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
     this.customTesters_ = options.customTesters || [];
     /**
      * Formats a value for use in matcher failure messages and similar contexts,
-     * taking into account the current set of custom value formatters.
+     * taking into account the current set of custom object formatters.
      * @function
      * @name MatchersUtil#pp
      * @since 3.6.0
@@ -5238,7 +5479,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
       return false;
     }
 
-    if (j$.isSet(haystack)) {
+    if (private$.isSet(haystack)) {
       // Try .has() first. It should be faster in cases where
       // needle === something in haystack. Fall back to .equals() comparison
       // if that fails.
@@ -5247,7 +5488,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
       }
     }
 
-    if (j$.isIterable_(haystack) && !j$.isString_(haystack)) {
+    if (private$.isIterable(haystack) && !private$.isString(haystack)) {
       // Arrays, Sets, etc.
       for (const candidate of haystack) {
         if (this.equals(candidate, needle)) {
@@ -5263,7 +5504,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
       return haystack.indexOf(needle) >= 0;
     }
 
-    if (j$.isNumber_(haystack.length)) {
+    if (private$.isNumber(haystack.length)) {
       // Objects that are shaped like arrays but aren't iterable
       for (let i = 0; i < haystack.length; i++) {
         if (this.equals(haystack[i], needle)) {
@@ -5276,14 +5517,14 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
   };
 
   MatchersUtil.prototype.buildFailureMessage = function() {
-    const args = Array.prototype.slice.call(arguments, 0),
-      matcherName = args[0],
-      isNot = args[1],
-      actual = args[2],
-      expected = args.slice(3),
-      englishyPredicate = matcherName.replace(/[A-Z]/g, function(s) {
-        return ' ' + s.toLowerCase();
-      });
+    const args = Array.prototype.slice.call(arguments, 0);
+    const matcherName = args[0];
+    const isNot = args[1];
+    const actual = args[2];
+    const expected = args.slice(3);
+    const englishyPredicate = matcherName.replace(/[A-Z]/g, function(s) {
+      return ' ' + s.toLowerCase();
+    });
 
     let message =
       'Expected ' +
@@ -5310,7 +5551,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
     bStack,
     diffBuilder
   ) {
-    if (j$.isFunction_(b.valuesForDiff_)) {
+    if (private$.isFunction(b.valuesForDiff_)) {
       const values = b.valuesForDiff_(a, this.pp);
       this.eq_(values.other, values.self, aStack, bStack, diffBuilder);
     } else {
@@ -5325,8 +5566,8 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
     bStack,
     diffBuilder
   ) {
-    const asymmetricA = j$.isAsymmetricEqualityTester_(a);
-    const asymmetricB = j$.isAsymmetricEqualityTester_(b);
+    const asymmetricA = private$.isAsymmetricEqualityTester(a);
+    const asymmetricB = private$.isAsymmetricEqualityTester(b);
 
     if (asymmetricA === asymmetricB) {
       return undefined;
@@ -5361,7 +5602,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
    * @returns {boolean} True if the values are equal
    */
   MatchersUtil.prototype.equals = function(a, b, diffBuilder) {
-    diffBuilder = diffBuilder || j$.NullDiffBuilder();
+    diffBuilder = diffBuilder || private$.NullDiffBuilder();
     diffBuilder.setRoots(a, b);
 
     return this.eq_(a, b, [], [], diffBuilder);
@@ -5476,8 +5717,8 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
       return false;
     }
 
-    const aIsDomNode = j$.isDomNode(a);
-    const bIsDomNode = j$.isDomNode(b);
+    const aIsDomNode = private$.isDomNode(a);
+    const bIsDomNode = private$.isDomNode(b);
     if (aIsDomNode && bIsDomNode) {
       // At first try to use DOM3 method isEqualNode
       result = a.isEqualNode(b);
@@ -5491,8 +5732,8 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
       return false;
     }
 
-    const aIsPromise = j$.isPromise(a);
-    const bIsPromise = j$.isPromise(b);
+    const aIsPromise = private$.isPromise(a);
+    const bIsPromise = private$.isPromise(b);
     if (aIsPromise && bIsPromise) {
       return a === b;
     }
@@ -5546,7 +5787,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
       if (!result) {
         return false;
       }
-    } else if (j$.isMap(a) && j$.isMap(b)) {
+    } else if (private$.isMap(a) && private$.isMap(b)) {
       if (a.size != b.size) {
         diffBuilder.recordMismatch();
         return false;
@@ -5579,9 +5820,15 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
           // otherwise explicitly look up the mapKey in the other Map since we want keys with unique
           // obj identity (that are otherwise equal) to not match.
           if (
-            j$.isAsymmetricEqualityTester_(mapKey) ||
-            (j$.isAsymmetricEqualityTester_(cmpKey) &&
-              this.eq_(mapKey, cmpKey, aStack, bStack, j$.NullDiffBuilder()))
+            private$.isAsymmetricEqualityTester(mapKey) ||
+            (private$.isAsymmetricEqualityTester(cmpKey) &&
+              this.eq_(
+                mapKey,
+                cmpKey,
+                aStack,
+                bStack,
+                private$.NullDiffBuilder()
+              ))
           ) {
             mapValueB = b.get(cmpKey);
           } else {
@@ -5592,7 +5839,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
             mapValueB,
             aStack,
             bStack,
-            j$.NullDiffBuilder()
+            private$.NullDiffBuilder()
           );
         }
       }
@@ -5601,7 +5848,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
         diffBuilder.recordMismatch();
         return false;
       }
-    } else if (j$.isSet(a) && j$.isSet(b)) {
+    } else if (private$.isSet(a) && private$.isSet(b)) {
       if (a.size != b.size) {
         diffBuilder.recordMismatch();
         return false;
@@ -5637,7 +5884,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
               otherValue,
               baseStack,
               otherStack,
-              j$.NullDiffBuilder()
+              private$.NullDiffBuilder()
             );
             if (!found && prevStackSize !== baseStack.length) {
               baseStack.splice(prevStackSize);
@@ -5652,15 +5899,15 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
         diffBuilder.recordMismatch();
         return false;
       }
-    } else if (j$.isURL(a) && j$.isURL(b)) {
+    } else if (private$.isURL(a) && private$.isURL(b)) {
       // URLs have no enumrable properties, so the default object comparison
       // would consider any two URLs to be equal.
       return a.toString() === b.toString();
     } else {
       // Objects with different constructors are not equivalent, but `Object`s
       // or `Array`s from different frames are.
-      const aCtor = a.constructor,
-        bCtor = b.constructor;
+      const aCtor = a.constructor;
+      const bCtor = b.constructor;
       if (
         aCtor !== bCtor &&
         isFunction(aCtor) &&
@@ -5690,7 +5937,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
 
     for (const key of aKeys) {
       // Deep compare each member
-      if (!j$.util.has(b, key)) {
+      if (!Object.hasOwn(b, key)) {
         diffBuilder.recordMismatch(
           objectKeysAreDifferentFormatter.bind(null, this.pp)
         );
@@ -5720,7 +5967,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
     const allKeys = (function(o) {
       const keys = [];
       for (const key in o) {
-        if (j$.util.has(o, key)) {
+        if (Object.hasOwn(o, key)) {
           keys.push(key);
         }
       }
@@ -5761,16 +6008,16 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
   // and not in objB.
   function extraKeysAndValues(objA, objB) {
     return MatchersUtil.keys(objA)
-      .filter(key => !j$.util.has(objB, key))
+      .filter(key => !Object.hasOwn(objB, key))
       .map(key => [key, objA[key]]);
   }
 
   function objectKeysAreDifferentFormatter(pp, actual, expected, path) {
-    const missingProperties = extraKeysAndValues(expected, actual),
-      extraProperties = extraKeysAndValues(actual, expected),
-      missingPropertiesMessage = formatKeyValuePairs(pp, missingProperties),
-      extraPropertiesMessage = formatKeyValuePairs(pp, extraProperties),
-      messages = [];
+    const missingProperties = extraKeysAndValues(expected, actual);
+    const extraProperties = extraKeysAndValues(actual, expected);
+    const missingPropertiesMessage = formatKeyValuePairs(pp, missingProperties);
+    const extraPropertiesMessage = formatKeyValuePairs(pp, extraProperties);
+    const messages = [];
 
     if (!path.depth()) {
       path = 'object';
@@ -5800,7 +6047,7 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
       'Expected ' +
       path +
       ' to be a kind of ' +
-      j$.fnNameFor(expected.constructor) +
+      private$.fnNameFor(expected.constructor) +
       ', but was ' +
       pp(actual) +
       '.'
@@ -5879,7 +6126,9 @@ getJasmineRequireObj().MatchersUtil = function(j$) {
  * @return {String}
  */
 
-getJasmineRequireObj().MismatchTree = function(j$) {
+getJasmineRequireObj().MismatchTree = function(j$, private$) {
+  'use strict';
+
   /*
     To be able to apply custom object formatters at all possible levels of an
     object graph, DiffBuilder needs to be able to know not just where the
@@ -5889,7 +6138,7 @@ getJasmineRequireObj().MismatchTree = function(j$) {
    */
   class MismatchTree {
     constructor(path) {
-      this.path = path || new j$.ObjectPath([]);
+      this.path = path || new private$.ObjectPath([]);
       this.formatter = undefined;
       this.children = [];
       this.isMismatch = false;
@@ -5937,6 +6186,8 @@ getJasmineRequireObj().MismatchTree = function(j$) {
 };
 
 getJasmineRequireObj().nothing = function() {
+  'use strict';
+
   /**
    * {@link expect} nothing explicitly.
    * @function
@@ -5958,7 +6209,9 @@ getJasmineRequireObj().nothing = function() {
   return nothing;
 };
 
-getJasmineRequireObj().NullDiffBuilder = function(j$) {
+getJasmineRequireObj().NullDiffBuilder = function(j$, private$) {
+  'use strict';
+
   return function() {
     return {
       withPath: function(_, block) {
@@ -5970,7 +6223,9 @@ getJasmineRequireObj().NullDiffBuilder = function(j$) {
   };
 };
 
-getJasmineRequireObj().ObjectPath = function(j$) {
+getJasmineRequireObj().ObjectPath = function(j$, private$) {
+  'use strict';
+
   class ObjectPath {
     constructor(components) {
       this.components = components || [];
@@ -6016,25 +6271,30 @@ getJasmineRequireObj().ObjectPath = function(j$) {
   return ObjectPath;
 };
 
-getJasmineRequireObj().requireAsyncMatchers = function(jRequire, j$) {
+getJasmineRequireObj().requireAsyncMatchers = function(jRequire, j$, private$) {
+  'use strict';
+
   const availableMatchers = [
-      'toBePending',
-      'toBeResolved',
-      'toBeRejected',
-      'toBeResolvedTo',
-      'toBeRejectedWith',
-      'toBeRejectedWithError'
-    ],
-    matchers = {};
+    'toBePending',
+    'toBeResolved',
+    'toBeRejected',
+    'toBeResolvedTo',
+    'toBeRejectedWith',
+    'toBeRejectedWithError',
+    'toBeRejectedWithMatching'
+  ];
+  const matchers = {};
 
   for (const name of availableMatchers) {
-    matchers[name] = jRequire[name](j$);
+    matchers[name] = jRequire[name](j$, private$);
   }
 
   return matchers;
 };
 
-getJasmineRequireObj().toBe = function(j$) {
+getJasmineRequireObj().toBe = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `===` to the expected value.
    * @function
@@ -6073,6 +6333,8 @@ getJasmineRequireObj().toBe = function(j$) {
 };
 
 getJasmineRequireObj().toBeCloseTo = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be within a specified precision of the expected value.
    * @function
@@ -6124,6 +6386,8 @@ getJasmineRequireObj().toBeCloseTo = function() {
 };
 
 getJasmineRequireObj().toBeDefined = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be defined. (Not `undefined`)
    * @function
@@ -6146,6 +6410,8 @@ getJasmineRequireObj().toBeDefined = function() {
 };
 
 getJasmineRequireObj().toBeFalse = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `false`.
    * @function
@@ -6168,6 +6434,8 @@ getJasmineRequireObj().toBeFalse = function() {
 };
 
 getJasmineRequireObj().toBeFalsy = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be falsy
    * @function
@@ -6190,6 +6458,8 @@ getJasmineRequireObj().toBeFalsy = function() {
 };
 
 getJasmineRequireObj().toBeGreaterThan = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be greater than the expected value.
    * @function
@@ -6213,6 +6483,8 @@ getJasmineRequireObj().toBeGreaterThan = function() {
 };
 
 getJasmineRequireObj().toBeGreaterThanOrEqual = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be greater than or equal to the expected value.
    * @function
@@ -6235,8 +6507,10 @@ getJasmineRequireObj().toBeGreaterThanOrEqual = function() {
   return toBeGreaterThanOrEqual;
 };
 
-getJasmineRequireObj().toBeInstanceOf = function(j$) {
-  const usageError = j$.formatErrorMsg(
+getJasmineRequireObj().toBeInstanceOf = function(j$, private$) {
+  'use strict';
+
+  const usageError = private$.formatErrorMsg(
     '<toBeInstanceOf>',
     'expect(value).toBeInstanceOf(<ConstructorFunction>)'
   );
@@ -6257,16 +6531,16 @@ getJasmineRequireObj().toBeInstanceOf = function(j$) {
       compare: function(actual, expected) {
         const actualType =
           actual && actual.constructor
-            ? j$.fnNameFor(actual.constructor)
+            ? private$.fnNameFor(actual.constructor)
             : matchersUtil.pp(actual);
         const expectedType = expected
-          ? j$.fnNameFor(expected)
+          ? private$.fnNameFor(expected)
           : matchersUtil.pp(expected);
         let expectedMatcher;
         let pass;
 
         try {
-          expectedMatcher = new j$.Any(expected);
+          expectedMatcher = new private$.Any(expected);
           pass = expectedMatcher.asymmetricMatch(actual);
           // eslint-disable-next-line no-unused-vars
         } catch (error) {
@@ -6302,6 +6576,8 @@ getJasmineRequireObj().toBeInstanceOf = function(j$) {
 };
 
 getJasmineRequireObj().toBeLessThan = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be less than the expected value.
    * @function
@@ -6325,6 +6601,8 @@ getJasmineRequireObj().toBeLessThan = function() {
 };
 
 getJasmineRequireObj().toBeLessThanOrEqual = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be less than or equal to the expected value.
    * @function
@@ -6347,7 +6625,9 @@ getJasmineRequireObj().toBeLessThanOrEqual = function() {
   return toBeLessThanOrEqual;
 };
 
-getJasmineRequireObj().toBeNaN = function(j$) {
+getJasmineRequireObj().toBeNaN = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `NaN` (Not a Number).
    * @function
@@ -6379,7 +6659,9 @@ getJasmineRequireObj().toBeNaN = function(j$) {
   return toBeNaN;
 };
 
-getJasmineRequireObj().toBeNegativeInfinity = function(j$) {
+getJasmineRequireObj().toBeNegativeInfinity = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `-Infinity` (-infinity).
    * @function
@@ -6412,6 +6694,8 @@ getJasmineRequireObj().toBeNegativeInfinity = function(j$) {
 };
 
 getJasmineRequireObj().toBeNull = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `null`.
    * @function
@@ -6434,6 +6718,8 @@ getJasmineRequireObj().toBeNull = function() {
 };
 
 getJasmineRequireObj().toBeNullish = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `null` or `undefined`.
    * @function
@@ -6455,7 +6741,9 @@ getJasmineRequireObj().toBeNullish = function() {
   return toBeNullish;
 };
 
-getJasmineRequireObj().toBePositiveInfinity = function(j$) {
+getJasmineRequireObj().toBePositiveInfinity = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `Infinity` (infinity).
    * @function
@@ -6488,6 +6776,8 @@ getJasmineRequireObj().toBePositiveInfinity = function(j$) {
 };
 
 getJasmineRequireObj().toBeTrue = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `true`.
    * @function
@@ -6510,6 +6800,8 @@ getJasmineRequireObj().toBeTrue = function() {
 };
 
 getJasmineRequireObj().toBeTruthy = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be truthy.
    * @function
@@ -6532,6 +6824,8 @@ getJasmineRequireObj().toBeTruthy = function() {
 };
 
 getJasmineRequireObj().toBeUndefined = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be `undefined`.
    * @function
@@ -6554,6 +6848,8 @@ getJasmineRequireObj().toBeUndefined = function() {
 };
 
 getJasmineRequireObj().toContain = function() {
+  'use strict';
+
   /**
    * {@link expect} the actual value to contain a specific value.
    * @function
@@ -6577,7 +6873,9 @@ getJasmineRequireObj().toContain = function() {
   return toContain;
 };
 
-getJasmineRequireObj().toEqual = function(j$) {
+getJasmineRequireObj().toEqual = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be equal to the expected, using deep equality comparison.
    * @function
@@ -6591,9 +6889,11 @@ getJasmineRequireObj().toEqual = function(j$) {
     return {
       compare: function(actual, expected) {
         const result = {
-            pass: false
-          },
-          diffBuilder = new j$.DiffBuilder({ prettyPrinter: matchersUtil.pp });
+          pass: false
+        };
+        const diffBuilder = new private$.DiffBuilder({
+          prettyPrinter: matchersUtil.pp
+        });
 
         result.pass = matchersUtil.equals(actual, expected, diffBuilder);
 
@@ -6608,8 +6908,10 @@ getJasmineRequireObj().toEqual = function(j$) {
   return toEqual;
 };
 
-getJasmineRequireObj().toHaveBeenCalled = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toHaveBeenCalled = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toHaveBeenCalled>',
     'expect(<spyObj>).toHaveBeenCalled()'
   );
@@ -6658,8 +6960,10 @@ getJasmineRequireObj().toHaveBeenCalled = function(j$) {
   return toHaveBeenCalled;
 };
 
-getJasmineRequireObj().toHaveBeenCalledBefore = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toHaveBeenCalledBefore = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toHaveBeenCalledBefore>',
     'expect(<spyObj>).toHaveBeenCalledBefore(<spyObj>)'
   );
@@ -6754,8 +7058,10 @@ getJasmineRequireObj().toHaveBeenCalledBefore = function(j$) {
   return toHaveBeenCalledBefore;
 };
 
-getJasmineRequireObj().toHaveBeenCalledOnceWith = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toHaveBeenCalledOnceWith = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toHaveBeenCalledOnceWith>',
     'expect(<spyObj>).toHaveBeenCalledOnceWith(...arguments)'
   );
@@ -6772,9 +7078,9 @@ getJasmineRequireObj().toHaveBeenCalledOnceWith = function(j$) {
   function toHaveBeenCalledOnceWith(matchersUtil) {
     return {
       compare: function() {
-        const args = Array.prototype.slice.call(arguments, 0),
-          actual = args[0],
-          expectedArgs = args.slice(1);
+        const args = Array.prototype.slice.call(arguments, 0);
+        const actual = args[0];
+        const expectedArgs = args.slice(1);
 
         if (!j$.isSpy(actual)) {
           throw new Error(
@@ -6818,7 +7124,7 @@ getJasmineRequireObj().toHaveBeenCalledOnceWith = function(j$) {
 
         function getDiffs() {
           return actual.calls.allArgs().map(function(argsForCall, callIx) {
-            const diffBuilder = new j$.DiffBuilder();
+            const diffBuilder = new private$.DiffBuilder();
             matchersUtil.equals(argsForCall, expectedArgs, diffBuilder);
             return diffBuilder.getMessage();
           });
@@ -6863,8 +7169,10 @@ getJasmineRequireObj().toHaveBeenCalledOnceWith = function(j$) {
   return toHaveBeenCalledOnceWith;
 };
 
-getJasmineRequireObj().toHaveBeenCalledTimes = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toHaveBeenCalledTimes = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toHaveBeenCalledTimes>',
     'expect(<spyObj>).toHaveBeenCalledTimes(<Number>)'
   );
@@ -6889,10 +7197,10 @@ getJasmineRequireObj().toHaveBeenCalledTimes = function(j$) {
           );
         }
 
-        const args = Array.prototype.slice.call(arguments, 0),
-          result = { pass: false };
+        const args = Array.prototype.slice.call(arguments, 0);
+        const result = { pass: false };
 
-        if (!j$.isNumber_(expected)) {
+        if (!private$.isNumber(expected)) {
           throw new Error(
             getErrorMsg(
               'The expected times failed is a required argument and must be a number.'
@@ -6939,8 +7247,10 @@ getJasmineRequireObj().toHaveBeenCalledTimes = function(j$) {
   return toHaveBeenCalledTimes;
 };
 
-getJasmineRequireObj().toHaveBeenCalledWith = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toHaveBeenCalledWith = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toHaveBeenCalledWith>',
     'expect(<spyObj>).toHaveBeenCalledWith(...arguments)'
   );
@@ -6957,10 +7267,10 @@ getJasmineRequireObj().toHaveBeenCalledWith = function(j$) {
   function toHaveBeenCalledWith(matchersUtil) {
     return {
       compare: function() {
-        const args = Array.prototype.slice.call(arguments, 0),
-          actual = args[0],
-          expectedArgs = args.slice(1),
-          result = { pass: false };
+        const args = Array.prototype.slice.call(arguments, 0);
+        const actual = args[0];
+        const expectedArgs = args.slice(1);
+        const result = { pass: false };
 
         if (!j$.isSpy(actual)) {
           throw new Error(
@@ -7012,7 +7322,7 @@ getJasmineRequireObj().toHaveBeenCalledWith = function(j$) {
             const diffs = actual.calls
               .allArgs()
               .map(function(argsForCall, callIx) {
-                const diffBuilder = new j$.DiffBuilder();
+                const diffBuilder = new private$.DiffBuilder();
                 matchersUtil.equals(argsForCall, expectedArgs, diffBuilder);
                 return (
                   'Call ' +
@@ -7046,7 +7356,9 @@ getJasmineRequireObj().toHaveBeenCalledWith = function(j$) {
   return toHaveBeenCalledWith;
 };
 
-getJasmineRequireObj().toHaveClass = function(j$) {
+getJasmineRequireObj().toHaveClass = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be a DOM element that has the expected class
    * @function
@@ -7074,14 +7386,18 @@ getJasmineRequireObj().toHaveClass = function(j$) {
 
   function isElement(maybeEl) {
     return (
-      maybeEl && maybeEl.classList && j$.isFunction_(maybeEl.classList.contains)
+      maybeEl &&
+      maybeEl.classList &&
+      private$.isFunction(maybeEl.classList.contains)
     );
   }
 
   return toHaveClass;
 };
 
-getJasmineRequireObj().toHaveClasses = function(j$) {
+getJasmineRequireObj().toHaveClasses = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual value to be a DOM element that has the expected classes
    * @function
@@ -7109,15 +7425,19 @@ getJasmineRequireObj().toHaveClasses = function(j$) {
 
   function isElement(maybeEl) {
     return (
-      maybeEl && maybeEl.classList && j$.isFunction_(maybeEl.classList.contains)
+      maybeEl &&
+      maybeEl.classList &&
+      private$.isFunction(maybeEl.classList.contains)
     );
   }
 
   return toHaveClasses;
 };
 
-getJasmineRequireObj().toHaveNoOtherSpyInteractions = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toHaveNoOtherSpyInteractions = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toHaveNoOtherSpyInteractions>',
     'expect(<spyObj>).toHaveNoOtherSpyInteractions()'
   );
@@ -7135,7 +7455,7 @@ getJasmineRequireObj().toHaveNoOtherSpyInteractions = function(j$) {
       compare: function(actual) {
         const result = {};
 
-        if (!j$.isObject_(actual)) {
+        if (!private$.isObject(actual)) {
           throw new Error(
             getErrorMsg('Expected an object, but got ' + typeof actual + '.')
           );
@@ -7202,7 +7522,9 @@ getJasmineRequireObj().toHaveNoOtherSpyInteractions = function(j$) {
   return toHaveNoOtherSpyInteractions;
 };
 
-getJasmineRequireObj().toHaveSize = function(j$) {
+getJasmineRequireObj().toHaveSize = function(j$, private$) {
+  'use strict';
+
   /**
    * {@link expect} the actual size to be equal to the expected, using array-like length or object keys size.
    * @function
@@ -7221,15 +7543,15 @@ getJasmineRequireObj().toHaveSize = function(j$) {
         };
 
         if (
-          j$.isA_('WeakSet', actual) ||
-          j$.isWeakMap(actual) ||
-          j$.isDataView(actual)
+          private$.isA('WeakSet', actual) ||
+          private$.isWeakMap(actual) ||
+          private$.isDataView(actual)
         ) {
           throw new Error('Cannot get size of ' + actual + '.');
         }
 
         let actualSize;
-        if (j$.isSet(actual) || j$.isMap(actual)) {
+        if (private$.isSet(actual) || private$.isMap(actual)) {
           actualSize = actual.size;
         } else if (isLength(actual.length)) {
           actualSize = actual.length;
@@ -7271,8 +7593,10 @@ getJasmineRequireObj().toHaveSize = function(j$) {
   return toHaveSize;
 };
 
-getJasmineRequireObj().toHaveSpyInteractions = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toHaveSpyInteractions = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toHaveSpyInteractions>',
     'expect(<spyObj>).toHaveSpyInteractions()'
   );
@@ -7291,7 +7615,7 @@ getJasmineRequireObj().toHaveSpyInteractions = function(j$) {
       compare: function(actual) {
         const result = {};
 
-        if (!j$.isObject_(actual)) {
+        if (!private$.isObject(actual)) {
           throw new Error(
             getErrorMsg('Expected a spy object, but got ' + typeof actual + '.')
           );
@@ -7350,8 +7674,10 @@ getJasmineRequireObj().toHaveSpyInteractions = function(j$) {
   return toHaveSpyInteractions;
 };
 
-getJasmineRequireObj().toMatch = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toMatch = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toMatch>',
     'expect(<expectation>).toMatch(<string> || <regexp>)'
   );
@@ -7369,7 +7695,7 @@ getJasmineRequireObj().toMatch = function(j$) {
   function toMatch() {
     return {
       compare: function(actual, expected) {
-        if (!j$.isString_(expected) && !j$.isA_('RegExp', expected)) {
+        if (!private$.isString(expected) && !private$.isA('RegExp', expected)) {
           throw new Error(getErrorMsg('Expected is not a String or a RegExp'));
         }
 
@@ -7385,8 +7711,10 @@ getJasmineRequireObj().toMatch = function(j$) {
   return toMatch;
 };
 
-getJasmineRequireObj().toThrow = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toThrow = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toThrow>',
     'expect(function() {<expectation>}).toThrow()'
   );
@@ -7466,8 +7794,10 @@ getJasmineRequireObj().toThrow = function(j$) {
   return toThrow;
 };
 
-getJasmineRequireObj().toThrowError = function(j$) {
-  const getErrorMsg = j$.formatErrorMsg(
+getJasmineRequireObj().toThrowError = function(j$, private$) {
+  'use strict';
+
+  const getErrorMsg = private$.formatErrorMsg(
     '<toThrowError>',
     'expect(function() {<expectation>}).toThrowError(<ErrorConstructor>, <message>)'
   );
@@ -7504,7 +7834,7 @@ getJasmineRequireObj().toThrowError = function(j$) {
           thrown = e;
         }
 
-        if (!j$.isError_(thrown)) {
+        if (!private$.isError(thrown)) {
           return fail(function() {
             return (
               'Expected function to throw an Error, but it threw ' +
@@ -7547,7 +7877,7 @@ getJasmineRequireObj().toThrowError = function(j$) {
         match: function(error) {
           return pass(
             'Expected function not to throw an Error, but it threw ' +
-              j$.fnNameFor(error) +
+              private$.fnNameFor(error) +
               '.'
           );
         }
@@ -7576,12 +7906,12 @@ getJasmineRequireObj().toThrowError = function(j$) {
       }
 
       const errorTypeDescription = errorType
-        ? j$.fnNameFor(errorType)
+        ? private$.fnNameFor(errorType)
         : 'an exception';
 
       function thrownDescription(thrown) {
         const thrownName = errorType
-          ? j$.fnNameFor(thrown.constructor)
+          ? private$.fnNameFor(thrown.constructor)
           : 'an exception';
         let thrownMessage = '';
 
@@ -7647,7 +7977,7 @@ getJasmineRequireObj().toThrowError = function(j$) {
 
       const Surrogate = function() {};
       Surrogate.prototype = type.prototype;
-      return j$.isError_(new Surrogate());
+      return private$.isError(new Surrogate());
     }
   }
 
@@ -7668,8 +7998,10 @@ getJasmineRequireObj().toThrowError = function(j$) {
   return toThrowError;
 };
 
-getJasmineRequireObj().toThrowMatching = function(j$) {
-  const usageError = j$.formatErrorMsg(
+getJasmineRequireObj().toThrowMatching = function(j$, private$) {
+  'use strict';
+
+  const usageError = private$.formatErrorMsg(
     '<toThrowMatching>',
     'expect(function() {<expectation>}).toThrowMatching(<Predicate>)'
   );
@@ -7723,7 +8055,7 @@ getJasmineRequireObj().toThrowMatching = function(j$) {
     function thrownDescription(thrown) {
       if (thrown && thrown.constructor) {
         return (
-          j$.fnNameFor(thrown.constructor) +
+          private$.fnNameFor(thrown.constructor) +
           ' with message ' +
           matchersUtil.pp(thrown.message)
         );
@@ -7750,7 +8082,9 @@ getJasmineRequireObj().toThrowMatching = function(j$) {
   return toThrowMatching;
 };
 
-getJasmineRequireObj().MockDate = function(j$) {
+getJasmineRequireObj().MockDate = function(j$, private$) {
+  'use strict';
+
   function MockDate(global) {
     let currentTime = 0;
 
@@ -7858,7 +8192,9 @@ getJasmineRequireObj().MockDate = function(j$) {
   return MockDate;
 };
 
-getJasmineRequireObj().NeverSkipPolicy = function(j$) {
+getJasmineRequireObj().NeverSkipPolicy = function(j$, private$) {
+  'use strict';
+
   function NeverSkipPolicy(queueableFns) {}
 
   NeverSkipPolicy.prototype.skipTo = function(lastRanFnIx) {
@@ -7870,7 +8206,7 @@ getJasmineRequireObj().NeverSkipPolicy = function(j$) {
   return NeverSkipPolicy;
 };
 
-getJasmineRequireObj().ParallelReportDispatcher = function(j$) {
+getJasmineRequireObj().ParallelReportDispatcher = function(j$, private$) {
   'use strict';
 
   /**
@@ -7887,42 +8223,43 @@ getJasmineRequireObj().ParallelReportDispatcher = function(j$) {
    * Jasmine specs run in. Doing so will break Jasmine's error handling.
    * @param onError {function} Function called when an unhandled exception, unhandled promise rejection, or explicit reporter failure occurs
    */
-  function ParallelReportDispatcher(onError, deps = {}) {
-    const ReportDispatcher = deps.ReportDispatcher || j$.ReportDispatcher;
-    const QueueRunner = deps.QueueRunner || j$.QueueRunner;
-    const globalErrors = deps.globalErrors || new j$.GlobalErrors();
-    const dispatcher = new ReportDispatcher(
-      j$.reporterEvents,
-      function(queueRunnerOptions) {
-        queueRunnerOptions = {
-          ...queueRunnerOptions,
-          globalErrors,
-          timeout: { setTimeout, clearTimeout },
-          fail: function(error) {
-            // A callback-style async reporter called either done.fail()
-            // or done(anError).
-            if (!error) {
-              error = new Error('A reporter called done.fail()');
+  class ParallelReportDispatcher {
+    constructor(onError, deps = {}) {
+      const ReportDispatcher =
+        deps.ReportDispatcher || private$.ReportDispatcher;
+      const QueueRunner = deps.QueueRunner || private$.QueueRunner;
+      const globalErrors = deps.globalErrors || new private$.GlobalErrors();
+      const dispatcher = new ReportDispatcher(
+        private$.reporterEvents,
+        function(queueRunnerOptions) {
+          queueRunnerOptions = {
+            ...queueRunnerOptions,
+            globalErrors,
+            timeout: { setTimeout, clearTimeout },
+            fail: function(error) {
+              // A callback-style async reporter called either done.fail()
+              // or done(anError).
+              if (!error) {
+                error = new Error('A reporter called done.fail()');
+              }
+
+              onError(error);
+            },
+            onException: function(error) {
+              // A reporter method threw an exception or returned a rejected
+              // promise, or there was an unhandled exception or unhandled promise
+              // rejection while an asynchronous reporter method was running.
+              onError(error);
             }
+          };
+          new QueueRunner(queueRunnerOptions).execute();
+        },
+        function(error) {
+          // A reporter called done() more than once.
+          onError(error);
+        }
+      );
 
-            onError(error);
-          },
-          onException: function(error) {
-            // A reporter method threw an exception or returned a rejected
-            // promise, or there was an unhandled exception or unhandled promise
-            // rejection while an asynchronous reporter method was running.
-            onError(error);
-          }
-        };
-        new QueueRunner(queueRunnerOptions).execute();
-      },
-      function(error) {
-        // A reporter called done() more than once.
-        onError(error);
-      }
-    );
-
-    const self = {
       /**
        * Adds a reporter to the list of reporters that events will be dispatched to.
        * @function
@@ -7930,13 +8267,13 @@ getJasmineRequireObj().ParallelReportDispatcher = function(j$) {
        * @param {Reporter} reporterToAdd The reporter to be added.
        * @see custom_reporter
        */
-      addReporter: dispatcher.addReporter.bind(dispatcher),
+      this.addReporter = dispatcher.addReporter.bind(dispatcher);
       /**
        * Clears all registered reporters.
        * @function
        * @name ParallelReportDispatcher#clearReporters
        */
-      clearReporters: dispatcher.clearReporters.bind(dispatcher),
+      this.clearReporters = dispatcher.clearReporters.bind(dispatcher);
       /**
        * Installs a global error handler. After this method is called, any
        * unhandled exceptions or unhandled promise rejections will be passed to
@@ -7944,128 +8281,149 @@ getJasmineRequireObj().ParallelReportDispatcher = function(j$) {
        * @function
        * @name ParallelReportDispatcher#installGlobalErrors
        */
-      installGlobalErrors: globalErrors.install.bind(globalErrors),
+      this.installGlobalErrors = globalErrors.install.bind(globalErrors);
       /**
        * Uninstalls the global error handler.
        * @function
        * @name ParallelReportDispatcher#uninstallGlobalErrors
        */
-      uninstallGlobalErrors: function() {
+      this.uninstallGlobalErrors = function() {
         // late-bind uninstall because it doesn't exist until install is called
         globalErrors.uninstall(globalErrors);
+      };
+
+      for (const eventName of private$.reporterEvents) {
+        this[eventName] = dispatcher[eventName].bind(dispatcher);
       }
-    };
 
-    for (const eventName of j$.reporterEvents) {
-      self[eventName] = dispatcher[eventName].bind(dispatcher);
+      Object.freeze(this);
     }
-
-    return self;
   }
 
+  Object.freeze(ParallelReportDispatcher.prototype);
   return ParallelReportDispatcher;
 };
 
-getJasmineRequireObj().makePrettyPrinter = function(j$) {
+getJasmineRequireObj().makePrettyPrinter = function(j$, private$) {
+  'use strict';
+
   class SinglePrettyPrintRun {
-    constructor(customObjectFormatters, pp) {
-      this.customObjectFormatters_ = customObjectFormatters;
-      this.ppNestLevel_ = 0;
-      this.seen = [];
-      this.length = 0;
-      this.stringParts = [];
-      this.pp_ = pp;
+    #customObjectFormatters;
+    #pp;
+    #ignoreMaxChars;
+    #nestingLevel;
+    #seen;
+    #length;
+    #stringParts;
+
+    constructor(customObjectFormatters, pp, options) {
+      this.#customObjectFormatters = customObjectFormatters;
+      this.#pp = pp;
+      this.#ignoreMaxChars = options && options.ignoreMaxChars;
+      this.#nestingLevel = 0;
+      this.#seen = [];
+      this.#length = 0;
+      this.#stringParts = [];
     }
 
     format(value) {
-      this.ppNestLevel_++;
+      this.#nestingLevel++;
       try {
-        const customFormatResult = this.applyCustomFormatters_(value);
+        const customFormatResult = this.#applyCustomFormatters(value);
 
         if (customFormatResult) {
-          this.emitScalar(customFormatResult);
+          this.#emitScalar(customFormatResult);
         } else if (value === undefined) {
-          this.emitScalar('undefined');
+          this.#emitScalar('undefined');
         } else if (value === null) {
-          this.emitScalar('null');
+          this.#emitScalar('null');
         } else if (value === 0 && 1 / value === -Infinity) {
-          this.emitScalar('-0');
+          this.#emitScalar('-0');
         } else if (value === j$.getGlobal()) {
-          this.emitScalar('<global>');
+          this.#emitScalar('<global>');
         } else if (value.jasmineToString) {
-          this.emitScalar(value.jasmineToString(this.pp_));
-        } else if (j$.isString_(value)) {
-          this.emitString(value);
+          this.#emitScalar(value.jasmineToString(this.#pp));
+        } else if (private$.isString(value)) {
+          this.#emitString(value);
         } else if (j$.isSpy(value)) {
-          this.emitScalar('spy on ' + value.and.identity);
+          this.#emitScalar('spy on ' + value.and.identity);
         } else if (j$.isSpy(value.toString)) {
-          this.emitScalar('spy on ' + value.toString.and.identity);
+          this.#emitScalar('spy on ' + value.toString.and.identity);
         } else if (value instanceof RegExp) {
-          this.emitScalar(value.toString());
+          this.#emitScalar(value.toString());
         } else if (typeof value === 'function') {
           if (value.name) {
-            this.emitScalar(`Function '${value.name}'`);
+            this.#emitScalar(`Function '${value.name}'`);
           } else {
-            this.emitScalar('Function');
+            this.#emitScalar('Function');
           }
-        } else if (j$.isDomNode(value)) {
+        } else if (private$.isDomNode(value)) {
           if (value.tagName) {
-            this.emitDomElement(value);
+            this.#emitDomElement(value);
           } else {
-            this.emitScalar('HTMLNode');
+            this.#emitScalar('HTMLNode');
           }
         } else if (value instanceof Date) {
-          this.emitScalar('Date(' + value + ')');
-        } else if (j$.isSet(value)) {
-          this.emitSet(value);
-        } else if (j$.isMap(value)) {
-          this.emitMap(value);
-        } else if (j$.isTypedArray_(value)) {
-          this.emitTypedArray(value);
+          this.#emitScalar('Date(' + value + ')');
+        } else if (private$.isSet(value)) {
+          this.#emitSet(value);
+        } else if (private$.isMap(value)) {
+          this.#emitMap(value);
+        } else if (private$.isTypedArray(value)) {
+          this.#emitTypedArray(value);
         } else if (
           value.toString &&
           typeof value === 'object' &&
-          !j$.isArray_(value) &&
+          !Array.isArray(value) &&
           hasCustomToString(value)
         ) {
           try {
-            this.emitScalar(value.toString());
+            this.#emitScalar(value.toString());
             // eslint-disable-next-line no-unused-vars
           } catch (e) {
-            this.emitScalar('has-invalid-toString-method');
+            this.#emitScalar('has-invalid-toString-method');
           }
-        } else if (this.seen.includes(value)) {
-          this.emitScalar(
+        } else if (this.#seen.includes(value)) {
+          this.#emitScalar(
             '<circular reference: ' +
-              (j$.isArray_(value) ? 'Array' : 'Object') +
+              (Array.isArray(value) ? 'Array' : 'Object') +
               '>'
           );
-        } else if (j$.isArray_(value) || j$.isA_('Object', value)) {
-          this.seen.push(value);
-          if (j$.isArray_(value)) {
-            this.emitArray(value);
+        } else if (isArrayLike(value) || private$.isA('Object', value)) {
+          this.#seen.push(value);
+          const typeName = private$.isA('NodeList', value) ? 'NodeList' : '';
+          if (isArrayLike(value)) {
+            this.#emitArrayLike(value, typeName);
           } else {
-            this.emitObject(value);
+            this.#emitObject(value);
           }
-          this.seen.pop();
+          this.#seen.pop();
+        } else if (typeof value.toString === 'function') {
+          this.#emitScalar(value.toString());
         } else {
-          this.emitScalar(value.toString());
+          // e.g. module namespace objects, which have a null prototype and a
+          // Symbol.toStringTag
+          this.#emitScalar(Object.prototype.toString.call(value));
         }
       } catch (e) {
-        if (this.ppNestLevel_ > 1 || !(e instanceof MaxCharsReachedError)) {
+        if (this.#nestingLevel > 1 || !(e instanceof MaxCharsReachedError)) {
           throw e;
         }
       } finally {
-        this.ppNestLevel_--;
+        this.#nestingLevel--;
       }
     }
 
-    applyCustomFormatters_(value) {
-      return customFormat(value, this.customObjectFormatters_);
+    result() {
+      return this.#stringParts.join('');
     }
 
-    iterateObject(obj, fn) {
-      const objKeys = j$.MatchersUtil.keys(obj, j$.isArray_(obj));
+    #applyCustomFormatters(value) {
+      return customFormat(value, this.#customObjectFormatters);
+    }
+
+    #iterateObject(obj, fn) {
+      const objKeys = private$.MatchersUtil.keys(obj, isArrayLike(obj));
       const length = Math.min(objKeys.length, j$.MAX_PRETTY_PRINT_ARRAY_LENGTH);
 
       for (let i = 0; i < length; i++) {
@@ -8075,57 +8433,57 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
       return objKeys.length > length;
     }
 
-    emitScalar(value) {
-      this.append(value);
+    #emitScalar(value) {
+      this.#append(value);
     }
 
-    emitString(value) {
-      this.append("'" + value + "'");
+    #emitString(value) {
+      this.#append("'" + value + "'");
     }
 
-    emitArray(array) {
-      if (this.ppNestLevel_ > j$.MAX_PRETTY_PRINT_DEPTH) {
-        this.append('Array');
+    #emitArrayLike(array, typeName) {
+      if (this.#nestingLevel > j$.MAX_PRETTY_PRINT_DEPTH) {
+        this.#append(typeName || 'Array');
         return;
       }
 
       const length = Math.min(array.length, j$.MAX_PRETTY_PRINT_ARRAY_LENGTH);
-      this.append('[ ');
+      this.#append(typeName + '[ ');
 
       for (let i = 0; i < length; i++) {
         if (i > 0) {
-          this.append(', ');
+          this.#append(', ');
         }
         this.format(array[i]);
       }
       if (array.length > length) {
-        this.append(', ...');
+        this.#append(', ...');
       }
 
       let first = array.length === 0;
-      const wasTruncated = this.iterateObject(array, property => {
+      const wasTruncated = this.#iterateObject(array, property => {
         if (first) {
           first = false;
         } else {
-          this.append(', ');
+          this.#append(', ');
         }
 
-        this.formatProperty(array, property);
+        this.#formatProperty(array, property);
       });
 
       if (wasTruncated) {
-        this.append(', ...');
+        this.#append(', ...');
       }
 
-      this.append(' ]');
+      this.#append(' ]');
     }
 
-    emitSet(set) {
-      if (this.ppNestLevel_ > j$.MAX_PRETTY_PRINT_DEPTH) {
-        this.append('Set');
+    #emitSet(set) {
+      if (this.#nestingLevel > j$.MAX_PRETTY_PRINT_DEPTH) {
+        this.#append('Set');
         return;
       }
-      this.append('Set( ');
+      this.#append('Set( ');
       const size = Math.min(set.size, j$.MAX_PRETTY_PRINT_ARRAY_LENGTH);
       let i = 0;
       set.forEach(function(value, key) {
@@ -8133,24 +8491,24 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
           return;
         }
         if (i > 0) {
-          this.append(', ');
+          this.#append(', ');
         }
         this.format(value);
 
         i++;
       }, this);
       if (set.size > size) {
-        this.append(', ...');
+        this.#append(', ...');
       }
-      this.append(' )');
+      this.#append(' )');
     }
 
-    emitMap(map) {
-      if (this.ppNestLevel_ > j$.MAX_PRETTY_PRINT_DEPTH) {
-        this.append('Map');
+    #emitMap(map) {
+      if (this.#nestingLevel > j$.MAX_PRETTY_PRINT_DEPTH) {
+        this.#append('Map');
         return;
       }
-      this.append('Map( ');
+      this.#append('Map( ');
       const size = Math.min(map.size, j$.MAX_PRETTY_PRINT_ARRAY_LENGTH);
       let i = 0;
       map.forEach(function(value, key) {
@@ -8158,53 +8516,53 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
           return;
         }
         if (i > 0) {
-          this.append(', ');
+          this.#append(', ');
         }
         this.format([key, value]);
 
         i++;
       }, this);
       if (map.size > size) {
-        this.append(', ...');
+        this.#append(', ...');
       }
-      this.append(' )');
+      this.#append(' )');
     }
 
-    emitObject(obj) {
+    #emitObject(obj) {
       const ctor = obj.constructor;
       const constructorName =
         typeof ctor === 'function' && obj instanceof ctor
-          ? j$.fnNameFor(obj.constructor)
+          ? private$.fnNameFor(obj.constructor)
           : 'null';
 
-      this.append(constructorName);
+      this.#append(constructorName);
 
-      if (this.ppNestLevel_ > j$.MAX_PRETTY_PRINT_DEPTH) {
+      if (this.#nestingLevel > j$.MAX_PRETTY_PRINT_DEPTH) {
         return;
       }
 
-      this.append('({ ');
+      this.#append('({ ');
       let first = true;
 
-      const wasTruncated = this.iterateObject(obj, property => {
+      const wasTruncated = this.#iterateObject(obj, property => {
         if (first) {
           first = false;
         } else {
-          this.append(', ');
+          this.#append(', ');
         }
 
-        this.formatProperty(obj, property);
+        this.#formatProperty(obj, property);
       });
 
       if (wasTruncated) {
-        this.append(', ...');
+        this.#append(', ...');
       }
 
-      this.append(' })');
+      this.#append(' })');
     }
 
-    emitTypedArray(arr) {
-      const constructorName = j$.fnNameFor(arr.constructor);
+    #emitTypedArray(arr) {
+      const constructorName = private$.fnNameFor(arr.constructor);
       const limitedArray = Array.prototype.slice.call(
         arr,
         0,
@@ -8216,10 +8574,10 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
         itemsString += ', ...';
       }
 
-      this.append(constructorName + ' [ ' + itemsString + ' ]');
+      this.#append(constructorName + ' [ ' + itemsString + ' ]');
     }
 
-    emitDomElement(el) {
+    #emitDomElement(el) {
       const tagName = el.tagName.toLowerCase();
       let out = '<' + tagName;
 
@@ -8237,30 +8595,37 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
         out += '...</' + tagName + '>';
       }
 
-      this.append(out);
+      this.#append(out);
     }
 
-    formatProperty(obj, property) {
+    #formatProperty(obj, property) {
       if (typeof property === 'symbol') {
-        this.append(property.toString());
+        this.#append(property.toString());
       } else {
-        this.append(property);
+        this.#append(property);
       }
 
-      this.append(': ');
+      this.#append(': ');
       this.format(obj[property]);
     }
 
-    append(value) {
+    #append(value) {
       // This check protects us from the rare case where an object has overriden
       // `toString()` with an invalid implementation (returning a non-string).
       if (typeof value !== 'string') {
         value = Object.prototype.toString.call(value);
       }
 
-      const result = truncate(value, j$.MAX_PRETTY_PRINT_CHARS - this.length);
-      this.length += result.value.length;
-      this.stringParts.push(result.value);
+      let result;
+
+      if (this.#ignoreMaxChars) {
+        result = { value, truncated: false };
+      } else {
+        result = truncate(value, j$.MAX_PRETTY_PRINT_CHARS - this.#length);
+      }
+
+      this.#length += result.value.length;
+      this.#stringParts.push(result.value);
 
       if (result.truncated) {
         throw new MaxCharsReachedError();
@@ -8273,7 +8638,7 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
     // iframe, web worker)
     try {
       return (
-        j$.isFunction_(value.toString) &&
+        private$.isFunction(value.toString) &&
         value.toString !== Object.prototype.toString &&
         value.toString() !== Object.prototype.toString.call(value)
       );
@@ -8287,6 +8652,11 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
   function truncate(s, maxlen) {
     if (s.length <= maxlen) {
       return { value: s, truncated: false };
+    }
+
+    if (private$.util.isStartOfSurrogatePair(s, maxlen - 5)) {
+      // Keep the whole surrogate pair rather than splitting it.
+      maxlen++;
     }
 
     s = s.substring(0, maxlen - 4) + ' ...';
@@ -8312,19 +8682,22 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
     }
   }
 
+  function isArrayLike(obj) {
+    return Array.isArray(obj) || private$.isA('NodeList', obj);
+  }
+
   return function(customObjectFormatters) {
     customObjectFormatters = customObjectFormatters || [];
 
-    const pp = function(value) {
-      const prettyPrinter = new SinglePrettyPrintRun(
-        customObjectFormatters,
-        pp
-      );
-      prettyPrinter.format(value);
-      return prettyPrinter.stringParts.join('');
+    const pp = function(value, options) {
+      const run = new SinglePrettyPrintRun(customObjectFormatters, pp, options);
+      run.format(value);
+      return run.result();
     };
 
-    pp.customFormat_ = function(value) {
+    // TODO: split this out. It doesn't really have anything to do with
+    // pretty-printing.
+    pp.applyCustomObjectFormatters = function(value) {
       return customFormat(value, customObjectFormatters);
     };
 
@@ -8332,12 +8705,14 @@ getJasmineRequireObj().makePrettyPrinter = function(j$) {
   };
 };
 
-getJasmineRequireObj().QueueRunner = function(j$) {
+getJasmineRequireObj().QueueRunner = function(j$, private$) {
+  'use strict';
+
   let nextid = 1;
 
   function StopExecutionError() {}
   StopExecutionError.prototype = new Error();
-  j$.StopExecutionError = StopExecutionError;
+  private$.StopExecutionError = StopExecutionError;
 
   function once(fn, onTwice) {
     let called = false;
@@ -8356,8 +8731,7 @@ getJasmineRequireObj().QueueRunner = function(j$) {
   }
 
   function fallbackOnMultipleDone() {
-    // eslint-disable-next-line no-console
-    console.error(
+    private$.consoleError(
       new Error(
         "An asynchronous function called its 'done' " +
           'callback more than once, in a QueueRunner without a onMultipleDone ' +
@@ -8383,14 +8757,14 @@ getJasmineRequireObj().QueueRunner = function(j$) {
     }
 
     this.onComplete = attrs.onComplete || emptyFn;
-    this.clearStack =
-      attrs.clearStack ||
-      function(fn) {
+    this.clearStack = attrs.clearStack || {
+      clearStack(fn) {
         fn();
-      };
+      }
+    };
     this.onException = attrs.onException || emptyFn;
     this.onMultipleDone = attrs.onMultipleDone || fallbackOnMultipleDone;
-    this.userContext = attrs.userContext || new j$.UserContext();
+    this.userContext = attrs.userContext || new private$.UserContext();
     this.timeout = attrs.timeout || {
       setTimeout: setTimeout,
       clearTimeout: clearTimeout
@@ -8401,7 +8775,7 @@ getJasmineRequireObj().QueueRunner = function(j$) {
       popListener: emptyFn
     };
 
-    const SkipPolicy = attrs.SkipPolicy || j$.NeverSkipPolicy;
+    const SkipPolicy = attrs.SkipPolicy || private$.NeverSkipPolicy;
     this.skipPolicy_ = new SkipPolicy(this.queueableFns);
     this.errored_ = false;
 
@@ -8411,8 +8785,8 @@ getJasmineRequireObj().QueueRunner = function(j$) {
   }
 
   QueueRunner.prototype.execute = function() {
-    this.handleFinalError = (error, event) => {
-      this.onException(errorOrMsgForGlobalError(error, event));
+    this.handleFinalError = error => {
+      this.onException(error);
     };
     this.globalErrors.pushListener(this.handleFinalError);
     this.run(0);
@@ -8442,8 +8816,8 @@ getJasmineRequireObj().QueueRunner = function(j$) {
       this.recordError_(iterativeIndex);
     };
 
-    function handleError(error, event) {
-      onException(errorOrMsgForGlobalError(error, event));
+    function handleError(error) {
+      onException(error);
     }
     const cleanup = once(() => {
       if (timeoutId !== void 0) {
@@ -8481,8 +8855,7 @@ getJasmineRequireObj().QueueRunner = function(j$) {
           // Any error we catch here is probably due to a bug in Jasmine,
           // and it's not likely to end up anywhere useful if we let it
           // propagate. Log it so it can at least show up when debugging.
-          // eslint-disable-next-line no-console
-          console.error(error);
+          private$.consoleError(error);
         }
       }
     );
@@ -8524,7 +8897,7 @@ getJasmineRequireObj().QueueRunner = function(j$) {
       if (queueableFn.fn.length === 0) {
         maybeThenable = queueableFn.fn.call(this.userContext);
 
-        if (maybeThenable && j$.isFunction_(maybeThenable.then)) {
+        if (maybeThenable && private$.isFunction(maybeThenable.then)) {
           maybeThenable.then(
             wrapInPromiseResolutionHandler(next),
             onPromiseRejection
@@ -8567,7 +8940,7 @@ getJasmineRequireObj().QueueRunner = function(j$) {
       }
     }
 
-    this.clearStack(() => {
+    this.clearStack.clearStack(() => {
       this.globalErrors.popListener(this.handleFinalError);
 
       if (this.errored_) {
@@ -8594,11 +8967,11 @@ getJasmineRequireObj().QueueRunner = function(j$) {
   };
 
   QueueRunner.prototype.diagnoseConflictingAsync_ = function(fn, retval) {
-    if (retval && j$.isFunction_(retval.then)) {
+    if (retval && private$.isFunction(retval.then)) {
       // Issue a warning that matches the user's code.
       // Omit the stack trace because there's almost certainly no user code
       // on the stack at this point.
-      if (j$.isAsyncFunction_(fn)) {
+      if (private$.isAsyncFunction(fn)) {
         this.onException(
           new Error(
             'An asynchronous before/it/after ' +
@@ -8622,7 +8995,7 @@ getJasmineRequireObj().QueueRunner = function(j$) {
 
   function wrapInPromiseResolutionHandler(fn) {
     return function(maybeArg) {
-      if (j$.isError_(maybeArg)) {
+      if (private$.isError(maybeArg)) {
         fn(maybeArg);
       } else {
         fn();
@@ -8630,21 +9003,10 @@ getJasmineRequireObj().QueueRunner = function(j$) {
     };
   }
 
-  function errorOrMsgForGlobalError(error, event) {
-    // TODO: In cases where error is a string or undefined, the error message
-    // that gets sent to reporters will be `${message} thrown`, which could
-    // be improved to not say "thrown" when the cause wasn't necessarily
-    // an exception or to provide hints about throwing Errors rather than
-    // strings.
-    return (
-      error || (event && event.message) || 'Global error event with no message'
-    );
-  }
-
   return QueueRunner;
 };
 
-getJasmineRequireObj().ReportDispatcher = function(j$) {
+getJasmineRequireObj().ReportDispatcher = function(j$, private$) {
   'use strict';
 
   function ReportDispatcher(methods, runQueue, onLateError) {
@@ -8652,8 +9014,8 @@ getJasmineRequireObj().ReportDispatcher = function(j$) {
 
     for (const method of dispatchedMethods) {
       this[method] = (function(m) {
-        return function() {
-          return dispatch(m, arguments);
+        return function(event) {
+          return dispatch(m, event);
         };
       })(method);
     }
@@ -8675,13 +9037,13 @@ getJasmineRequireObj().ReportDispatcher = function(j$) {
 
     return this;
 
-    function dispatch(method, args) {
+    function dispatch(method, event) {
       if (reporters.length === 0 && fallbackReporter !== null) {
         reporters.push(fallbackReporter);
       }
       const fns = [];
       for (const reporter of reporters) {
-        addFn(fns, reporter, method, args);
+        addFn(fns, reporter, method, event);
       }
 
       return new Promise(function(resolve) {
@@ -8701,23 +9063,23 @@ getJasmineRequireObj().ReportDispatcher = function(j$) {
       });
     }
 
-    function addFn(fns, reporter, method, args) {
+    function addFn(fns, reporter, method, event) {
       const fn = reporter[method];
       if (!fn) {
         return;
       }
 
-      const thisArgs = j$.util.cloneArgs(args);
+      const thisEvent = structuredClone(event);
       if (fn.length <= 1) {
         fns.push({
           fn: function() {
-            return fn.apply(reporter, thisArgs);
+            return fn.call(reporter, thisEvent);
           }
         });
       } else {
         fns.push({
           fn: function(done) {
-            return fn.apply(reporter, thisArgs.concat([done]));
+            return fn.call(reporter, thisEvent, done);
           }
         });
       }
@@ -8727,7 +9089,9 @@ getJasmineRequireObj().ReportDispatcher = function(j$) {
   return ReportDispatcher;
 };
 
-getJasmineRequireObj().reporterEvents = function() {
+getJasmineRequireObj().reporterEvents = function(j$, private$) {
+  'use strict';
+
   /**
    * Used to tell Jasmine what optional or uncommonly implemented features
    * the reporter supports. If not specified, the defaults described in
@@ -8779,7 +9143,7 @@ getJasmineRequireObj().reporterEvents = function() {
      * `suiteStarted` is invoked when a `describe` starts to run
      * @function
      * @name Reporter#suiteStarted
-     * @param {SuiteResult} result Information about the individual {@link describe} being run
+     * @param {SuiteStartedEvent} result Information about the individual {@link describe} being run
      * @param {Function} [done] Used to specify to Jasmine that this callback is asynchronous and Jasmine should wait until it has been called before moving on.
      * @returns {} Optionally return a Promise instead of using `done` to cause Jasmine to wait for completion.
      * @see async
@@ -8791,7 +9155,7 @@ getJasmineRequireObj().reporterEvents = function() {
      * While jasmine doesn't require any specific functions, not defining a `suiteDone` will make it impossible for a reporter to know when a suite has failures in an `afterAll`.
      * @function
      * @name Reporter#suiteDone
-     * @param {SuiteResult} result
+     * @param {SuiteDoneEvent} result
      * @param {Function} [done] Used to specify to Jasmine that this callback is asynchronous and Jasmine should wait until it has been called before moving on.
      * @returns {} Optionally return a Promise instead of using `done` to cause Jasmine to wait for completion.
      * @see async
@@ -8801,7 +9165,7 @@ getJasmineRequireObj().reporterEvents = function() {
      * `specStarted` is invoked when an `it` starts to run (including associated `beforeEach` functions)
      * @function
      * @name Reporter#specStarted
-     * @param {SpecResult} result Information about the individual {@link it} being run
+     * @param {SpecStartedEvent} result Information about the individual {@link it} being run
      * @param {Function} [done] Used to specify to Jasmine that this callback is asynchronous and Jasmine should wait until it has been called before moving on.
      * @returns {} Optionally return a Promise instead of using `done` to cause Jasmine to wait for completion.
      * @see async
@@ -8813,7 +9177,7 @@ getJasmineRequireObj().reporterEvents = function() {
      * While jasmine doesn't require any specific functions, not defining a `specDone` will make it impossible for a reporter to know when a spec has failed.
      * @function
      * @name Reporter#specDone
-     * @param {SpecResult} result
+     * @param {SpecDoneEvent} result
      * @param {Function} [done] Used to specify to Jasmine that this callback is asynchronous and Jasmine should wait until it has been called before moving on.
      * @returns {} Optionally return a Promise instead of using `done` to cause Jasmine to wait for completion.
      * @see async
@@ -8825,6 +9189,8 @@ getJasmineRequireObj().reporterEvents = function() {
 };
 
 getJasmineRequireObj().interface = function(jasmine, env) {
+  'use strict';
+
   const jasmineInterface = {
     /**
      * Callback passed to parts of the Jasmine base interface.
@@ -8844,6 +9210,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {String} description Textual description of the group
      * @param {Function} specDefinitions Function for Jasmine to invoke that will define inner suites and specs
      */
@@ -8859,6 +9226,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {String} description Textual description of the group
      * @param {Function} specDefinitions Function for Jasmine to invoke that will define inner suites and specs
      */
@@ -8875,6 +9243,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 2.1.0
      * @function
      * @global
+     * @overwritable
      * @param {String} description Textual description of the group
      * @param {Function} specDefinitions Function for Jasmine to invoke that will define inner suites and specs
      */
@@ -8893,6 +9262,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {String} description Textual description of what this spec is checking
      * @param {implementationCallback} [testFunction] Function that contains the code of your test. If not provided the test will be `pending`.
      * @param {Int} [timeout={@link jasmine.DEFAULT_TIMEOUT_INTERVAL}] Custom timeout for an async spec.
@@ -8910,6 +9280,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {String} description Textual description of what this spec is checking.
      * @param {implementationCallback} [testFunction] Function that contains the code of your test. Will not be executed.
      */
@@ -8925,6 +9296,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 2.1.0
      * @function
      * @global
+     * @overwritable
      * @param {String} description Textual description of what this spec is checking.
      * @param {implementationCallback} testFunction Function that contains the code of your test.
      * @param {Int} [timeout={@link jasmine.DEFAULT_TIMEOUT_INTERVAL}] Custom timeout for an async spec.
@@ -8940,6 +9312,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {implementationCallback} [function] Function that contains the code to setup your specs.
      * @param {Int} [timeout={@link jasmine.DEFAULT_TIMEOUT_INTERVAL}] Custom timeout for an async beforeEach.
      * @see async
@@ -8954,6 +9327,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {implementationCallback} [function] Function that contains the code to teardown your specs.
      * @param {Int} [timeout={@link jasmine.DEFAULT_TIMEOUT_INTERVAL}] Custom timeout for an async afterEach.
      * @see async
@@ -8970,6 +9344,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 2.1.0
      * @function
      * @global
+     * @overwritable
      * @param {implementationCallback} [function] Function that contains the code to setup your specs.
      * @param {Int} [timeout={@link jasmine.DEFAULT_TIMEOUT_INTERVAL}] Custom timeout for an async beforeAll.
      * @see async
@@ -8986,6 +9361,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 2.1.0
      * @function
      * @global
+     * @overwritable
      * @param {implementationCallback} [function] Function that contains the code to teardown your specs.
      * @param {Int} [timeout={@link jasmine.DEFAULT_TIMEOUT_INTERVAL}] Custom timeout for an async afterAll.
      * @see async
@@ -8999,6 +9375,8 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @name getSpecProperty
      * @since 5.10.0
      * @function
+     * @global
+     * @overwritable
      * @param {String} key The name of the property
      * @returns {*} The value of the property
      */
@@ -9011,6 +9389,8 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @name setSpecProperty
      * @since 3.6.0
      * @function
+     * @global
+     * @overwritable
      * @param {String} key The name of the property
      * @param {*} value The value of the property
      */
@@ -9023,6 +9403,8 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @name setSuiteProperty
      * @since 3.6.0
      * @function
+     * @global
+     * @overwritable
      * @param {String} key The name of the property
      * @param {*} value The value of the property
      */
@@ -9036,6 +9418,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {Object} actual - Actual computed value to test expectations against.
      * @return {matchers}
      */
@@ -9052,6 +9435,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 3.3.0
      * @function
      * @global
+     * @overwritable
      * @param {Object} actual - Actual computed value to test expectations against.
      * @return {async-matchers}
      * @example
@@ -9078,8 +9462,8 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @name throwUnlessAsync
      * @since 5.1.0
      * @function
-     * @param actual
      * @global
+     * @overwritable
      * @param {Object} actual - Actual computed value to test expectations against.
      * @return {matchers}
      */
@@ -9102,8 +9486,8 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @name throwUnless
      * @since 5.1.0
      * @function
-     * @param actual
      * @global
+     * @overwritable
      * @param {Object} actual - Actual computed value to test expectations against.
      * @return {matchers}
      */
@@ -9111,16 +9495,32 @@ getJasmineRequireObj().interface = function(jasmine, env) {
       return env.throwUnless(actual);
     },
 
+    // TODO: improve
     /**
      * Mark a spec as pending, expectation results will be ignored.
      * @name pending
      * @since 2.0.0
      * @function
      * @global
-     * @param {String} [message] - Reason the spec is pending.
+     * @overwritable
+     * @param {String} [message] - Reason why the spec is pending.
      */
     pending: function() {
       return env.pending.apply(env, arguments);
+    },
+
+    /**
+     * Mark a spec as not applicable. This is similar to {@link pending} except
+     * that the spec is never expected to pass in the current environment.
+     * @name notApplicable
+     * @since 7.0.0
+     * @function
+     * @global
+     * @overwritable
+     * @param {String} reason - Reason why the spec is not applicable.
+     */
+    notApplicable: function() {
+      return env.notApplicable.apply(env, arguments);
     },
 
     /**
@@ -9129,6 +9529,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 2.1.0
      * @function
      * @global
+     * @overwritable
      * @param {String|Error} [error] - Reason for the failure.
      */
     fail: function() {
@@ -9141,6 +9542,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 1.3.0
      * @function
      * @global
+     * @overwritable
      * @param {Object} obj - The object upon which to install the {@link Spy}.
      * @param {String} methodName - The name of the method to replace with a {@link Spy}.
      * @returns {Spy}
@@ -9155,6 +9557,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 2.6.0
      * @function
      * @global
+     * @overwritable
      * @param {Object} obj - The object upon which to install the {@link Spy}
      * @param {String} propertyName - The name of the property to replace with a {@link Spy}.
      * @param {String} [accessType=get] - The access type (get|set) of the property to {@link Spy} on.
@@ -9170,6 +9573,7 @@ getJasmineRequireObj().interface = function(jasmine, env) {
      * @since 3.2.1
      * @function
      * @global
+     * @overwritable
      * @param {Object} obj - The object upon which to install the {@link Spy}s
      * @param {boolean} includeNonEnumerable - Whether or not to add spies to non-enumerable properties
      * @returns {Object} the spied object
@@ -9177,10 +9581,6 @@ getJasmineRequireObj().interface = function(jasmine, env) {
     spyOnAllFunctions: function(obj, includeNonEnumerable) {
       return env.spyOnAllFunctions(obj, includeNonEnumerable);
     },
-
-    jsApiReporter: new jasmine.JsApiReporter({
-      timer: new jasmine.Timer()
-    }),
 
     /**
      * <p>Members of the jasmine global.</p>
@@ -9323,6 +9723,21 @@ getJasmineRequireObj().interface = function(jasmine, env) {
   };
 
   /**
+   * Formats a value for display, taking into account the current set of
+   * custom object formatters.
+   *
+   * @name jasmine.pp
+   * @function
+   * @since 6.0.0
+   * @param {*} value The value to pretty-print
+   * @return {string} The pretty-printed value
+   * @see {MatchersUtil#pp}
+   */
+  jasmine.pp = function(value) {
+    return env.pp(value);
+  };
+
+  /**
    * {@link AsymmetricEqualityTester|Asymmetric equality testers} allow for
    * non-exact matching in matchers that use Jasmine's deep value equality
    * semantics, such as {@link matchers#toEqual|toEqual},
@@ -9344,17 +9759,24 @@ getJasmineRequireObj().interface = function(jasmine, env) {
    * @namespace asymmetricEqualityTesters
    */
 
-  return jasmineInterface;
+  return {
+    members: jasmineInterface,
+    rebindEnv: function(newEnv) {
+      env = newEnv;
+    }
+  };
 };
 
-getJasmineRequireObj().RunableResources = function(j$) {
+getJasmineRequireObj().RunableResources = function(j$, private$) {
+  'use strict';
+
   class RunableResources {
     constructor(options) {
       this.byRunableId_ = {};
       this.getCurrentRunableId_ = options.getCurrentRunableId;
       this.globalErrors_ = options.globalErrors;
 
-      this.spyFactory = new j$.SpyFactory(
+      this.spyFactory = new private$.SpyFactory(
         () => {
           if (this.getCurrentRunableId_()) {
             return this.customSpyStrategies();
@@ -9366,7 +9788,7 @@ getJasmineRequireObj().RunableResources = function(j$) {
         () => this.makeMatchersUtil()
       );
 
-      this.spyRegistry = new j$.SpyRegistry({
+      this.spyRegistry = new private$.SpyRegistry({
         currentSpies: () => this.spies(),
         createSpy: (name, originalFn) =>
           this.spyFactory.createSpy(name, originalFn)
@@ -9397,7 +9819,7 @@ getJasmineRequireObj().RunableResources = function(j$) {
         ];
 
         for (const k of toClone) {
-          newRes[k] = j$.util.clone(parentRes[k]);
+          newRes[k] = private$.util.shallowCopy(parentRes[k]);
         }
       }
     }
@@ -9475,17 +9897,19 @@ getJasmineRequireObj().RunableResources = function(j$) {
     }
 
     makePrettyPrinter() {
-      return j$.makePrettyPrinter(this.customObjectFormatters());
+      return private$.makePrettyPrinter(this.customObjectFormatters());
     }
 
     makeMatchersUtil() {
       if (this.getCurrentRunableId_()) {
-        return new j$.MatchersUtil({
+        return new private$.MatchersUtil({
           customTesters: this.customEqualityTesters(),
           pp: this.makePrettyPrinter()
         });
       } else {
-        return new j$.MatchersUtil({ pp: j$.basicPrettyPrinter_ });
+        return new private$.MatchersUtil({
+          pp: private$.basicPrettyPrinter
+        });
       }
     }
 
@@ -9503,7 +9927,9 @@ getJasmineRequireObj().RunableResources = function(j$) {
   return RunableResources;
 };
 
-getJasmineRequireObj().Runner = function(j$) {
+getJasmineRequireObj().Runner = function(j$, private$) {
+  'use strict';
+
   class Runner {
     #topSuite;
     #getTotalSpecsDefined;
@@ -9529,7 +9955,7 @@ getJasmineRequireObj().Runner = function(j$) {
       this.#reportDispatcher = options.reportDispatcher;
       this.#getConfig = options.getConfig;
       this.#executedBefore = false;
-      this.#currentRunableTracker = new j$.CurrentRunableTracker();
+      this.#currentRunableTracker = new private$.CurrentRunableTracker();
     }
 
     currentSpec() {
@@ -9569,9 +9995,9 @@ getJasmineRequireObj().Runner = function(j$) {
         }
       }
 
-      const order = new j$.Order({
+      const order = new private$.Order({
         random: config.random,
-        seed: j$.isNumber_(config.seed) ? config.seed + '' : config.seed
+        seed: private$.isNumber(config.seed) ? config.seed + '' : config.seed
       });
 
       const treeProcessor = new this.#TreeProcessor({
@@ -9581,7 +10007,7 @@ getJasmineRequireObj().Runner = function(j$) {
           return order.sort(node.children);
         },
         excludeNode: function(spec) {
-          return !config.specFilter(spec);
+          return !config.specFilter(spec.metadata);
         }
       });
       this.#executionTree = treeProcessor.processTree();
@@ -9599,7 +10025,8 @@ getJasmineRequireObj().Runner = function(j$) {
       /**
        * Information passed to the {@link Reporter#jasmineStarted} event.
        * @typedef JasmineStartedInfo
-       * @property {Int} totalSpecsDefined - The total number of specs defined in this suite. Note that this property is not present when Jasmine is run in parallel mode.
+       * @property {int} totalSpecsDefined - The total number of specs defined in this suite. Note that this property is not present when Jasmine is run in parallel mode.
+       * @property {int} numExcludedSpecs - The number of specs that will be excluded from execution. Note that this property is not present when Jasmine is run in parallel mode.
        * @property {Order} order - Information about the ordering (random or not) of this execution of the suite. Note that this property is not present when Jasmine is run in parallel mode.
        * @property {Boolean} parallel - Whether Jasmine is being run in parallel mode.
        * @since 2.0.0
@@ -9608,18 +10035,13 @@ getJasmineRequireObj().Runner = function(j$) {
         // In parallel mode, the jasmineStarted event is separately dispatched
         // by jasmine-npm. This event only reaches reporters in non-parallel.
         totalSpecsDefined,
-        /**
-         * Information about the ordering (random or not) of this execution of the suite.
-         * @typedef Order
-         * @property {boolean} random - Whether the suite is running in random order
-         * @property {string} seed - The random seed
-         */
-        order: order,
+        numExcludedSpecs: this.#executionTree.numExcludedSpecs(),
+        order: orderForReporting(order),
         parallel: false
       });
 
       this.#currentRunableTracker.pushSuite(this.#topSuite);
-      const treeRunner = new j$.TreeRunner({
+      const treeRunner = new private$.TreeRunner({
         executionTree: this.#executionTree,
         globalErrors: this.#globalErrors,
         runableResources: this.#runableResources,
@@ -9634,7 +10056,7 @@ getJasmineRequireObj().Runner = function(j$) {
       this.#currentRunableTracker.popSuite();
       let overallStatus, incompleteReason, incompleteCode;
 
-      if (hasFailures || this.#topSuite.result.failedExpectations.length > 0) {
+      if (hasFailures || this.#topSuite.hasOwnFailedExpectations()) {
         overallStatus = 'failed';
       } else if (this.#getFocusedRunables().length > 0) {
         overallStatus = 'incomplete';
@@ -9648,6 +10070,7 @@ getJasmineRequireObj().Runner = function(j$) {
         overallStatus = 'passed';
       }
 
+      const topSuiteResult = this.#topSuite.doneEvent();
       /**
        * Information passed to the {@link Reporter#jasmineDone} event.
        * @typedef JasmineDoneInfo
@@ -9666,9 +10089,9 @@ getJasmineRequireObj().Runner = function(j$) {
         totalTime: jasmineTimer.elapsed(),
         incompleteReason: incompleteReason,
         incompleteCode: incompleteCode,
-        order: order,
-        failedExpectations: this.#topSuite.result.failedExpectations,
-        deprecationWarnings: this.#topSuite.result.deprecationWarnings
+        order: orderForReporting(order),
+        failedExpectations: topSuiteResult.failedExpectations,
+        deprecationWarnings: topSuiteResult.deprecationWarnings
       };
       this.#topSuite.reportedDone = true;
       await this.#reportDispatcher.jasmineDone(jasmineDoneInfo);
@@ -9676,10 +10099,28 @@ getJasmineRequireObj().Runner = function(j$) {
     }
   }
 
+  /**
+   * Information about the ordering (random or not) of this execution of the suite.
+   * @typedef Order
+   * @property {boolean} random - Whether the suite is running in random order
+   * @property {string} seed - The random seed
+   */
+  function orderForReporting(order) {
+    // Don't expose the actual Order object to reporters. That class is private
+    // and instances are not cloneable.
+    if (order.random) {
+      return { random: true, seed: order.seed };
+    } else {
+      return { random: false };
+    }
+  }
+
   return Runner;
 };
 
-getJasmineRequireObj().SkipAfterBeforeAllErrorPolicy = function(j$) {
+getJasmineRequireObj().SkipAfterBeforeAllErrorPolicy = function(j$, private$) {
+  'use strict';
+
   function SkipAfterBeforeAllErrorPolicy(queueableFns) {
     this.queueableFns_ = queueableFns;
     this.skipping_ = false;
@@ -9718,7 +10159,9 @@ getJasmineRequireObj().SkipAfterBeforeAllErrorPolicy = function(j$) {
   return SkipAfterBeforeAllErrorPolicy;
 };
 
-getJasmineRequireObj().Spy = function(j$) {
+getJasmineRequireObj().Spy = function(j$, private$) {
+  'use strict';
+
   const nextOrder = (function() {
     let order = 0;
 
@@ -9758,22 +10201,22 @@ getJasmineRequireObj().Spy = function(j$) {
     };
     const { originalFn, customStrategies, defaultStrategyFn } = optionals || {};
 
-    const numArgs = typeof originalFn === 'function' ? originalFn.length : 0,
-      wrapper = makeFunc(numArgs, function(context, args, invokeNew) {
-        return spy(context, args, invokeNew);
-      }),
-      strategyDispatcher = new SpyStrategyDispatcher(
-        {
-          name: name,
-          fn: originalFn,
-          getSpy: function() {
-            return wrapper;
-          },
-          customStrategies: customStrategies
+    const numArgs = typeof originalFn === 'function' ? originalFn.length : 0;
+    const wrapper = makeFunc(numArgs, function(context, args, invokeNew) {
+      return spy(context, args, invokeNew);
+    });
+    const strategyDispatcher = new SpyStrategyDispatcher(
+      {
+        name: name,
+        fn: originalFn,
+        getSpy: function() {
+          return wrapper;
         },
-        matchersUtil
-      ),
-      callTracker = new j$.CallTracker();
+        customStrategies: customStrategies
+      },
+      matchersUtil
+    );
+    const callTracker = new private$.CallTracker();
 
     function makeFunc(length, fn) {
       switch (length) {
@@ -9865,9 +10308,9 @@ getJasmineRequireObj().Spy = function(j$) {
   }
 
   function SpyStrategyDispatcher(strategyArgs, matchersUtil) {
-    const baseStrategy = new j$.SpyStrategy(strategyArgs);
+    const baseStrategy = new private$.SpyStrategy(strategyArgs);
     const argsStrategies = new StrategyDict(function() {
-      return new j$.SpyStrategy(strategyArgs);
+      return new private$.SpyStrategy(strategyArgs);
     }, matchersUtil);
 
     this.and = baseStrategy;
@@ -9932,19 +10375,21 @@ getJasmineRequireObj().Spy = function(j$) {
   return Spy;
 };
 
-getJasmineRequireObj().SpyFactory = function(j$) {
+getJasmineRequireObj().SpyFactory = function(j$, private$) {
+  'use strict';
+
   function SpyFactory(
     getCustomStrategies,
     getDefaultStrategyFn,
     getMatchersUtil
   ) {
     this.createSpy = function(name, originalFn) {
-      if (j$.isFunction_(name) && originalFn === undefined) {
+      if (private$.isFunction(name) && originalFn === undefined) {
         originalFn = name;
         name = originalFn.name;
       }
 
-      return j$.Spy(name, getMatchersUtil(), {
+      return private$.Spy(name, getMatchersUtil(), {
         originalFn,
         customStrategies: getCustomStrategies(),
         defaultStrategyFn: getDefaultStrategyFn()
@@ -9953,7 +10398,7 @@ getJasmineRequireObj().SpyFactory = function(j$) {
 
     this.createSpyObj = function(baseName, methodNames, propertyNames) {
       const baseNameIsCollection =
-        j$.isObject_(baseName) || j$.isArray_(baseName);
+        private$.isObject(baseName) || Array.isArray(baseName);
 
       if (baseNameIsCollection) {
         propertyNames = methodNames;
@@ -9998,30 +10443,26 @@ getJasmineRequireObj().SpyFactory = function(j$) {
   }
 
   function normalizeKeyValues(object) {
-    const result = [];
-    if (j$.isArray_(object)) {
-      for (let i = 0; i < object.length; i++) {
-        result.push([object[i]]);
-      }
-    } else if (j$.isObject_(object)) {
-      for (const key in object) {
-        if (object.hasOwnProperty(key)) {
-          result.push([key, object[key]]);
-        }
-      }
+    if (Array.isArray(object)) {
+      return Array.prototype.map.call(object, x => [x]);
+    } else if (private$.isObject(object)) {
+      return Object.entries(object);
+    } else {
+      return [];
     }
-    return result;
   }
 
   return SpyFactory;
 };
 
-getJasmineRequireObj().SpyRegistry = function(j$) {
-  const spyOnMsg = j$.formatErrorMsg(
+getJasmineRequireObj().SpyRegistry = function(j$, private$) {
+  'use strict';
+
+  const spyOnMsg = private$.formatErrorMsg(
     '<spyOn>',
     'spyOn(<object>, <methodName>)'
   );
-  const spyOnPropertyMsg = j$.formatErrorMsg(
+  const spyOnPropertyMsg = private$.formatErrorMsg(
     '<spyOnProperty>',
     'spyOnProperty(<object>, <propName>, [accessType])'
   );
@@ -10059,6 +10500,15 @@ getJasmineRequireObj().SpyRegistry = function(j$) {
         throw new Error(getErrorMsg(methodName + '() method does not exist'));
       }
 
+      // Spying on mock clock timing fns would prevent the real ones from being
+      // restored.
+      if (
+        obj[methodName] &&
+        obj[methodName][private$.Clock.IsMockClockTimingFn]
+      ) {
+        throw new Error("Mock clock timing functions can't be spied on");
+      }
+
       if (obj[methodName] && j$.isSpy(obj[methodName])) {
         if (this.respy) {
           return obj[methodName];
@@ -10090,7 +10540,10 @@ getJasmineRequireObj().SpyRegistry = function(j$) {
         };
       } else {
         restoreStrategy = function() {
-          if (!delete obj[methodName]) {
+          try {
+            delete obj[methodName];
+            // eslint-disable-next-line no-unused-vars
+          } catch (e) {
             obj[methodName] = originalMethod;
           }
         };
@@ -10106,7 +10559,7 @@ getJasmineRequireObj().SpyRegistry = function(j$) {
       // localStorage in Firefox and later Safari versions, have no-op setters.
       if (obj[methodName] !== spiedMethod) {
         throw new Error(
-          j$.formatErrorMsg('<spyOn>')(
+          private$.formatErrorMsg('<spyOn>')(
             `Can't spy on ${methodName} because assigning to it had no effect`
           )
         );
@@ -10134,7 +10587,7 @@ getJasmineRequireObj().SpyRegistry = function(j$) {
         throw new Error(getErrorMsg('No property name supplied'));
       }
 
-      const descriptor = j$.util.getPropertyDescriptor(obj, propertyName);
+      const descriptor = private$.util.getPropertyDescriptor(obj, propertyName);
 
       if (!descriptor) {
         throw new Error(getErrorMsg(propertyName + ' property does not exist'));
@@ -10169,7 +10622,7 @@ getJasmineRequireObj().SpyRegistry = function(j$) {
         }
       }
 
-      const originalDescriptor = j$.util.clone(descriptor);
+      const originalDescriptor = private$.util.shallowCopy(descriptor);
       const spy = createSpy(propertyName, descriptor[accessType]);
       let restoreStrategy;
 
@@ -10201,10 +10654,10 @@ getJasmineRequireObj().SpyRegistry = function(j$) {
         );
       }
 
-      let pointer = obj,
-        propsToSpyOn = [],
-        properties,
-        propertiesToSkip = [];
+      let pointer = obj;
+      let propsToSpyOn = [];
+      let properties;
+      let propertiesToSkip = [];
 
       while (
         pointer &&
@@ -10285,7 +10738,9 @@ getJasmineRequireObj().SpyRegistry = function(j$) {
   return SpyRegistry;
 };
 
-getJasmineRequireObj().SpyStrategy = function(j$) {
+getJasmineRequireObj().SpyStrategy = function(j$, private$) {
+  'use strict';
+
   /**
    * @interface SpyStrategy
    */
@@ -10306,7 +10761,7 @@ getJasmineRequireObj().SpyStrategy = function(j$) {
 
     const cs = options.customStrategies || {};
     for (const k in cs) {
-      if (j$.util.has(cs, k) && !this[k]) {
+      if (Object.hasOwn(cs, k) && !this[k]) {
         this[k] = createCustomPlan(cs[k]);
       }
     }
@@ -10344,7 +10799,7 @@ getJasmineRequireObj().SpyStrategy = function(j$) {
     return function() {
       const plan = factory.apply(null, arguments);
 
-      if (!j$.isFunction_(plan)) {
+      if (!private$.isFunction(plan)) {
         throw new Error('Spy strategy must return a function');
       }
 
@@ -10416,7 +10871,9 @@ getJasmineRequireObj().SpyStrategy = function(j$) {
    * @param {Error|Object|String} something Thing to throw
    */
   SpyStrategy.prototype.throwError = function(something) {
-    const error = j$.isString_(something) ? new Error(something) : something;
+    const error = private$.isString(something)
+      ? new Error(something)
+      : something;
     this.plan = function() {
       throw error;
     };
@@ -10433,9 +10890,9 @@ getJasmineRequireObj().SpyStrategy = function(j$) {
   SpyStrategy.prototype.callFake = function(fn) {
     if (
       !(
-        j$.isFunction_(fn) ||
-        j$.isAsyncFunction_(fn) ||
-        j$.isGeneratorFunction_(fn)
+        private$.isFunction(fn) ||
+        private$.isAsyncFunction(fn) ||
+        private$.isGeneratorFunction(fn)
       )
     ) {
       throw new Error(
@@ -10464,7 +10921,167 @@ getJasmineRequireObj().SpyStrategy = function(j$) {
   return SpyStrategy;
 };
 
-getJasmineRequireObj().StackTrace = function(j$) {
+getJasmineRequireObj().StackClearer = function (j$, private$) {
+  'use strict';
+
+  const maxInlineCallCount = 10;
+  // 25ms gives a good balance of speed and UI responsiveness when running
+  // jasmine-core's own tests in Safari 18. The exact value isn't critical.
+  const safariYieldIntervalMs = 25;
+
+  function browserQueueMicrotaskImpl(global) {
+    const unclampedSetTimeout = getUnclampedSetTimeout(global);
+    const { queueMicrotask } = global;
+    let yieldStrategy = 'count';
+    let currentCallCount = 0; // for count strategy
+    let nextSetTimeoutTime; // for time strategy
+
+    return {
+      clearStack(fn) {
+        currentCallCount++;
+        let shouldSetTimeout;
+
+        if (yieldStrategy === 'time') {
+          const now = new Date().getTime();
+          shouldSetTimeout = now >= nextSetTimeoutTime;
+          if (shouldSetTimeout) {
+            nextSetTimeoutTime = now + safariYieldIntervalMs;
+          }
+        } else {
+          shouldSetTimeout = currentCallCount >= maxInlineCallCount;
+          if (shouldSetTimeout) {
+            currentCallCount = 0;
+          }
+        }
+
+        if (shouldSetTimeout) {
+          unclampedSetTimeout(fn);
+        } else {
+          queueMicrotask(fn);
+        }
+      },
+      setSafariYieldStrategy(strategy) {
+        yieldStrategy = strategy;
+
+        if (yieldStrategy === 'time') {
+          nextSetTimeoutTime = new Date().getTime() + safariYieldIntervalMs;
+        }
+      }
+    };
+  }
+
+  function nodeQueueMicrotaskImpl(global) {
+    const { queueMicrotask } = global;
+
+    return {
+      clearStack(fn) {
+        queueMicrotask(fn);
+      },
+      setSafariYieldStrategy() {}
+    };
+  }
+
+  function messageChannelImpl(global) {
+    const { setTimeout } = global;
+    const postMessage = getPostMessage(global);
+
+    let currentCallCount = 0;
+
+    return {
+      clearStack(fn) {
+        currentCallCount++;
+
+        if (currentCallCount < maxInlineCallCount) {
+          postMessage(fn);
+        } else {
+          currentCallCount = 0;
+          setTimeout(fn);
+        }
+      },
+      setSafariYieldStrategy() {}
+    };
+  }
+
+  function getUnclampedSetTimeout(global) {
+    const { setTimeout } = global;
+    if (!global.MessageChannel) {
+      return setTimeout;
+    }
+
+    const postMessage = getPostMessage(global);
+    return function unclampedSetTimeout(fn) {
+      postMessage(function() {
+        setTimeout(fn);
+      });
+    };
+  }
+
+  function getPostMessage(global) {
+    const { MessageChannel, setTimeout } = global;
+    const channel = new MessageChannel();
+    let head = {};
+    let tail = head;
+
+    let taskRunning = false;
+    channel.port1.onmessage = function() {
+      head = head.next;
+      const task = head.task;
+      delete head.task;
+
+      if (taskRunning) {
+        setTimeout(task, 0);
+      } else {
+        try {
+          taskRunning = true;
+          task();
+        } finally {
+          taskRunning = false;
+        }
+      }
+    };
+
+    return function postMessage(fn) {
+      tail = tail.next = { task: fn };
+      channel.port2.postMessage(0);
+    };
+  }
+
+  function getStackClearer(global) {
+    const NODE_JS =
+      global.process &&
+      global.process.versions &&
+      typeof global.process.versions.node === 'string';
+
+    // Windows builds of WebKit have a fairly generic user agent string when no application name is provided:
+    // e.g. "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/605.1.15 (KHTML, like Gecko)"
+    const SAFARI_OR_WIN_WEBKIT =
+      global.navigator &&
+      /(^((?!chrome|android).)*safari)|(Win64; x64\) AppleWebKit\/[0-9.]+ \(KHTML, like Gecko\)$)/i.test(
+        global.navigator.userAgent
+      );
+
+    if (NODE_JS) {
+      // Unlike browsers, Node doesn't require us to do a periodic setTimeout
+      // so we avoid the overhead.
+      return nodeQueueMicrotaskImpl(global);
+    } else if (SAFARI_OR_WIN_WEBKIT) {
+      // queueMicrotask is dramatically faster than MessageChannel in Safari
+      // and other WebKit-based browsers, such as the one distributed by Playwright
+      // to test Safari-like behavior on Windows.
+      return browserQueueMicrotaskImpl(global);
+    } else {
+      // MessageChannel is faster than queueMicrotask in supported browsers
+      // other than Safari.
+      return messageChannelImpl(global);
+    }
+  }
+
+  return getStackClearer;
+};
+
+getJasmineRequireObj().StackTrace = function(j$, private$) {
+  'use strict';
+
   function StackTrace(error) {
     let lines = error.stack.split('\n');
 
@@ -10596,12 +11213,15 @@ getJasmineRequireObj().StackTrace = function(j$) {
   return StackTrace;
 };
 
-getJasmineRequireObj().Suite = function(j$) {
+getJasmineRequireObj().Suite = function(j$, private$) {
+  'use strict';
+
   class Suite {
     #reportedParentSuiteId;
     #throwOnExpectationFailure;
     #autoCleanClosures;
     #timer;
+    #result;
 
     constructor(attrs) {
       this.id = attrs.id;
@@ -10629,8 +11249,16 @@ getJasmineRequireObj().Suite = function(j$) {
     }
 
     setSuiteProperty(key, value) {
-      this.result.properties = this.result.properties || {};
-      this.result.properties[key] = value;
+      // Key and value will eventually be cloned during reporting. The error
+      // thrown at that point if they aren't cloneable isn't very helpful.
+      // Throw a better one now.
+      if (!private$.isString(key)) {
+        throw new Error('Key must be a string');
+      }
+      private$.util.assertReporterCloneable(value, 'Value');
+
+      this.#result.properties = this.#result.properties || {};
+      this.#result.properties[key] = value;
     }
 
     getFullName() {
@@ -10654,9 +11282,12 @@ getJasmineRequireObj().Suite = function(j$) {
 
     // Like pend(), but pending state will survive reset().
     // Useful for fdescribe, xdescribe, where pending state should remain.
-    exclude() {
+    exclude(message) {
       this.pend();
       this.markedExcluding = true;
+      if (message) {
+        this.excludeMessage = message;
+      }
     }
 
     beforeEach(fn) {
@@ -10680,7 +11311,7 @@ getJasmineRequireObj().Suite = function(j$) {
     }
 
     endTimer() {
-      this.result.duration = this.#timer.elapsed();
+      this.#result.duration = this.#timer.elapsed();
     }
 
     cleanupBeforeAfter() {
@@ -10693,25 +11324,7 @@ getJasmineRequireObj().Suite = function(j$) {
     }
 
     reset() {
-      /**
-       * @typedef SuiteResult
-       * @property {String} id - The unique id of this suite.
-       * @property {String} description - The description text passed to the {@link describe} that made this suite.
-       * @property {String} fullName - The full description including all ancestors of this suite.
-       * @property {String|null} parentSuiteId - The ID of the suite containing this suite, or null if this is not in another describe().
-       * @property {String} filename - The name of the file the suite was defined in.
-       * Note: The value may be incorrect if zone.js is installed or
-       * `describe`/`fdescribe`/`xdescribe` have been replaced with versions that
-       * don't maintain the same call stack height as the originals. You can fix
-       * that by setting {@link Configuration#extraDescribeStackFrames}.
-       * @property {ExpectationResult[]} failedExpectations - The list of expectations that failed in an {@link afterAll} for this suite.
-       * @property {ExpectationResult[]} deprecationWarnings - The list of deprecation warnings that occurred on this suite.
-       * @property {String} status - Once the suite has completed, this string represents the pass/fail status of this suite.
-       * @property {number} duration - The time in ms for Suite execution, including any before/afterAll, before/afterEach.
-       * @property {Object} properties - User-supplied properties, if any, that were set using {@link Env#setSuiteProperty}
-       * @since 2.0.0
-       */
-      this.result = {
+      this.#result = {
         id: this.id,
         description: this.description,
         fullName: this.getFullName(),
@@ -10729,6 +11342,71 @@ getJasmineRequireObj().Suite = function(j$) {
       this.reportedDone = false;
     }
 
+    startedEvent() {
+      /**
+       * @typedef SuiteStartedEvent
+       * @property {String} id - The unique id of this suite.
+       * @property {String} description - The description text passed to the {@link describe} that made this suite.
+       * @property {String} fullName - The full description including all ancestors of this suite.
+       * @property {String|null} parentSuiteId - The ID of the suite containing this suite, or null if this is not in another describe().
+       * @property {String} filename - Deprecated. The name of the file the suite was defined in.
+       * Note: The value may be incorrect if zone.js is installed or
+       * `describe`/`fdescribe`/`xdescribe` have been replaced with versions that
+       * don't maintain the same call stack height as the originals. This property
+       * may be removed in a future version unless there is enough user interest
+       * in keeping it. See {@link https://github.com/jasmine/jasmine/issues/2065}.
+       * @since 6.0.0
+       */
+      return this.#commonEventFields();
+    }
+
+    doneEvent() {
+      /**
+       * @typedef SuiteDoneEvent
+       * @property {String} id - The unique id of this suite.
+       * @property {String} description - The description text passed to the {@link describe} that made this suite.
+       * @property {String} fullName - The full description including all ancestors of this suite.
+       * @property {String|null} parentSuiteId - The ID of the suite containing this suite, or null if this is not in another describe().
+       * @property {String} filename - The name of the file the suite was defined in.
+       * Note: The value may be incorrect if zone.js is installed or
+       * `describe`/`fdescribe`/`xdescribe` have been replaced with versions that
+       * don't maintain the same call stack height as the originals. You can fix
+       * that by setting {@link Configuration#extraDescribeStackFrames}.
+       * @property {ExpectationResult[]} failedExpectations - The list of expectations that failed in an {@link afterAll} for this suite.
+       * @property {ExpectationResult[]} deprecationWarnings - The list of deprecation warnings that occurred on this suite.
+       * @property {String} status - Once the suite has completed, this string represents the pass/fail status of this suite.
+       * @property {number} duration - The time in ms for Suite execution, including any before/afterAll, before/afterEach.
+       * @property {Object} properties - User-supplied properties, if any, that were set using {@link Env#setSuiteProperty}
+       * @since 2.0.0
+       */
+      const event = {
+        ...this.#commonEventFields(),
+        status: this.#status()
+      };
+      const toCopy = [
+        'failedExpectations',
+        'deprecationWarnings',
+        'duration',
+        'properties'
+      ];
+
+      for (const k of toCopy) {
+        event[k] = this.#result[k];
+      }
+
+      return event;
+    }
+
+    #commonEventFields() {
+      return {
+        id: this.id,
+        description: this.description,
+        fullName: this.getFullName(),
+        parentSuiteId: this.#reportedParentSuiteId,
+        filename: this.filename
+      };
+    }
+
     removeChildren() {
       this.children = [];
     }
@@ -10742,49 +11420,42 @@ getJasmineRequireObj().Suite = function(j$) {
         return 'pending';
       }
 
-      if (this.result.failedExpectations.length > 0) {
+      if (this.#result.failedExpectations.length > 0) {
         return 'failed';
       } else {
         return 'passed';
       }
     }
 
-    getResult() {
-      this.result.status = this.#status();
-      return this.result;
-    }
-
-    canBeReentered() {
-      return this.beforeAllFns.length === 0 && this.afterAllFns.length === 0;
+    hasOwnFailedExpectations() {
+      return this.#result.failedExpectations.length > 0;
     }
 
     sharedUserContext() {
       if (!this.sharedContext) {
         this.sharedContext = this.parentSuite
           ? this.parentSuite.clonedSharedUserContext()
-          : new j$.UserContext();
+          : new private$.UserContext();
       }
 
       return this.sharedContext;
     }
 
     clonedSharedUserContext() {
-      return j$.UserContext.fromExisting(this.sharedUserContext());
+      return private$.UserContext.fromExisting(this.sharedUserContext());
     }
 
     handleException() {
-      if (arguments[0] instanceof j$.errors.ExpectationFailed) {
+      if (arguments[0] instanceof private$.errors.ExpectationFailed) {
         return;
       }
 
       const data = {
         matcherName: '',
         passed: false,
-        expected: '',
-        actual: '',
         error: arguments[0]
       };
-      const failedExpectation = j$.buildExpectationResult(data);
+      const failedExpectation = private$.buildExpectationResult(data);
 
       if (!this.parentSuite) {
         failedExpectation.globalErrorType = 'afterAll';
@@ -10793,7 +11464,7 @@ getJasmineRequireObj().Suite = function(j$) {
       if (this.reportedDone) {
         this.onLateError(failedExpectation);
       } else {
-        this.result.failedExpectations.push(failedExpectation);
+        this.#result.failedExpectations.push(failedExpectation);
       }
     }
 
@@ -10819,25 +11490,23 @@ getJasmineRequireObj().Suite = function(j$) {
       this.onLateError(new Error(msg));
     }
 
-    addExpectationResult() {
-      if (isFailure(arguments)) {
-        const data = arguments[1];
-        const expectationResult = j$.buildExpectationResult(data);
+    addExpectationResult(passed, data) {
+      if (passed) {
+        // Passed expectations are accepted for compatibility with
+        // Spec#addExpectationResult, but aren't recorded.
+        return;
+      }
 
-        if (this.reportedDone) {
-          this.onLateError(expectationResult);
-        } else {
-          this.result.failedExpectations.push(expectationResult);
+      const expectationResult = private$.buildExpectationResult(data);
 
-          // TODO: refactor so that we don't need to override cached status
-          if (this.result.status) {
-            this.result.status = 'failed';
-          }
-        }
+      if (this.reportedDone) {
+        this.onLateError(expectationResult);
+      } else {
+        this.#result.failedExpectations.push(expectationResult);
+      }
 
-        if (this.#throwOnExpectationFailure) {
-          throw new j$.errors.ExpectationFailed();
-        }
+      if (this.#throwOnExpectationFailure) {
+        throw new private$.errors.ExpectationFailed();
       }
     }
 
@@ -10845,8 +11514,8 @@ getJasmineRequireObj().Suite = function(j$) {
       if (typeof deprecation === 'string') {
         deprecation = { message: deprecation };
       }
-      this.result.deprecationWarnings.push(
-        j$.buildExpectationResult(deprecation)
+      this.#result.deprecationWarnings.push(
+        private$.buildExpectationResult(deprecation)
       );
     }
 
@@ -10947,14 +11616,12 @@ getJasmineRequireObj().Suite = function(j$) {
     }
   }
 
-  function isFailure(args) {
-    return !args[0];
-  }
-
   return Suite;
 };
 
-getJasmineRequireObj().SuiteBuilder = function(j$) {
+getJasmineRequireObj().SuiteBuilder = function(j$, private$) {
+  'use strict';
+
   class SuiteBuilder {
     constructor(options) {
       this.env_ = options.env;
@@ -10994,7 +11661,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
         throw new Error('describe does not expect any arguments');
       }
       if (this.currentDeclarationSuite_.markedExcluding) {
-        suite.exclude();
+        suite.exclude(this.currentDeclarationSuite_.excludeMessage);
       }
       this.addSpecsToSuite_(suite, definitionFn);
       return suite;
@@ -11015,7 +11682,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
     xdescribe(description, definitionFn, filename) {
       ensureIsFunction(definitionFn, 'xdescribe');
       const suite = this.suiteFactory_(description, filename);
-      suite.exclude();
+      suite.exclude('Temporarily disabled with xdescribe');
       this.addSpecsToSuite_(suite, definitionFn);
 
       return suite;
@@ -11048,7 +11715,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
       ensureIsFunctionOrAsync(fn, 'fit');
 
       if (timeout) {
-        j$.util.validateTimeout(timeout);
+        private$.util.validateTimeout(timeout);
       }
       const spec = this.specFactory_(description, fn, timeout, filename);
       this.currentDeclarationSuite_.addChild(spec);
@@ -11061,7 +11728,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
       ensureIsFunctionOrAsync(beforeEachFunction, 'beforeEach');
 
       if (timeout) {
-        j$.util.validateTimeout(timeout);
+        private$.util.validateTimeout(timeout);
       }
 
       this.currentDeclarationSuite_.beforeEach({
@@ -11074,7 +11741,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
       ensureIsFunctionOrAsync(beforeAllFunction, 'beforeAll');
 
       if (timeout) {
-        j$.util.validateTimeout(timeout);
+        private$.util.validateTimeout(timeout);
       }
 
       this.currentDeclarationSuite_.beforeAll({
@@ -11087,7 +11754,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
       ensureIsFunctionOrAsync(afterEachFunction, 'afterEach');
 
       if (timeout) {
-        j$.util.validateTimeout(timeout);
+        private$.util.validateTimeout(timeout);
       }
 
       afterEachFunction.isCleanup = true;
@@ -11101,7 +11768,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
       ensureIsFunctionOrAsync(afterAllFunction, 'afterAll');
 
       if (timeout) {
-        j$.util.validateTimeout(timeout);
+        private$.util.validateTimeout(timeout);
       }
 
       this.currentDeclarationSuite_.afterAll({
@@ -11112,14 +11779,14 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
 
     it_(description, fn, timeout, filename) {
       if (timeout) {
-        j$.util.validateTimeout(timeout);
+        private$.util.validateTimeout(timeout);
       }
 
       this.checkDuplicate_(description, 'spec');
 
       const spec = this.specFactory_(description, fn, timeout, filename);
       if (this.currentDeclarationSuite_.markedExcluding) {
-        spec.exclude();
+        spec.exclude(this.currentDeclarationSuite_.excludeMessage);
       }
       this.currentDeclarationSuite_.addChild(spec);
 
@@ -11151,7 +11818,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
       const parentSuite = this.currentDeclarationSuite_;
       const reportedParentSuiteId =
         parentSuite === this.topSuite ? null : parentSuite.id;
-      return new j$.Suite({
+      return new private$.Suite({
         id: 'suite' + this.nextSuiteId_++,
         description,
         filename,
@@ -11193,7 +11860,7 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
       const config = this.env_.configuration();
       const suite = this.currentDeclarationSuite_;
       const parentSuiteId = suite === this.topSuite ? null : suite.id;
-      const spec = new j$.Spec({
+      const spec = new private$.Spec({
         id: 'spec' + this.nextSpecId_++,
         filename,
         parentSuiteId,
@@ -11256,26 +11923,30 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
   }
 
   function ensureIsFunction(fn, caller) {
-    if (!j$.isFunction_(fn)) {
+    if (!private$.isFunction(fn)) {
       throw new Error(
-        caller + ' expects a function argument; received ' + j$.getType_(fn)
+        caller +
+          ' expects a function argument; received ' +
+          private$.getType(fn)
       );
     }
   }
 
   function ensureIsFunctionOrAsync(fn, caller) {
-    if (!j$.isFunction_(fn) && !j$.isAsyncFunction_(fn)) {
+    if (!private$.isFunction(fn) && !private$.isAsyncFunction(fn)) {
       throw new Error(
-        caller + ' expects a function argument; received ' + j$.getType_(fn)
+        caller +
+          ' expects a function argument; received ' +
+          private$.getType(fn)
       );
     }
   }
 
   function beforeAndAfterFns(targetSuite) {
     return function() {
-      let befores = [],
-        afters = [],
-        suite = targetSuite;
+      let befores = [];
+      let afters = [];
+      let suite = targetSuite;
 
       while (suite) {
         befores = befores.concat(suite.beforeFns);
@@ -11295,6 +11966,8 @@ getJasmineRequireObj().SuiteBuilder = function(j$) {
 };
 
 getJasmineRequireObj().Timer = function() {
+  'use strict';
+
   const defaultNow = (function(Date) {
     return function() {
       return new Date().getTime();
@@ -11333,18 +12006,23 @@ getJasmineRequireObj().Timer = function() {
     this.elapsed = function() {
       return now() - startTime;
     };
+
+    Object.freeze(this);
   }
 
+  Object.freeze(Timer);
+  Object.freeze(Timer.prototype);
   return Timer;
 };
 
-getJasmineRequireObj().TreeProcessor = function(j$) {
+getJasmineRequireObj().TreeProcessor = function(j$, private$) {
+  'use strict';
+
   const defaultMin = Infinity;
   const defaultMax = 1 - Infinity;
 
   // Transforms the suite tree into an execution tree, which represents the set
-  // of specs and (possibly interleaved) suites to be run in the order they are
-  // to be run in.
+  // of specs and suites to be run in the order they are to be run in.
   class TreeProcessor {
     #tree;
     #runnableIds;
@@ -11426,15 +12104,7 @@ getJasmineRequireObj().TreeProcessor = function(j$) {
         segmentChildren(node, orderedChildren, this.#stats, executableIndex);
 
         if (this.#stats[node.id].segments.length > 1) {
-          if (node.canBeReentered()) {
-            j$.getEnv().deprecated(
-              'The specified spec/suite order splits up a suite, running unrelated specs in the middle of it. This will become an error in a future release.'
-            );
-          } else {
-            throw new Error(
-              'Invalid order: would cause a beforeAll or afterAll to be run multiple times'
-            );
-          }
+          throw new Error('Invalid order: would split up a suite');
         }
       }
     }
@@ -11452,15 +12122,14 @@ getJasmineRequireObj().TreeProcessor = function(j$) {
     }
 
     childrenOfTopSuite() {
-      return this.childrenOfSuiteSegment(this.topSuite, 0);
+      return this.childrenOfSuite(this.topSuite);
     }
 
-    childrenOfSuiteSegment(suite, segmentNumber) {
-      const segmentChildren = this.#stats[suite.id].segments[segmentNumber]
-        .nodes;
+    childrenOfSuite(suite) {
+      const segmentChildren = this.#stats[suite.id].segments[0].nodes;
       return segmentChildren.map(function(child) {
         if (child.owner.children) {
-          return { suite: child.owner, segmentNumber: child.index };
+          return { suite: child.owner };
         } else {
           return { spec: child.owner };
         }
@@ -11471,19 +12140,36 @@ getJasmineRequireObj().TreeProcessor = function(j$) {
       const nodeStats = this.#stats[node.id];
       return node.children ? !nodeStats.willExecute : nodeStats.excluded;
     }
+
+    numExcludedSpecs(node) {
+      if (!node) {
+        return this.numExcludedSpecs(this.topSuite);
+      } else if (node.children) {
+        let result = 0;
+
+        for (const child of node.children) {
+          result += this.numExcludedSpecs(child);
+        }
+
+        return result;
+      } else {
+        const nodeStats = this.#stats[node.id];
+        return nodeStats.willExecute ? 0 : 1;
+      }
+    }
   }
 
   function segmentChildren(node, orderedChildren, stats, executableIndex) {
     let currentSegment = {
-        index: 0,
-        owner: node,
-        nodes: [],
-        min: startingMin(executableIndex),
-        max: startingMax(executableIndex)
-      },
-      result = [currentSegment],
-      lastMax = defaultMax,
-      orderedChildSegments = orderChildSegments(orderedChildren, stats);
+      index: 0,
+      owner: node,
+      nodes: [],
+      min: startingMin(executableIndex),
+      max: startingMax(executableIndex)
+    };
+    let result = [currentSegment];
+    let lastMax = defaultMax;
+    let orderedChildSegments = orderChildSegments(orderedChildren, stats);
 
     function isSegmentBoundary(minIndex) {
       return (
@@ -11494,9 +12180,9 @@ getJasmineRequireObj().TreeProcessor = function(j$) {
     }
 
     for (let i = 0; i < orderedChildSegments.length; i++) {
-      const childSegment = orderedChildSegments[i],
-        maxIndex = childSegment.max,
-        minIndex = childSegment.min;
+      const childSegment = orderedChildSegments[i];
+      const maxIndex = childSegment.max;
+      const minIndex = childSegment.min;
 
       if (isSegmentBoundary(minIndex)) {
         currentSegment = {
@@ -11519,12 +12205,12 @@ getJasmineRequireObj().TreeProcessor = function(j$) {
   }
 
   function orderChildSegments(children, stats) {
-    const specifiedOrder = [],
-      unspecifiedOrder = [];
+    const specifiedOrder = [];
+    const unspecifiedOrder = [];
 
     for (let i = 0; i < children.length; i++) {
-      const child = children[i],
-        segments = stats[child.id].segments;
+      const child = children[i];
+      const segments = stats[child.id].segments;
 
       for (let j = 0; j < segments.length; j++) {
         const seg = segments[j];
@@ -11555,7 +12241,9 @@ getJasmineRequireObj().TreeProcessor = function(j$) {
   return TreeProcessor;
 };
 
-getJasmineRequireObj().TreeRunner = function(j$) {
+getJasmineRequireObj().TreeRunner = function(j$, private$) {
+  'use strict';
+
   class TreeRunner {
     #executionTree;
     #setTimeout;
@@ -11581,7 +12269,7 @@ getJasmineRequireObj().TreeRunner = function(j$) {
     async execute() {
       this.#hasFailures = false;
       await new Promise(resolve => {
-        this.#executeSuiteSegment(this.#executionTree.topSuite, 0, resolve);
+        this.#executeSuite(this.#executionTree.topSuite, resolve);
       });
       return { hasFailures: this.#hasFailures };
     }
@@ -11591,7 +12279,7 @@ getJasmineRequireObj().TreeRunner = function(j$) {
         return {
           fn: done => {
             if (node.suite) {
-              this.#executeSuiteSegment(node.suite, node.segmentNumber, done);
+              this.#executeSuite(node.suite, done);
             } else {
               this._executeSpec(node.spec, done);
             }
@@ -11608,7 +12296,7 @@ getJasmineRequireObj().TreeRunner = function(j$) {
           spec.id,
           spec.parentSuiteId || this.#executionTree.topSuite.id
         );
-        this.#reportDispatcher.specStarted(spec.result).then(next);
+        this.#reportDispatcher.specStarted(spec.startedEvent()).then(next);
       };
       const resultCallback = (result, next) => {
         this.#specComplete(spec).then(next);
@@ -11637,15 +12325,15 @@ getJasmineRequireObj().TreeRunner = function(j$) {
           );
         },
         onComplete: () => {
-          if (spec.result.status === 'failed') {
-            specOverallDone(new j$.StopExecutionError('spec failed'));
+          if (spec.status() === 'failed') {
+            specOverallDone(new private$.StopExecutionError('spec failed'));
           } else {
             specOverallDone();
           }
         },
         userContext: spec.userContext(),
         runnableName: spec.getFullName.bind(spec),
-        SkipPolicy: j$.CompleteOnFirstErrorSkipPolicy
+        SkipPolicy: private$.CompleteOnFirstErrorSkipPolicy
       });
     }
 
@@ -11669,7 +12357,7 @@ getJasmineRequireObj().TreeRunner = function(j$) {
       const complete = {
         fn(done) {
           spec.executionFinished(excluded, config.failSpecWithNoExpectations);
-          resultCallback(spec.result, done);
+          resultCallback(spec.doneEvent(), done);
         },
         type: 'specCleanup'
       };
@@ -11684,7 +12372,7 @@ getJasmineRequireObj().TreeRunner = function(j$) {
       return fns;
     }
 
-    #executeSuiteSegment(suite, segmentNumber, done) {
+    #executeSuite(suite, done) {
       const isTopSuite = suite === this.#executionTree.topSuite;
       const isExcluded = this.#executionTree.isExcluded(suite);
       let befores = [];
@@ -11706,7 +12394,7 @@ getJasmineRequireObj().TreeRunner = function(j$) {
 
       const children = isTopSuite
         ? this.#executionTree.childrenOfTopSuite()
-        : this.#executionTree.childrenOfSuiteSegment(suite, segmentNumber);
+        : this.#executionTree.childrenOfSuite(suite);
       const queueableFns = [
         ...befores,
         ...this.#wrapNodes(children),
@@ -11723,7 +12411,7 @@ getJasmineRequireObj().TreeRunner = function(j$) {
 
       this.#runQueue({
         onComplete: maybeError => {
-          this.#suiteSegmentComplete(suite, suite.getResult(), () => {
+          this.#suiteSegmentComplete(suite, () => {
             done(maybeError);
           });
         },
@@ -11760,11 +12448,12 @@ getJasmineRequireObj().TreeRunner = function(j$) {
     #suiteSegmentStart(suite, next) {
       this.#currentRunableTracker.pushSuite(suite);
       this.#runableResources.initForRunable(suite.id, suite.parentSuite.id);
-      this.#reportDispatcher.suiteStarted(suite.result).then(next);
+      this.#reportDispatcher.suiteStarted(suite.startedEvent()).then(next);
       suite.startTimer();
     }
 
-    #suiteSegmentComplete(suite, result, next) {
+    #suiteSegmentComplete(suite, next) {
+      suite.endTimer();
       const isTopSuite = suite === this.#executionTree.topSuite;
 
       if (!isTopSuite) {
@@ -11780,15 +12469,14 @@ getJasmineRequireObj().TreeRunner = function(j$) {
         this.#runableResources.clearForRunable(suite.id);
         this.#currentRunableTracker.popSuite();
 
-        if (result.status === 'failed') {
+        if (suite.doneEvent().status === 'failed') {
           this.#hasFailures = true;
         }
-        suite.endTimer();
       }
 
       const finish = isTopSuite
         ? next
-        : () => this.#reportSuiteDone(suite, result, next);
+        : () => this.#reportSuiteDone(suite, next);
 
       if (suite.hadBeforeAllFailure) {
         this.#reportChildrenOfBeforeAllFailure(suite).then(finish);
@@ -11797,16 +12485,16 @@ getJasmineRequireObj().TreeRunner = function(j$) {
       }
     }
 
-    #reportSuiteDone(suite, result, next) {
+    #reportSuiteDone(suite, next) {
       suite.reportedDone = true;
-      this.#reportDispatcher.suiteDone(result).then(next);
+      this.#reportDispatcher.suiteDone(suite.doneEvent()).then(next);
     }
 
     async #specComplete(spec) {
       this.#runableResources.clearForRunable(spec.id);
       this.#currentRunableTracker.setCurrentSpec(null);
 
-      if (spec.result.status === 'failed') {
+      if (spec.status() === 'failed') {
         this.#hasFailures = true;
       }
 
@@ -11815,36 +12503,19 @@ getJasmineRequireObj().TreeRunner = function(j$) {
 
     async #reportSpecDone(spec) {
       spec.reportedDone = true;
-      await this.#reportDispatcher.specDone(spec.result);
+      await this.#reportDispatcher.specDone(spec.doneEvent());
     }
 
     async #reportChildrenOfBeforeAllFailure(suite) {
       for (const child of suite.children) {
-        if (child instanceof j$.Suite) {
-          await this.#reportDispatcher.suiteStarted(child.result);
+        if (child instanceof private$.Suite) {
+          await this.#reportDispatcher.suiteStarted(child.startedEvent());
           await this.#reportChildrenOfBeforeAllFailure(child);
-
-          // Marking the suite passed is consistent with how suites that
-          // contain failed specs but no suite-level failures are reported.
-          child.result.status = 'passed';
-
-          await this.#reportDispatcher.suiteDone(child.result);
+          await this.#reportDispatcher.suiteDone(child.doneEvent());
         } else {
           /* a spec */
-          await this.#reportDispatcher.specStarted(child.result);
-
-          child.addExpectationResult(
-            false,
-            {
-              passed: false,
-              message:
-                'Not run because a beforeAll function failed. The ' +
-                'beforeAll failure will be reported on the suite that ' +
-                'caused it.'
-            },
-            true
-          );
-          child.result.status = 'failed';
+          await this.#reportDispatcher.specStarted(child.startedEvent());
+          child.hadBeforeAllFailure();
           await this.#reportSpecDone(child);
         }
       }
@@ -11852,9 +12523,9 @@ getJasmineRequireObj().TreeRunner = function(j$) {
 
     #suiteSkipPolicy() {
       if (this.#getConfig().stopOnSpecFailure) {
-        return j$.CompleteOnFirstErrorSkipPolicy;
+        return private$.CompleteOnFirstErrorSkipPolicy;
       } else {
-        return j$.SkipAfterBeforeAllErrorPolicy;
+        return private$.SkipAfterBeforeAllErrorPolicy;
       }
     }
   }
@@ -11862,16 +12533,16 @@ getJasmineRequireObj().TreeRunner = function(j$) {
   return TreeRunner;
 };
 
-getJasmineRequireObj().UserContext = function(j$) {
+getJasmineRequireObj().UserContext = function(j$, private$) {
+  'use strict';
+
   function UserContext() {}
 
   UserContext.fromExisting = function(oldContext) {
     const context = new UserContext();
 
-    for (const prop in oldContext) {
-      if (oldContext.hasOwnProperty(prop)) {
-        context[prop] = oldContext[prop];
-      }
+    for (const [k, v] of Object.entries(oldContext)) {
+      context[k] = v;
     }
 
     return context;
@@ -11881,5 +12552,51 @@ getJasmineRequireObj().UserContext = function(j$) {
 };
 
 getJasmineRequireObj().version = function() {
-  return '5.13.0';
+  return '7.1.0';
 };
+
+(function() {
+  'use strict';
+
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const jasmineRequire = getJasmineRequireObj();
+
+  function bootJasmine(options) {
+    const { jasmine, private: private$ } = jasmineRequire.core(jasmineRequire);
+    const env = jasmine.getEnv(options);
+    const jasmineInterface = jasmineRequire.interface(jasmine, env);
+    const globals = {
+      jasmine,
+      ...jasmineInterface.members
+    };
+
+    function reset() {
+      private$.currentEnv_ = null;
+      jasmine.getEnv({ suppressLoadErrors: true });
+      jasmineInterface.rebindEnv(private$.currentEnv_);
+    }
+
+    return {
+      jasmine,
+      globals,
+      version: jasmineRequire.version,
+      installGlobals(dest) {
+        dest = dest ?? globalThis;
+
+        for (const [k, v] of Object.entries(globals)) {
+          dest[k] = v;
+        }
+      },
+      reset
+    };
+  }
+
+  if (isNode) {
+    module.exports = bootJasmine({ suppressLoadErrors: true });
+  } else {
+    // Browser
+    bootJasmine().installGlobals();
+  }
+})();
+
+})()
