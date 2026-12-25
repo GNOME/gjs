@@ -5,6 +5,32 @@ import {defineConfig} from '@eslint/config-helpers';
 import globals from 'globals';
 import gnome from 'eslint-config-gnome';
 
+/**
+ * Can't merge rule configs into existing rules:
+ * https://github.com/eslint/eslint/issues/17389
+ *
+ * @param {string} ruleName - ESLint rule name to look up
+ * @returns {Array<{}>}
+ */
+function findGnomeConfig(ruleName) {
+    const config = gnome.configs.recommended.find(cfg => cfg.rules[ruleName]);
+    return config.rules[ruleName].filter(entry => typeof entry !== 'string');
+}
+
+const noRestrictedProperties = [
+    ...findGnomeConfig('no-restricted-properties'),
+    {
+        object: 'imports',
+        property: 'format',
+        message: 'Use template strings',
+    },
+    {
+        object: 'pkg',
+        property: 'initFormat',
+        message: 'Use template strings',
+    },
+];
+
 export default defineConfig([
     gnome.configs.recommended,
     gnome.configs.jsdoc,
@@ -36,52 +62,17 @@ export default defineConfig([
             sourceType: 'script',
         },
         rules: {
-            // Override eslint-config-gnome no-extra-parens
-            // Cannot merge into the existing rule:
-            // https://github.com/eslint/eslint/issues/17389
             'no-extra-parens': [
                 'error',
                 'all',
                 {
+                    ...findGnomeConfig('no-extra-parens')[0],
                     // for JSDOC /** @type */() casts
                     allowParensAfterCommentPattern: '@type',
-                    conditionalAssign: false,
-                    nestedBinaryExpressions: false,
-                    returnAssign: false,
                 },
             ],
             'no-prototype-builtins': 'error',
-            // Override eslint-config-gnome no-restricted-properties
-            // Cannot merge into the existing rule:
-            // https://github.com/eslint/eslint/issues/17389
-            'no-restricted-properties': [
-                'error',
-                {
-                    object: 'imports',
-                    property: 'format',
-                    message: 'Use template strings',
-                },
-                {
-                    object: 'pkg',
-                    property: 'initFormat',
-                    message: 'Use template strings',
-                },
-                {
-                    object: 'Lang',
-                    property: 'copyProperties',
-                    message: 'Use Object.assign()',
-                },
-                {
-                    object: 'Lang',
-                    property: 'bind',
-                    message: 'Use arrow notation or Function.prototype.bind()',
-                },
-                {
-                    object: 'Lang',
-                    property: 'Class',
-                    message: 'Use ES6 classes',
-                },
-            ],
+            'no-restricted-properties': ['error', ...noRestrictedProperties],
         },
     },
     {
