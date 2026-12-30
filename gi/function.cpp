@@ -89,6 +89,7 @@ class Function : public CWrapper<Function> {
 
     uint8_t m_js_in_argc = 0;
     uint8_t m_js_out_argc = 0;
+    bool m_invoker_missing : 1 = false;
     GIFunctionInvoker m_invoker{};
 
     explicit Function(const GI::CallableInfo& info) : m_info(info) {
@@ -836,6 +837,15 @@ bool Function::invoke(JSContext* cx, const JS::CallArgs& args,
     g_assert((args.isConstructing() || !this_obj) &&
              "If not a constructor, then pass the 'this' object via CallArgs");
 
+    if (m_invoker_missing) {
+        auto func_info = m_info.as<GI::InfoTag::FUNCTION>();
+        gjs_throw(cx,
+                  "Function {} cannot be called: symbol {} was not found in "
+                  "the C library, or the function is not introspectable",
+                  m_info, func_info->symbol());
+        return false;
+    }
+
     GIFFIReturnValue return_value;
 
     unsigned ffi_argc = m_invoker.cif.nargs;
@@ -1237,7 +1247,7 @@ bool Function::init(JSContext* cx, GType gtype /* = G_TYPE_NONE */) {
     if (auto func_info = m_info.as<GI::InfoTag::FUNCTION>()) {
         GErrorResult<> result = func_info->prep_invoker(&m_invoker);
         if (result.isErr())
-            return gjs_throw_gerror(cx, result.unwrapErr());
+            m_invoker_missing = true;
     } else if (auto vfunc_info = m_info.as<GI::InfoTag::VFUNC>()) {
         Gjs::GErrorResult<void*> result = vfunc_info->address(gtype);
         if (!result.isOk()) {
