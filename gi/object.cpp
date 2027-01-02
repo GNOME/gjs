@@ -2660,6 +2660,7 @@ bool ObjectInstance::init_impl(JSContext* cx, const JS::CallArgs& args,
                   "Newly-created object is initially unowned but we did not get the "
                   "floating ref, probably GtkWindow, using hacky workaround");
         g_object_ref(gobj);
+        m_constructed_without_ref = true;
     } else if (g_object_is_floating(gobj)) {
         g_object_ref_sink(gobj);
     } else {
