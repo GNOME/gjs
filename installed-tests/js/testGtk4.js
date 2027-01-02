@@ -9,8 +9,6 @@ import GObject from 'gi://GObject';
 import Gtk from 'gi://Gtk?version=4.0';
 import System from 'system';
 
-const PromiseInternal = imports._promiseNative;
-
 // This is ugly here, but usually it would be in a resource
 function createTemplate(className) {
     return `
@@ -343,7 +341,7 @@ describe('Gtk 4', function () {
                 expect(callbacks.onButtonClickedBound.calls.mostRecent().object).toBe(win);
             });
 
-            it('lifetime of signal connection is not tied to builder scope', function () {
+            it('lifetime of signal connection is not tied to builder scope', function (done) {
                 let ref;
                 const button = (function () {
                     const builder = new Gtk.Builder({
@@ -354,20 +352,24 @@ describe('Gtk 4', function () {
                     return builder.get_object('button');
                 })();
                 expect(button).toEqual(jasmine.any(Gtk.Button));
-                PromiseInternal.drainMicrotaskQueue();  // let WeakRef lapse
-                System.gc();
-                expect(ref.deref()).not.toBeDefined();
-                // The builder scope is now orphaned. If it was the signal
-                // connection's associated GObject, the signal will be
-                // disconnected in the next GC
-                System.gc();
+                // let WeakRef lapse
+                setTimeout(() => {
+                    System.gc();
+                    expect(ref.deref()).not.toBeDefined();
+                    // The builder scope is now orphaned. If it was the signal
+                    // connection's associated GObject, the signal will be
+                    // disconnected in the next GC
+                    System.gc();
 
-                button.emit('clicked');
-                expect(callbacks.onButtonClicked).toHaveBeenCalledOnceWith(button);
-                expect(callbacks.onButtonClicked.calls.mostRecent().object).toBe(callbacks);
+                    button.emit('clicked');
+                    expect(callbacks.onButtonClicked).toHaveBeenCalledOnceWith(button);
+                    expect(callbacks.onButtonClicked.calls.mostRecent().object).toBe(callbacks);
+
+                    done();
+                });
             });
 
-            it('lifetime of signal connection is tied to builder current object', function () {
+            it('lifetime of signal connection is tied to builder current object', function (done) {
                 // Normally you wouldn't use currentObject like this - it'd be
                 // a widget that contains the widgets you're building, not a
                 // separate object that is discarded.
@@ -390,15 +392,19 @@ describe('Gtk 4', function () {
                 expect(callbacks.onButtonClicked.calls.mostRecent().object).toBe(ref.deref());
                 callbacks.onButtonClicked.calls.reset();
 
-                PromiseInternal.drainMicrotaskQueue();  // let WeakRef lapse
-                System.gc();
-                expect(ref.deref()).not.toBeDefined();
+                // let WeakRef lapse
+                setTimeout(() => {
+                    System.gc();
+                    expect(ref.deref()).not.toBeDefined();
 
-                button.emit('clicked');
-                expect(callbacks.onButtonClicked).not.toHaveBeenCalled();
+                    button.emit('clicked');
+                    expect(callbacks.onButtonClicked).not.toHaveBeenCalled();
+
+                    done();
+                });
             });
 
-            it('signal connection is not leaked after widget goes away', function () {
+            it('signal connection is not leaked after widget goes away', function (done) {
                 let ref;
                 (function () {
                     const disappearingCallbacks = {
@@ -415,11 +421,14 @@ describe('Gtk 4', function () {
                 })();
 
                 expect(ref.deref()).toBeDefined();
-                PromiseInternal.drainMicrotaskQueue();  // let WeakRef lapse
-                System.gc();  // widgets go away
-                System.gc();  // GClosure goes away
-                System.gc();  // callbacks object and handler can be collected
-                expect(ref.deref()).not.toBeDefined();
+                // let WeakRef lapse
+                setTimeout(() => {
+                    System.gc();  // widgets go away
+                    System.gc();  // GClosure goes away
+                    System.gc();  // callbacks object and handler can be collected
+                    expect(ref.deref()).not.toBeDefined();
+                    done();
+                });
             });
         });
 
@@ -580,7 +589,7 @@ describe('Gtk 4', function () {
                 expect(objects.window).toBe(window);
             });
 
-            it('builder instance is not kept alive if no proxy is returned', function () {
+            it('builder instance is not kept alive if no proxy is returned', function (done) {
                 let ref;
                 const retrievedWindow = (function () {
                     const builder = new Gtk.Builder({data: objectsXML});
@@ -588,9 +597,12 @@ describe('Gtk 4', function () {
                     return builder.get_object('window');
                 })();
                 expect(retrievedWindow).toEqual(jasmine.any(Gtk.Window));
-                PromiseInternal.drainMicrotaskQueue();  // let WeakRef lapse
-                System.gc();
-                expect(ref.deref()).not.toBeDefined();
+                // let WeakRef lapse
+                setTimeout(() => {
+                    System.gc();
+                    expect(ref.deref()).not.toBeDefined();
+                    done();
+                });
             });
         });
 

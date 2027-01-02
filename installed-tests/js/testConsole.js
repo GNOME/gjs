@@ -330,6 +330,8 @@ describe('console', function () {
             expect(writer_func).not.toHaveBeenCalled();
 
             setTimeout(() => {
+                writer_func.calls.reset();
+
                 console.timeLog('testing time');
 
                 expectLog(/testing time: (.*)ms/);
@@ -356,6 +358,8 @@ describe('console', function () {
             expect(writer_func).not.toHaveBeenCalled();
 
             setTimeout(() => {
+                writer_func.calls.reset();
+
                 console.timeEnd('testing time');
                 expectLog(/testing time: (.*)ms/);
 

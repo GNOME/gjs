@@ -13,95 +13,145 @@ function _filterStack(stack) {
         .join('\n');
 }
 
-let jasmineRequire = imports.jasmine.getJasmineRequireObj();
-let jasmineCore = jasmineRequire.core(jasmineRequire);
+// Install things onto the global object that Jasmine checks for or requires.
+globalThis.module = {exports: true};  // will be overwritten with Jasmine exports
+// This makes Jasmine select the Node implementation of ClearStack.
+globalThis.process = {versions: {node: 'gjs'}};
+// Needed for the browser implementation of GlobalErrors, which does nothing
+// since these functions are no-ops.
+globalThis.addEventListener = () => {};
+globalThis.removeEventListener = () => {};
+// Jasmine's ClearStack requires the presence of queueMicrotask() or MessageChannel.
+globalThis.queueMicrotask = function queueMicrotask(fn) {
+    Promise.resolve()
+        .then(fn)
+        .catch(err => setTimeout(() => {
+            throw err;
+        }));
+};
+// Jasmine requires an environment with structuredClone(). This is a bad but
+// sufficient polyfill. It throws on any special cases that JSON.parse and
+// JSON.stringify won't handle
+globalThis.structuredClone = function structuredClone(any) {
+    if (any === undefined || (typeof any === 'number' && !Number.isFinite(any)))
+        throw new Error(`add special case for ${any} in minijasmine's structuredClone`);
+    for (const type of ['bigint', 'function', 'symbol']) {
+        if (typeof any === type)
+            throw new Error(`add special case for ${type} in minijasmine's structuredClone`);
+    }
+    for (const ctor of [ArrayBuffer, DataView, Date, Error, Map, RegExp, Set, Object.getPrototypeOf(Int8Array)]) {
+        if (any instanceof ctor)
+            throw new Error(`add special case for ${ctor.name} in minijasmine's structuredClone`);
+    }
+    // Also omits properties with value undefined, and converts undefined array
+    // elements to null, but that's probably harmless. and difficult to test for
+    return JSON.parse(JSON.stringify(any));
+};
 
-export let environment = jasmineCore.getEnv();
+void imports.jasmine;
+const {installGlobals, jasmine} = globalThis.module.exports;
+export let environment = jasmine.getEnv();
 environment.configure({
     random: false,
 });
-export const mainloop = GLib.MainLoop.new(null, false);
-export let retval = 0;
-export let errorsOutput = [];
+installGlobals();
+delete globalThis.module;
+delete globalThis.process;
+delete globalThis.queueMicrotask;
 
-// Install Jasmine API on the global object
-let jasmineInterface = jasmineRequire.interface(jasmineCore, environment);
-Object.assign(globalThis, jasmineInterface);
+// This is the one place in Jasmine tests where the main loop is OK to use
+// eslint-disable-next-line no-restricted-properties
+const mainloop = GLib.MainLoop.new(null, false);
 
 // Reporter that outputs according to the Test Anything Protocol
 // See http://testanything.org/tap-specification.html
 class TapReporter {
-    constructor() {
-        this._failedSuites = [];
-        this._specCount = 0;
+    #specCount = 0;
+    #errorsOutput = [];
+    #formatter = new Intl.DurationFormat({style: 'digital'});
+
+    // Print additional diagnostic info on failure
+    #printFailedExpectation(testName, expectation) {
+        const output = [];
+        const messageLines = expectation.message.split('\n');
+        output.push(`Message: ${messageLines.shift()}`);
+        output.push(...messageLines.map(str => `  ${str}`));
+        output.push('Stack:');
+        let stackTrace = _filterStack(expectation.stack).trim();
+        output.push(...stackTrace.split('\n').map(str => `  ${str}`));
+        print(output.map(l => `# ${l}`).join('\n'));
+
+        if (this.#errorsOutput.length)
+            this.#errorsOutput.push('―'.repeat(GLib.getenv('COLUMNS') || 80));
+        this.#errorsOutput.push(`Test: ${testName}`);
+        this.#errorsOutput.push(...output);
+    }
+
+    #printDebugLog(logEntry) {
+        const elapsed = Temporal.Duration.from({milliseconds: logEntry.timestamp});
+        print(`# ${this.#formatter.format(elapsed)}: ${logEntry.message}`);
     }
 
     jasmineStarted(info) {
         print(`1..${info.totalSpecsDefined}`);
     }
 
-    jasmineDone() {
-        this._failedSuites.forEach(failure => {
-            failure.failedExpectations.forEach(result => {
-                print('not ok - An error was thrown outside a test');
-                print(`# ${result.message}`);
-            });
+    jasmineDone(result) {
+        result.failedExpectations.forEach(expectation => {
+            print('not ok - An error was thrown outside a test');
+            this.#printFailedExpectation('Global', expectation);
         });
+        result.deprecationWarnings.forEach(warning =>
+            this.#printFailedExpectation('Global', warning));
 
-        mainloop.quit();
+        // On exit, print any errors which occurred for meson test -v
+        if (this.#errorsOutput.length)
+            printerr(this.#errorsOutput.join('\n'));
+
+        if (result.overallStatus === 'incomplete')
+            print(`Bail out! Incomplete: ${result.incompleteReason}`);
+
+        stopMainLoop();
     }
 
     suiteDone(result) {
-        if (result.failedExpectations && result.failedExpectations.length > 0) {
-            globalThis._jasmineRetval = 1;
-            this._failedSuites.push(result);
-        }
+        result.failedExpectations.forEach(expectation => {
+            print('not ok - An error was thrown outside a test');
+            this.#printFailedExpectation(`Suite ${result.fullName}`, expectation);
+        });
+        result.deprecationWarnings.forEach(warning =>
+            this.#printFailedExpectation(`Suite ${result.fullName}`, warning));
 
-        if (result.status === 'disabled')
-            print('# Suite was disabled:', result.fullName);
+        if (result.status === 'pending')
+            print('# Suite was excluded:', result.fullName);
     }
 
     specStarted() {
-        this._specCount++;
+        this.#specCount++;
     }
 
     specDone(result) {
-        let tapReport;
-        if (result.status === 'failed') {
-            globalThis._jasmineRetval = 1;
-            tapReport = 'not ok';
-        } else {
-            tapReport = 'ok';
-        }
-        tapReport += ` ${this._specCount} ${result.fullName}`;
-        if (result.status === 'pending' || result.status === 'disabled' ||
-            result.status === 'excluded') {
-            let reason = result.pendingReason || result.status;
-            tapReport += ` # SKIP ${reason}`;
-        }
+        let tapReport = result.status === 'failed' ? 'not ok' : 'ok';
+        tapReport += ` ${this.#specCount} ${result.fullName}`;
+        if (result.status === 'pending')
+            tapReport += ` # SKIP ${result.pendingReason}`;
+        else if (result.status === 'notApplicable')
+            tapReport += ` # SKIP ${result.notApplicableReason}`;
+        else if (result.status === 'disabled' || result.status === 'excluded')
+            tapReport += ` # SKIP ${result.status}`;
         print(tapReport);
 
-        // Print additional diagnostic info on failure
-        if (result.status === 'failed' && result.failedExpectations) {
-            result.failedExpectations.forEach(failedExpectation => {
-                const output = [];
-                const messageLines = failedExpectation.message.split('\n');
-                output.push(`Message: ${messageLines.shift()}`);
-                output.push(...messageLines.map(str => `  ${str}`));
-                output.push('Stack:');
-                let stackTrace = _filterStack(failedExpectation.stack).trim();
-                output.push(...stackTrace.split('\n').map(str => `  ${str}`));
+        if (result.status === 'failed') {
+            result.failedExpectations.forEach(expectation =>
+                this.#printFailedExpectation(result.fullName, expectation));
 
-                if (errorsOutput.length) {
-                    errorsOutput.push(
-                        Array(GLib.getenv('COLUMNS') || 80).fill('―').join(''));
-                }
-
-                errorsOutput.push(`Test: ${result.fullName}`);
-                errorsOutput.push(...output);
-                print(output.map(l => `# ${l}`).join('\n'));
-            });
+            if (result.debugLogs) {
+                print(`# Logs for ${result.fullName}:`);
+                result.debugLogs.forEach(log => this.#printDebugLog(log));
+            }
         }
+        result.deprecationWarnings.forEach(warning =>
+            this.#printFailedExpectation(result.fullName, warning));
     }
 }
 
@@ -115,11 +165,31 @@ const valgrind = GLib.getenv('VALGRIND');
 if (valgrind || gcZeal)
     jasmine.DEFAULT_TIMEOUT_INTERVAL = 2 ** 31 - 1;
 
+export function stopMainLoop() {
+    GLib.idle_add_once(GLib.PRIORITY_HIGH, () => mainloop.quit());
+}
+
 /**
  * The Promise (or null) that minijasmine-executor locks on
  * to avoid exiting prematurely
  */
-export let mainloopLock = null;
+let mainloopLock = null;
+
+// A test can acquire and quit the main loop. This happens when testing the main
+// loop itself, in testAsyncMainloop.js. Return true in that case, as we don't
+// want to exit minijasmine. Return false only if minijasmine itself is finished.
+export async function runUntilShouldExit() {
+    await mainloop.runAsync();
+
+    // If runAsync resolved but a test has the lock, continue. If there is no
+    // lock, it means Jasmine finished.
+    const lock = mainloopLock;
+    mainloopLock = null;
+    if (!lock)
+        return false;
+    await lock;
+    return true;
+}
 
 /**
  * Stops the main loop but prevents the minijasmine-executor from
@@ -128,17 +198,16 @@ export let mainloopLock = null;
  * @returns a callback which returns control of the main loop to
  *   minijasmine-executor
  */
-export function acquireMainloop() {
+export async function acquireMainloop() {
+    // Wait for any previous test's sub-main-loop to finish
+    if (!mainloop.is_running()) {
+        await new Promise(resolve =>
+            GLib.idle_add_once(GLib.PRIORITY_DEFAULT, resolve));
+    }
+
     let resolve;
     mainloopLock = new Promise(_resolve => (resolve = _resolve));
-
-    if (!mainloop.is_running())
-        throw new Error("Main loop was stopped already, can't acquire");
-
     mainloop.quit();
 
-    return () => {
-        mainloopLock = null;
-        resolve(true);
-    };
+    return () => resolve();
 }

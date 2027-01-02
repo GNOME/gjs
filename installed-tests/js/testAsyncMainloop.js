@@ -7,11 +7,13 @@ import {acquireMainloop} from 'resource:///org/gjs/jsunit/minijasmine.js';
 
 describe('Async mainloop', function () {
     let release;
-    beforeEach(function () {
-        release = acquireMainloop();
+    beforeEach(async function () {
+        release = await acquireMainloop();
     });
 
     it('resolves when main loop exits', async function () {
+        // Testing main loop explicitly here, and guarded with acquireMainloop.
+        // eslint-disable-next-line no-restricted-properties
         const loop = new GLib.MainLoop(null, false);
         const quit = jasmine.createSpy('quit').and.callFake(() => loop.quit());
 

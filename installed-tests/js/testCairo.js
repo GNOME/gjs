@@ -470,7 +470,11 @@ describe('Cairo', function () {
             });
         });
 
-        xdescribe('for FontOptions', function () {
+        describe('for FontOptions', function () {
+            beforeEach(function () {
+                pending('Cairo.FontOptions not implemented. Open an issue if you need this');
+            });
+
             ['none', 'full'].forEach(transfer => {
                 it(`can be marshalled as a return value with transfer ${transfer}`, function () {
                     const fontOptions = Regress[`test_cairo_font_options_${transfer}_return`]();
@@ -482,23 +486,29 @@ describe('Cairo', function () {
                     Regress[`test_cairo_font_options_${transfer}_in`](fontOptions);
                 });
             });
-        }).pend('Cairo.FontOptions not implemented. Open an issue if you need this');
+        });
 
-        xdescribe('for FontFace', function () {
+        describe('for FontFace', function () {
             it('can be marshalled as a return value with transfer full', function () {
+                pending('Cairo.FontFace not implemented. Open an issue if you need this');
                 const fontFace = Regress.test_cairo_font_face_full_return(cr);
                 expect(fontFace).toBeInstanceOf(Cairo.FontFace);
             });
-        }).pend('Cairo.FontFace not implemented. Open an issue if you need this');
+        });
 
-        xdescribe('for ScaledFont', function () {
+        describe('for ScaledFont', function () {
             it('can be marshalled as a return value with transfer full', function () {
+                pending('Cairo.ScaledFont not implemented. Open an issue if you need this');
                 const scaledFont = Regress.test_cairo_scaled_font_full_return(cr);
                 expect(scaledFont).toBeInstanceOf(Cairo.ScaledFont);
             });
-        }).pend('Cairo.ScaledFont not implemented. Open an issue if you need this');
+        });
 
-        xdescribe('for matrix', function () {
+        describe('for matrix', function () {
+            beforeEach(function () {
+                pending('https://gitlab.gnome.org/GNOME/gjs/-/issues/662');
+            });
+
             it('can be marshalled as a return value', function () {
                 const matrix = Regress.test_cairo_matrix_none_return();
                 expect(matrix).toEqual(jasmine.objectContaining({
@@ -528,7 +538,7 @@ describe('Cairo', function () {
                     yx: 0,
                 }));
             });
-        }).pend('https://gitlab.gnome.org/GNOME/gjs/-/issues/662');
+        });
 
         it('can be marshalled through a signal handler', function () {
             let o = new Regress.TestObj();

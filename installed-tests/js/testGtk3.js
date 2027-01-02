@@ -436,7 +436,7 @@ describe('Gdk Events', function () {
         expect(() => (event.key = new Gdk.EventMotion())).toThrowError(/Event.key/);
     });
 
-    it('can construct specific with property', function () {
+    it('can set specific properties', function () {
         const event = new Gdk.EventMotion();
         expect(event.type).toBe(0);
         expect(event.x).toBe(0);

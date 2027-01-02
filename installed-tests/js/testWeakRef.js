@@ -5,46 +5,44 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import System from 'system';
 
-const PromiseInternal = imports._promiseNative;
-
 describe('WeakRef', function () {
-    it('works', function () {
+    it('works', function (done) {
         let obj = {};
         const weakRef = new WeakRef(obj);
         expect(weakRef.deref()).toBe(obj);
         obj = null;
 
-        // Do not use this in real code to process microtasks. This is only for
-        // making the test execute synchronously. Instead, in real code, return
-        // control to the event loop, e.g. with setTimeout().
-        PromiseInternal.drainMicrotaskQueue();
-        System.gc();
-
-        expect(weakRef.deref()).not.toBeDefined();
+        setTimeout(() => {
+            System.gc();
+            expect(weakRef.deref()).not.toBeDefined();
+            done();
+        });
     });
 
-    it('works for GObjects', function () {
+    it('works for GObjects', function (done) {
         let obj = new GObject.Object();
         const weakRef = new WeakRef(obj);
         expect(weakRef.deref()).toBe(obj);
         obj = null;
 
-        PromiseInternal.drainMicrotaskQueue();
-        System.gc();
-
-        expect(weakRef.deref()).not.toBeDefined();
+        setTimeout(() => {
+            System.gc();
+            expect(weakRef.deref()).not.toBeDefined();
+            done();
+        });
     });
 
-    it('works for GError objects', function () {
+    it('works for GError objects', function (done) {
         let obj = new GLib.Error(GLib.file_error_quark(), GLib.FileError.FAILED, 'x');
         const weakRef = new WeakRef(obj);
         expect(weakRef.deref()).toBe(obj);
         obj = null;
 
-        PromiseInternal.drainMicrotaskQueue();
-        System.gc();
-
-        expect(weakRef.deref()).not.toBeDefined();
+        setTimeout(() => {
+            System.gc();
+            expect(weakRef.deref()).not.toBeDefined();
+            done();
+        });
     });
 });
 
@@ -55,16 +53,18 @@ describe('FinalizationRegistry', function () {
         registry = new FinalizationRegistry(callback);
     });
 
-    it('works', function () {
+    it('works', function (done) {
         let obj = {};
         registry.register(obj, 'marker');
         obj = null;
         System.gc();
-        PromiseInternal.drainMicrotaskQueue();
-        expect(callback).toHaveBeenCalledOnceWith('marker');
+        setTimeout(() => {
+            expect(callback).toHaveBeenCalledOnceWith('marker');
+            done();
+        });
     });
 
-    it('works if a microtask is enqueued from the callback', function () {
+    it('works if a microtask is enqueued from the callback', function (done) {
         let obj = {};
         let secondCallback = jasmine.createSpy('async callback');
         callback.and.callFake(function () {
@@ -73,9 +73,11 @@ describe('FinalizationRegistry', function () {
         registry.register(obj, 'marker');
         obj = null;
         System.gc();
-        PromiseInternal.drainMicrotaskQueue();
-        expect(callback).toHaveBeenCalled();
-        expect(secondCallback).toHaveBeenCalled();
+        setTimeout(() => {
+            expect(callback).toHaveBeenCalled();
+            expect(secondCallback).toHaveBeenCalled();
+            done();
+        });
     });
 
     it('works if the object is collected in a microtask', async function () {
@@ -88,7 +90,7 @@ describe('FinalizationRegistry', function () {
         expect(callback).toHaveBeenCalled();
     });
 
-    it('works if another collection is queued from the callback', function () {
+    it('works if another collection is queued from the callback', function (done) {
         let obj = {};
         let obj2 = {};
         callback.and.callFake(function () {
@@ -99,7 +101,9 @@ describe('FinalizationRegistry', function () {
         registry.register(obj2, 'marker2');
         obj = null;
         System.gc();
-        PromiseInternal.drainMicrotaskQueue();
-        expect(callback).toHaveBeenCalledTimes(2);
+        setTimeout(() => {
+            expect(callback).toHaveBeenCalledTimes(2);
+            done();
+        });
     });
 });

@@ -412,24 +412,20 @@ describe('Disposed or finalized GObject', function () {
             'generates a warn on object garbage collection if has expando property');
     });
 
-    it('generates a warn if already disposed at garbage collection', function () {
-        const loop = new GLib.MainLoop(null, false);
-
+    it('generates a warn if already disposed at garbage collection', function (done) {
         let file = Gio.File.new_for_path('/');
         GjsTestTools.delayed_unref(file, 1);  // Will happen after dispose
         file.run_dispose();
 
-        let done = false;
-        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 50, () => (done = true));
-        while (!done)
-            loop.get_context().iteration(true);
-
-        file = null;
-        GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_CRITICAL,
-            '*Object 0x* has been finalized *');
-        System.gc();
-        GLib.test_assert_expected_messages_internal('Gjs', 'testGObjectDestructionAccess.js', 0,
-            'generates a warn if already disposed at garbage collection');
+        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 50, () => {
+            file = null;
+            GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_CRITICAL,
+                '*Object 0x* has been finalized *');
+            System.gc();
+            GLib.test_assert_expected_messages_internal('Gjs', 'testGObjectDestructionAccess.js', 0,
+                'generates a warn if already disposed at garbage collection');
+            done();
+        });
     });
 
     [true, false].forEach(gc => {
@@ -456,7 +452,7 @@ describe('Disposed or finalized GObject', function () {
             /\[object \(DISPOSED\) instance wrapper GType:GLocalFile jsobj@0x[a-f0-9]+ native@0x[a-f0-9]+\]/);
     });
 
-    it('returned from function is marked as disposed and then as finalized', function () {
+    it('returned from function is marked as disposed and then as finalized', function (done) {
         let file = Gio.File.new_for_path('/');
         GjsTestTools.save_object(file);
         GjsTestTools.delayed_unref(file, 30);
@@ -470,19 +466,19 @@ describe('Disposed or finalized GObject', function () {
         file = null;
         System.gc();
 
-        const loop = new GLib.MainLoop(null, false);
-        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 50, () => loop.quit());
-        loop.run();
+        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 50, () => {
+            expect(disposedFile).toMatch(
+                /\[object \(FINALIZED\) instance wrapper GType:GLocalFile jsobj@0x[a-f0-9]+ native@0x[a-f0-9]+\]/);
 
-        expect(disposedFile).toMatch(
-            /\[object \(FINALIZED\) instance wrapper GType:GLocalFile jsobj@0x[a-f0-9]+ native@0x[a-f0-9]+\]/);
+            GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_CRITICAL,
+                '*Object 0x* has been finalized *');
+            disposedFile = null;
+            System.gc();
+            GLib.test_assert_expected_messages_internal('Gjs', 'testGObjectDestructionAccess.js', 0,
+                'returned from function is marked as disposed and then as finalized');
 
-        GLib.test_expect_message('Gjs', GLib.LogLevelFlags.LEVEL_CRITICAL,
-            '*Object 0x* has been finalized *');
-        disposedFile = null;
-        System.gc();
-        GLib.test_assert_expected_messages_internal('Gjs', 'testGObjectDestructionAccess.js', 0,
-            'returned from function is marked as disposed and then as finalized');
+            done();
+        });
     });
 
     it('ignores toggling queued unref toggles', function () {
@@ -556,9 +552,7 @@ describe('GObject with toggle references', function () {
         file = null;
         System.gc();
 
-        const loop = new GLib.MainLoop(null, false);
-        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 50, () => loop.quit());
-        loop.run();
+        GLib.usleep(50_000);
 
         // We need to cleanup the extra ref we added before now.
         // However, depending on whether the thread ref happens the object
@@ -587,9 +581,7 @@ describe('GObject with toggle references', function () {
         file = null;
         System.gc();
 
-        const loop = new GLib.MainLoop(null, false);
-        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 50, () => loop.quit());
-        loop.run();
+        GLib.usleep(50_000);
 
         file = GjsTestTools.get_saved();
         expect(System.addressOfGObject(file)).toBe(objectAddress);
@@ -603,9 +595,7 @@ describe('GObject with toggle references', function () {
         file = null;
         System.gc();
 
-        const loop = new GLib.MainLoop(null, false);
-        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 50, () => loop.quit());
-        loop.run();
+        GLib.usleep(50_000);
     });
 
     it('can be toggled up by getting a GWeakRef', function () {
@@ -715,7 +705,8 @@ describe('GObject with toggle references', function () {
             'can be finalized while queued in toggle queue');
     });
 
-    xit('can be toggled up-down from various threads while getting a GWeakRef from main', function () {
+    it('can be toggled up-down from various threads while getting a GWeakRef from main', function (done) {
+        pending('Flaky, see https://gitlab.gnome.org/GNOME/gjs/-/issues/568');
         let file = Gio.File.new_for_path('/');
         file.expandMeWithToggleRef = true;
         GjsTestTools.save_weak(file);
@@ -735,26 +726,27 @@ describe('GObject with toggle references', function () {
             return GLib.SOURCE_CONTINUE;
         }));
 
-        const loop = new GLib.MainLoop(null, false);
         ids.push(GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
             expect(GjsTestTools.get_weak()).toEqual(file);
             return GLib.SOURCE_CONTINUE;
         }));
 
         // We must not timeout due to deadlock #404 and finally not crash per #297
-        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 3000, () => loop.quit());
-        loop.run();
-        ids.forEach(id => GLib.source_remove(id));
+        GLib.timeout_add_once(GLib.PRIORITY_DEFAULT, 3000, () => {
+            ids.forEach(id => GLib.source_remove(id));
 
-        // We also check that late thread events won't affect the destroyed wrapper
-        GjsTestTools.save_object(file);
-        file = null;
-        System.gc();
-        threads.forEach(th => th.join());
-        expect(GjsTestTools.get_saved_ref_count()).toBeGreaterThan(0);
+            // We also check that late thread events won't affect the destroyed wrapper
+            GjsTestTools.save_object(file);
+            file = null;
+            System.gc();
+            threads.forEach(th => th.join());
+            expect(GjsTestTools.get_saved_ref_count()).toBeGreaterThan(0);
 
-        GjsTestTools.clear_saved();
-        System.gc();
-        expect(GjsTestTools.get_weak()).toBeNull();
-    }).pend('Flaky, see https://gitlab.gnome.org/GNOME/gjs/-/issues/568');
+            GjsTestTools.clear_saved();
+            System.gc();
+            expect(GjsTestTools.get_weak()).toBeNull();
+
+            done();
+        });
+    });
 });

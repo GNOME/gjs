@@ -5,47 +5,25 @@
 import * as system from 'system';
 
 import GLib from 'gi://GLib';
-import {
-    environment,
-    retval,
-    errorsOutput,
-    mainloop,
-    mainloopLock,
-} from './minijasmine.js';
+import {environment, runUntilShouldExit, stopMainLoop} from './minijasmine.js';
 
 // environment.execute() queues up all the tests and runs them
 // asynchronously. This should start after the main loop starts, otherwise
 // we will hit the main loop only after several tests have already run. For
 // consistency we should guarantee that there is a main loop running during
 // all tests.
-GLib.idle_add_once(GLib.PRIORITY_DEFAULT, function () {
+GLib.idle_add_once(GLib.PRIORITY_DEFAULT, async function () {
     try {
-        environment.execute();
+        await environment.execute();
     } catch (e) {
         print('Bail out! Exception occurred inside Jasmine:', e);
-
-        mainloop.quit();
-
+        stopMainLoop();
         system.exit(1);
     }
 });
 
-// Keep running the main loop while mainloopLock is not null and resolves true.
-// This happens when testing the main loop itself, in testAsyncMainloop.js. We
-// don't want to exit minijasmine when the inner loop exits.
-do {
-    // Run the mainloop
-
-    // This rule is to encourage parallelizing async
-    // operations, in this case we don't want that.
-    // eslint-disable-next-line no-await-in-loop
-    await mainloop.runAsync();
+// This rule is to encourage parallelizing async operations, in this case we
+// don't want that.
 // eslint-disable-next-line no-await-in-loop
-} while (await mainloopLock);
-
-// On exit, check the return value and print any errors which occurred
-if (retval !== 0) {
-    printerr(errorsOutput.join('\n'));
-    print('# Test script failed; see test log for assertions');
-    system.exit(retval);
-}
+while (await runUntilShouldExit())
+    ;

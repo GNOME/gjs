@@ -20,7 +20,8 @@ describe('Utility object', function () {
 });
 
 describe('Utility unions/structs', function () {
-    xit('TaggedValue', function () {
+    it('TaggedValue', function () {
+        pending('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/569');
         const t = new Utility.TaggedValue();
         t.tag = 0xff;
         expect(t.tag).toBe(0xff);
@@ -29,14 +30,15 @@ describe('Utility unions/structs', function () {
         expect(t.value.v_integer).toBe(0x7fff_ffff);
         t.value.v_double = Math.PI;
         expect(t.value.v_double).toBe(Math.PI);
-    }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/569');
+    });
 
-    xit('Byte', function () {
+    it('Byte', function () {
+        pending('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/569');
         const b = new Utility.Byte();
         b.value = 0xcd;
         expect(b.parts.first_nibble).toBe(0xc);
         expect(b.parts.second_nibble).toBe(0xd);
-    }).pend('https://gitlab.gnome.org/GNOME/gobject-introspection/-/issues/569');
+    });
 
     it('Buffer', function () {
         const b = new Utility.Buffer();
@@ -44,7 +46,8 @@ describe('Utility unions/structs', function () {
         expect(b.data).toBe(null);
     });
 
-    xit('Struct', function () {
+    it('Struct', function () {
+        pending('Bitfields not supported. Open an issue if you need this');
         const s = new Utility.Struct();
         s.field = 42;
         s.bitfield1 = 0xf;
@@ -53,7 +56,7 @@ describe('Utility unions/structs', function () {
         expect(s.bitfield1).toBe(7);
         expect(s.bitfield2).toBe(0);
         expect(s.data).toBeInstanceOf(Uint8Array);
-    }).pend('Bitfields not supported. Open an issue if you need this');
+    });
 
     it('Union', function () {
         const u = new Utility.Union();
